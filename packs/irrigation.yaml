@@ -1,0 +1,66 @@
+domain: irrigation
+
+labels:
+  resource: Reservoir
+  consumer: Farm
+  unit: L
+  action: Water
+
+deployment:
+  consumer_capacity: 4
+  active_consumer_ids:
+    - farm_a
+    - farm_b
+  reserved_consumer_ids:
+    - farm_c
+    - farm_d
+
+resource:
+  id: reservoir
+  unit: litres
+  capacity: 50
+  reserve_floor: 5
+  min_level_pct: 15
+
+consumers:
+  - id: farm_a
+    enabled: true
+    target: 60
+    critical: 25
+    wilt: 25
+    sensitivity: 0.5
+    pct_per_litre: 2.0
+  - id: farm_b
+    enabled: true
+    target: 60
+    critical: 25
+    wilt: 25
+    sensitivity: 0.5
+    pct_per_litre: 2.0
+
+actuators:
+  - id: pump_a
+    node: farm_a
+    type: relay
+    max_on_s: 60
+    flow_lps: 0.06
+  - id: pump_b
+    node: farm_b
+    type: relay
+    max_on_s: 60
+    flow_lps: 0.06
+
+policy:
+  weights:
+    gap: 0.40
+    ttc: 0.30
+    sens: 0.20
+    wait: 0.10
+  rain_discount:
+    probability: 60
+    factor: 0.5
+    margin: 10
+  safety:
+    soak_min: 20
+    max_concurrent: 2
+    saturation_pct: 85
