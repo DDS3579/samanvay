@@ -95,3 +95,7 @@ Desktop.ini
 mosquitto/passwd
 mosquitto/acl
 mosquitto/data/
+
+
+#freebuff
+.freebuff/
