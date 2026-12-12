@@ -1,0 +1,95 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 1,
+      "title": "V",
+      "type": "integer"
+    },
+    "node_id": {
+      "const": "reservoir",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "uptime_s": {
+      "minimum": 0,
+      "title": "Uptime S",
+      "type": "integer"
+    },
+    "dist_cm": {
+      "anyOf": [
+        {
+          "maximum": 400,
+          "minimum": 20,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Dist Cm"
+    },
+    "lux": {
+      "anyOf": [
+        {
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Lux"
+    },
+    "rain_raw": {
+      "anyOf": [
+        {
+          "maximum": 4095,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Rain Raw"
+    },
+    "rssi": {
+      "title": "Rssi",
+      "type": "integer"
+    },
+    "fw": {
+      "minLength": 1,
+      "title": "Fw",
+      "type": "string"
+    },
+    "err": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Err",
+      "type": "array"
+    }
+  },
+  "required": [
+    "v",
+    "node_id",
+    "seq",
+    "uptime_s",
+    "dist_cm",
+    "lux",
+    "rain_raw",
+    "rssi",
+    "fw",
+    "err"
+  ],
+  "title": "ReservoirTelemetry",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

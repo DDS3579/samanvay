@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "cmd_id": "c-000142",
+  "node_id": "farm_a",
+  "actuator": "pump",
+  "command": "on",
+  "duration_s": 30
+}

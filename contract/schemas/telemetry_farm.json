@@ -1,0 +1,119 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 1,
+      "title": "V",
+      "type": "integer"
+    },
+    "node_id": {
+      "enum": [
+        "farm_a",
+        "farm_b",
+        "farm_c",
+        "farm_d"
+      ],
+      "title": "Node Id",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "uptime_s": {
+      "minimum": 0,
+      "title": "Uptime S",
+      "type": "integer"
+    },
+    "soil_raw": {
+      "anyOf": [
+        {
+          "maximum": 4095,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soil Raw"
+    },
+    "soil_temp_c": {
+      "anyOf": [
+        {
+          "maximum": 60,
+          "minimum": -10,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soil Temp C"
+    },
+    "air_temp_c": {
+      "anyOf": [
+        {
+          "maximum": 60,
+          "minimum": -10,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Air Temp C"
+    },
+    "humidity_pct": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Humidity Pct"
+    },
+    "pump_on": {
+      "title": "Pump On",
+      "type": "boolean"
+    },
+    "rssi": {
+      "title": "Rssi",
+      "type": "integer"
+    },
+    "fw": {
+      "minLength": 1,
+      "title": "Fw",
+      "type": "string"
+    },
+    "err": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Err",
+      "type": "array"
+    }
+  },
+  "required": [
+    "v",
+    "node_id",
+    "seq",
+    "uptime_s",
+    "soil_raw",
+    "soil_temp_c",
+    "air_temp_c",
+    "humidity_pct",
+    "pump_on",
+    "rssi",
+    "fw",
+    "err"
+  ],
+  "title": "FarmTelemetry",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

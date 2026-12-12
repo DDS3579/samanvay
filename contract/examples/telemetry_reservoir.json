@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "node_id": "reservoir",
+  "seq": 5120,
+  "uptime_s": 25600,
+  "dist_cm": 42.7,
+  "lux": 18500,
+  "rain_raw": 3980,
+  "rssi": -58,
+  "fw": "1.0.0",
+  "err": []
+}

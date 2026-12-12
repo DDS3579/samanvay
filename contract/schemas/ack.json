@@ -1,0 +1,87 @@
+{
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "v": {
+      "const": 1,
+      "title": "V",
+      "type": "integer"
+    },
+    "cmd_id": {
+      "minLength": 1,
+      "title": "Cmd Id",
+      "type": "string"
+    },
+    "node_id": {
+      "enum": [
+        "farm_a",
+        "farm_b",
+        "farm_c",
+        "farm_d"
+      ],
+      "title": "Node Id",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "received",
+        "started",
+        "done",
+        "rejected",
+        "expired"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "pump_on": {
+      "title": "Pump On",
+      "type": "boolean"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "enum": [
+            "bad_format",
+            "max_duration",
+            "lockout",
+            "unknown_actuator"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    }
+  },
+  "required": [
+    "v",
+    "cmd_id",
+    "node_id",
+    "state",
+    "pump_on"
+  ],
+  "title": "AcknowledgementMessage",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

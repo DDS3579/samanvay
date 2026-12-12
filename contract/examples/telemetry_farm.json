@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "node_id": "farm_a",
+  "seq": 1042,
+  "uptime_s": 10420,
+  "soil_raw": 2310,
+  "soil_temp_c": 24.1,
+  "air_temp_c": 27.3,
+  "humidity_pct": 58.0,
+  "pump_on": false,
+  "rssi": -61,
+  "fw": "1.0.0",
+  "err": []
+}
