@@ -8,12 +8,18 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api.errors import install_error_handlers
 from backend.app.api.models import MqttSnapshot
 from backend.app.api.routes_state import router as state_router
 from backend.app.api.ws import router as ws_router
-from backend.app.config import APP_VERSION, ConfigurationError, Settings
+from backend.app.config import (
+    APP_VERSION,
+    ConfigurationError,
+    Settings,
+    cors_origins_from_env,
+)
 from backend.app.db import Database
 from backend.app.event_bus import EventManager
 from backend.app.ingest import IngestService
@@ -132,6 +138,19 @@ def create_app(
         lifespan=lifespan,
     )
     install_error_handlers(app)
+
+    # The dashboard is a browser app on a different port, so it needs CORS to
+    # read API responses. Read-only origins from configuration; no credentials.
+    origins = cors_origins_from_env()
+    if origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(origins),
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["*"],
+        )
+
     app.include_router(state_router)
     app.include_router(ws_router)
     return app

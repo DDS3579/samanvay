@@ -23,6 +23,13 @@ DEFAULT_PACK = "irrigation"
 DEFAULT_MODE = "observe"
 MODES: tuple[str, ...] = ("observe", "auto", "manual")
 
+# Browser origins allowed to call the REST API. The dashboard runs on a
+# different port than the API, so the browser needs CORS to read responses.
+DEFAULT_CORS_ORIGINS: tuple[str, ...] = (
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+)
+
 
 class ConfigurationError(RuntimeError):
     """Raised when the backend configuration is unusable."""
@@ -188,6 +195,33 @@ def parse_active_farm_ids(raw: str | Iterable[str]) -> tuple[str, ...]:
             f"ACTIVE_FARM_IDS has {len(farm_ids)} entries but capacity is {FARM_CAPACITY}."
         )
     return farm_ids
+
+
+def cors_origins_from_env(
+    env: Mapping[str, str] | None = None,
+    *,
+    load_env_file: bool = True,
+) -> tuple[str, ...]:
+    """Browser origins allowed to read the REST API.
+
+    The dashboard is served from a different port than the API, so the browser
+    requires an Access-Control-Allow-Origin header. Reads only; no credential
+    is shared. Override with a comma separated CORS_ORIGINS value.
+    """
+    if env is None:
+        if load_env_file:
+            try:
+                from dotenv import load_dotenv
+
+                load_dotenv()
+            except ImportError:  # pragma: no cover - dependency is declared
+                pass
+        env = os.environ
+
+    raw = env.get("CORS_ORIGINS")
+    if raw is None or not str(raw).strip():
+        return DEFAULT_CORS_ORIGINS
+    return tuple(part.strip() for part in str(raw).split(",") if part.strip())
 
 
 def resolve_db_path(raw: str | Path) -> Path:
