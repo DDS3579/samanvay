@@ -1,26 +1,251 @@
 @import "tailwindcss";
 
+/* Dark mode is class driven: next-themes sets .dark on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   SAMANVAY DESIGN TOKENS
+   Brand: water blue #2878CB. Status tones are semantic in both themes.
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Brand */
+  --brand: #2878cb;
+  --brand-hover: #1f66ad;
+  --brand-foreground: #ffffff;
+  --brand-soft: #e8f1fb;
+
+  /* Neutral surfaces */
+  --surface-page: #f4f6f9;
+  --surface-card: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #edf1f6;
+  --surface-hover: #e4eaf2;
+  --surface-disabled: #eef1f5;
+
+  /* Text */
+  --text-primary: #101826;
+  --text-secondary: #45536a;
+  --text-muted: #64748b;
+  --text-disabled: #94a3b8;
+  --text-inverse: #ffffff;
+
+  /* Lines and focus */
+  --line: #d8e0ea;
+  --line-strong: #b7c3d3;
+  --ring: #2878cb;
+
+  /* Status marks (icons, dots, borders) */
+  --status-healthy: #16a36a;
+  --status-warning: #d69a3a;
+  --status-critical: #dc5050;
+  --status-neutral: #8494a8;
+
+  /* Status readable ink, tint and border (WCAG AA on tint) */
+  --status-healthy-ink: #0b6b46;
+  --status-healthy-bg: #e7f6ef;
+  --status-healthy-border: #a9dcc5;
+
+  --status-warning-ink: #7a5210;
+  --status-warning-bg: #fbf1df;
+  --status-warning-border: #e5cb9b;
+
+  --status-critical-ink: #9b2626;
+  --status-critical-bg: #fce9e9;
+  --status-critical-border: #efb9b9;
+
+  --status-neutral-ink: #46566b;
+  --status-neutral-bg: #eef1f6;
+  --status-neutral-border: #ccd5e0;
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
+.dark {
+  color-scheme: dark;
+
+  --brand: #4e9be0;
+  --brand-hover: #6cb0ea;
+  --brand-foreground: #06101a;
+  --brand-soft: #16283a;
+
+  --surface-page: #0c1219;
+  --surface-card: #131b24;
+  --surface-raised: #18222d;
+  --surface-muted: #1e2a37;
+  --surface-hover: #223040;
+  --surface-disabled: #1a2430;
+
+  --text-primary: #e9eff6;
+  --text-secondary: #aab8c8;
+  --text-muted: #8496aa;
+  --text-disabled: #58687a;
+  --text-inverse: #06101a;
+
+  --line: #27323f;
+  --line-strong: #3a4857;
+  --ring: #4e9be0;
+
+  --status-healthy: #3ecf8e;
+  --status-warning: #e8b45c;
+  --status-critical: #f0736f;
+  --status-neutral: #8494a8;
+
+  --status-healthy-ink: #6ee7a8;
+  --status-healthy-bg: #10281d;
+  --status-healthy-border: #1e4a35;
+
+  --status-warning-ink: #f0c072;
+  --status-warning-bg: #2b2113;
+  --status-warning-border: #4a3a1d;
+
+  --status-critical-ink: #ff9a94;
+  --status-critical-bg: #2d1618;
+  --status-critical-border: #55272a;
+
+  --status-neutral-ink: #b9c6d4;
+  --status-neutral-bg: #1e2833;
+  --status-neutral-border: #2f3d4b;
+}
+
+/* ------------------------------------------------------------
+   Tailwind theme mapping. shadcn variables point at OUR tokens so
+   no default grey, radius or font is shipped.
+   ------------------------------------------------------------ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--surface-page);
+  --color-foreground: var(--text-primary);
+
+  --color-card: var(--surface-card);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--text-primary);
+
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--brand-foreground);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--surface-hover);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: var(--status-critical);
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--ring);
+
+  --color-surface-page: var(--surface-page);
+  --color-surface-card: var(--surface-card);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-disabled: var(--surface-disabled);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-disabled: var(--text-disabled);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-status-healthy: var(--status-healthy);
+  --color-status-warning: var(--status-warning);
+  --color-status-critical: var(--status-critical);
+  --color-status-neutral: var(--status-neutral);
+
+  --color-status-healthy-ink: var(--status-healthy-ink);
+  --color-status-healthy-bg: var(--status-healthy-bg);
+  --color-status-healthy-border: var(--status-healthy-border);
+
+  --color-status-warning-ink: var(--status-warning-ink);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-border: var(--status-warning-border);
+
+  --color-status-critical-ink: var(--status-critical-ink);
+  --color-status-critical-bg: var(--status-critical-bg);
+  --color-status-critical-border: var(--status-critical-border);
+
+  --color-status-neutral-ink: var(--status-neutral-ink);
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-status-neutral-border: var(--status-neutral-border);
+
+  /* Small radius by design. No pill radius on ordinary cards. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius: 6px;
+
+  --font-sans: var(--font-inter), "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, "Courier New", monospace;
+  --font-devanagari: var(--font-devanagari), "Nirmala UI", Mangal, sans-serif;
+
+  --ease-standard: var(--motion-ease);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Devanagari needs a little more line height and no clipping. */
+  :lang(ne) body,
+  :lang(ne) {
+    font-family: var(--font-devanagari);
+    line-height: 1.65;
+  }
+
+  ::selection {
+    background-color: var(--brand-soft);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Numbers on this dashboard are technical readouts: tabular by default. */
+  .numeric,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Non-essential motion is removed when the user asks for less. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

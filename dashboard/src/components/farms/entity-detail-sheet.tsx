@@ -1,0 +1,258 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+import { EmptyState } from "@/components/ui/empty-state";
+import { Freshness } from "@/components/ui/freshness";
+import { ProvenanceMarker } from "@/components/ui/provenance-marker";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useT } from "@/i18n";
+import { fetchReadings } from "@/lib/api";
+import type { EntityView } from "@/lib/entities";
+import { findNodeInSnapshot, isValidReading } from "@/lib/entities";
+import { formatClock, formatNumber } from "@/lib/format";
+import { consumerLabelKey, metricLabelKey, packFor } from "@/lib/pack";
+import { telemetryProvenance } from "@/lib/provenance";
+import type { ReadingRecord } from "@/lib/types";
+import { selectReadings, useWorldStore } from "@/store/useWorldStore";
+
+interface HistoryState {
+  forId: string | null;
+  status: "ready" | "error";
+  rows: ReadingRecord[];
+}
+
+export function EntityDetailSheet({
+  entity,
+  onClose,
+}: {
+  entity: EntityView | null;
+  onClose: () => void;
+}) {
+  const { t, lang } = useT();
+  const entityId = entity?.id ?? null;
+  const node = useWorldStore((state) =>
+    entityId ? findNodeInSnapshot(state.snapshot, entityId) : null,
+  );
+  const activePack = useWorldStore((state) => state.snapshot?.active_pack ?? null);
+  const storedReadings = useWorldStore(selectReadings);
+
+  const pack = packFor(activePack);
+  const initialHistory = useMemo(
+    () => storedReadings.filter((reading) => reading.node_id === entityId),
+    [entityId, storedReadings],
+  );
+
+  const [history, setHistory] = useState<HistoryState>({ forId: null, status: "ready", rows: [] });
+
+  useEffect(() => {
+    if (!entityId) {
+      return;
+    }
+    const controller = new AbortController();
+    let cancelled = false;
+
+    fetchReadings({ nodeId: entityId, limit: 20 }, controller.signal)
+      .then((rows) => {
+        if (!cancelled) {
+          setHistory({ forId: entityId, status: "ready", rows });
+        }
+      })
+      .catch(() => {
+        if (!cancelled && initialHistory.length === 0) {
+          setHistory({ forId: entityId, status: "error", rows: [] });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [entityId, initialHistory]);
+
+  if (!entity) {
+    return null;
+  }
+
+  const title =
+    entity.kind === "resource"
+      ? t(pack.resourceLabelKey)
+      : (() => {
+          const key = consumerLabelKey(pack, entity.id);
+          return key ? t(key) : entity.id;
+        })();
+  const hasCurrentHistory = history.forId === entity.id;
+  const historyRows = hasCurrentHistory ? history.rows : initialHistory;
+  const historyError = hasCurrentHistory && history.status === "error";
+  const historyLoading = !hasCurrentHistory && initialHistory.length === 0;
+
+  return (
+    <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <SheetContent side="right" className="w-full max-w-md">
+        <SheetHeader>
+          <SheetTitle className="flex flex-wrap items-center gap-2">
+            <span>{title}</span>
+            {entity.isReserved ? null : <StatusBadge status={entity.status} />}
+          </SheetTitle>
+          <SheetDescription className="font-mono text-[11px]">{entity.id}</SheetDescription>
+        </SheetHeader>
+
+        <ScrollArea className="h-[calc(100dvh-8rem)] px-4 pb-6">
+          <div className="flex flex-col gap-4 pt-2">
+            {entity.isReserved ? (
+              <p className="text-xs text-muted-foreground">{t("home.consumers.reserved_note")}</p>
+            ) : null}
+
+            <section className="flex flex-col gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {t("detail.readings")}
+              </h3>
+              {entity.metrics.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{t("detail.no_readings")}</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-line">
+                  {entity.metrics.map((metric) => {
+                    const key = metricLabelKey(pack, metric.metric);
+                    return (
+                      <li key={metric.metric} className="flex flex-col gap-0.5 py-2">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-xs text-ink-secondary">
+                            {key ? t(key) : metric.metric}
+                          </span>
+                          <span className="text-sm font-semibold tabular-nums">
+                            {isValidReading(metric)
+                              ? `${formatNumber(metric.value, 1)} ${metric.unit}`
+                              : t("metric.no_value")}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                          <Freshness timestampSec={metric.received_at} />
+                          <ProvenanceMarker
+                            provenance={
+                              metric.metric.endsWith("_raw") ? "raw" : telemetryProvenance()
+                            }
+                          />
+                          <span className="font-mono text-[10px] text-muted-foreground">
+                            {metric.quality}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <section className="flex flex-col gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {t("detail.history")}
+              </h3>
+              {historyLoading ? (
+                <p className="text-xs text-muted-foreground">{t("loading.title")}</p>
+              ) : historyError ? (
+                <p className="text-xs text-muted-foreground">{t("detail.history_error")}</p>
+              ) : historyRows.length === 0 ? (
+                <EmptyState
+                  title={t("detail.history_empty")}
+                  body={t("detail.history")}
+                  confirmedBy="GET /api/readings"
+                />
+              ) : (
+                <ul className="flex flex-col divide-y divide-line">
+                  {historyRows
+                    .slice(-8)
+                    .reverse()
+                    .map((row) => {
+                      const key = metricLabelKey(pack, row.metric);
+                      return (
+                        <li key={row.id} className="flex items-center gap-2 py-1 text-[11px]">
+                          <span className="w-16 shrink-0 tabular-nums text-muted-foreground">
+                            {formatClock(row.ts, lang)}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-ink-secondary">
+                            {key ? t(key) : row.metric}
+                          </span>
+                          <span className="shrink-0 tabular-nums">
+                            {row.value === null ? t("metric.no_value") : formatNumber(row.value, 1)}
+                            {row.value === null ? "" : ` ${row.unit}`}
+                          </span>
+                        </li>
+                      );
+                    })}
+                </ul>
+              )}
+            </section>
+
+            <section className="flex flex-col gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {t("detail.alerts")}
+              </h3>
+              <Alert
+                severity="info"
+                title={t("home.alerts.unavailable_title")}
+                description={t("detail.alerts_unavailable")}
+                nodeId={entity.id}
+                source={null}
+              />
+            </section>
+
+            <section className="flex flex-col gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {t("detail.decisions")}
+              </h3>
+              <p className="text-xs text-muted-foreground">{t("detail.decisions_empty")}</p>
+            </section>
+
+            <section className="flex flex-col gap-1">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {t("detail.technical")}
+              </h3>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                <dt className="text-muted-foreground">{t("detail.deployment")}</dt>
+                <dd className="font-medium">{entity.deploymentStatus}</dd>
+                <dt className="text-muted-foreground">{t("detail.firmware")}</dt>
+                <dd className="font-mono">{node?.firmware_version ?? t("topbar.unknown")}</dd>
+                <dt className="text-muted-foreground">{t("detail.ip")}</dt>
+                <dd className="font-mono">{node?.ip ?? t("topbar.unknown")}</dd>
+                <dt className="text-muted-foreground">{t("detail.rssi")}</dt>
+                <dd className="font-mono tabular-nums">
+                  {node?.rssi === null || node?.rssi === undefined
+                    ? t("topbar.unknown")
+                    : `${node.rssi} dBm`}
+                </dd>
+                <dt className="text-muted-foreground">{t("detail.uptime")}</dt>
+                <dd className="font-mono tabular-nums">
+                  {node?.uptime_s === null || node?.uptime_s === undefined
+                    ? t("topbar.unknown")
+                    : `${node.uptime_s} s`}
+                </dd>
+                <dt className="text-muted-foreground">{t("detail.last_seen")}</dt>
+                <dd>
+                  {node?.last_seen ? (
+                    formatClock(node.last_seen, lang)
+                  ) : (
+                    <span className="text-muted-foreground">{t("freshness.missing")}</span>
+                  )}
+                </dd>
+              </dl>
+            </section>
+
+            <Button type="button" variant="outline" size="sm" onClick={onClose} className="self-start">
+              {t("detail.close")}
+            </Button>
+          </div>
+        </ScrollArea>
+      </SheetContent>
+    </Sheet>
+  );
+}
