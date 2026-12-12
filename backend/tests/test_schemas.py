@@ -2,16 +2,14 @@ import json
 from pathlib import Path
 
 import pytest
-
 from jsonschema import Draft202012Validator
 
 from backend.app.schemas import (
+    AcknowledgementMessage,
+    CommandMessage,
     FarmTelemetry,
     ReservoirTelemetry,
-    CommandMessage,
-    AcknowledgementMessage,
 )
-
 
 ROOT = Path(__file__).resolve().parents[2]
 

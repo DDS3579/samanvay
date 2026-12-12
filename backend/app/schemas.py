@@ -2,7 +2,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-
 FarmNodeId = Literal["farm_a", "farm_b", "farm_c", "farm_d"]
 
 RejectReason = Literal[
