@@ -1,0 +1,96 @@
+# =====================================
+# CORE BACKEND
+# =====================================
+
+user core
+
+topic write samanvay/system/heartbeat
+
+topic write samanvay/irrigation/+/cmd
+
+topic read samanvay/irrigation/+/telemetry
+topic read samanvay/irrigation/+/status
+topic read samanvay/irrigation/+/ack
+
+
+# =====================================
+# SOFTWARE SIMULATOR
+# =====================================
+
+user sim
+
+topic read samanvay/system/heartbeat
+
+topic read samanvay/irrigation/+/cmd
+
+topic write samanvay/irrigation/+/telemetry
+topic write samanvay/irrigation/+/status
+topic write samanvay/irrigation/+/ack
+
+
+# =====================================
+# FARM A
+# =====================================
+
+user farm_a
+
+topic write samanvay/irrigation/farm_a/telemetry
+topic write samanvay/irrigation/farm_a/status
+topic write samanvay/irrigation/farm_a/ack
+
+topic read samanvay/irrigation/farm_a/cmd
+topic read samanvay/system/heartbeat
+
+
+# =====================================
+# FARM B
+# =====================================
+
+user farm_b
+
+topic write samanvay/irrigation/farm_b/telemetry
+topic write samanvay/irrigation/farm_b/status
+topic write samanvay/irrigation/farm_b/ack
+
+topic read samanvay/irrigation/farm_b/cmd
+topic read samanvay/system/heartbeat
+
+
+# =====================================
+# FARM C
+# =====================================
+
+user farm_c
+
+topic write samanvay/irrigation/farm_c/telemetry
+topic write samanvay/irrigation/farm_c/status
+topic write samanvay/irrigation/farm_c/ack
+
+topic read samanvay/irrigation/farm_c/cmd
+topic read samanvay/system/heartbeat
+
+
+# =====================================
+# FARM D
+# =====================================
+
+user farm_d
+
+topic write samanvay/irrigation/farm_d/telemetry
+topic write samanvay/irrigation/farm_d/status
+topic write samanvay/irrigation/farm_d/ack
+
+topic read samanvay/irrigation/farm_d/cmd
+topic read samanvay/system/heartbeat
+
+
+# =====================================
+# RESERVOIR
+# =====================================
+
+user reservoir
+
+topic write samanvay/irrigation/reservoir/telemetry
+topic write samanvay/irrigation/reservoir/status
+
+topic read samanvay/system/heartbeat

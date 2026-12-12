@@ -1,0 +1,8 @@
+# Example only.
+# Never store actual MQTT credentials in this file.
+#
+# Generate the real password database using:
+# mosquitto_passwd
+#
+# Actual Linux password file:
+# /etc/mosquitto/passwd
