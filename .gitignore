@@ -1,0 +1,91 @@
+# Local environments and secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.pytype/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# Python packaging/builds
+build/
+dist/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+coverage/
+.nyc_output/
+.turbo/
+*.tsbuildinfo
+
+# Test, benchmark, and runtime output
+.pytest_cache/
+logs/
+*.log
+*.log.*
+reports/
+
+# Local databases and generated data
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# Firmware/build tools
+.pio/
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/settings.json
+
+# Editors and IDEs
+.idea/
+*.code-workspace
+.vs/
+
+# OS-generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+Desktop.ini
+
+# Archives and temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Keep repository placeholder files
+!**/.gitkeep
