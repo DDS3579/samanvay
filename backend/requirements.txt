@@ -1,0 +1,37 @@
+# API
+fastapi
+uvicorn[standard]
+
+# MQTT
+paho-mqtt
+
+# Validation and configuration
+pydantic
+pydantic-settings
+python-dotenv
+jsonschema
+
+# Database
+sqlalchemy
+
+# Scientific computing
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+
+# HTTP and configuration
+httpx
+pyyaml
+orjson
+
+# Agentic AI
+langgraph
+
+# Visualization and reporting
+matplotlib
+
+# Development and testing
+pytest
+ruff
