@@ -89,3 +89,9 @@ Desktop.ini
 
 # Keep repository placeholder files
 !**/.gitkeep
+
+
+# Local Mosquitto credentials and state
+mosquitto/passwd
+mosquitto/acl
+mosquitto/data/
