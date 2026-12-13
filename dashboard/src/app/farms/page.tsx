@@ -1,5 +1,6 @@
 "use client";
 
+import { NodeHealthList } from "@/components/farms/node-health-list";
 import { ResourceMap } from "@/components/farms/resource-map";
 import { ConnectionBanner } from "@/components/overview/connection-banner";
 import { useEntities } from "@/hooks/use-entities";
@@ -18,7 +19,14 @@ export default function FarmsPage() {
 
       <ConnectionBanner />
 
-      {snapshot === null ? <LoadingState rows={4} /> : <ResourceMap />}
+      {snapshot === null ? (
+        <LoadingState rows={4} />
+      ) : (
+        <>
+          <ResourceMap />
+          <NodeHealthList />
+        </>
+      )}
     </section>
   );
 }
