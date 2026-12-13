@@ -38,6 +38,14 @@ export function formatRelativeSeconds(seconds: number, lang: string): string {
   return formatter.format(-Math.round(safe / 86400), "day");
 }
 
+/** Date and clock time in the user's local timezone. */
+export function formatDateTime(seconds: number, lang: string): string {
+  return new Intl.DateTimeFormat(localeFor(lang), {
+    dateStyle: "short",
+    timeStyle: "medium",
+  }).format(new Date(seconds * 1000));
+}
+
 /** Short clock time for "Raised" / "Updated" labels. */
 export function formatClock(seconds: number, lang: string): string {
   return new Intl.DateTimeFormat(localeFor(lang), {
