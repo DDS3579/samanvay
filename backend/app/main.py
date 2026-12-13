@@ -10,10 +10,15 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.alert_service import AlertEngine, AlertMonitor, AlertService
 from backend.app.api.errors import install_error_handlers
 from backend.app.api.models import MqttSnapshot
+from backend.app.api.routes_alerts import router as alerts_router
+from backend.app.api.routes_analytics import router as analytics_router
+from backend.app.api.routes_calibrations import router as calibrations_router
 from backend.app.api.routes_state import router as state_router
 from backend.app.api.ws import router as ws_router
+from backend.app.calibration_service import CalibrationService
 from backend.app.config import (
     APP_VERSION,
     ConfigurationError,
@@ -39,6 +44,7 @@ def create_app(
     bridge_factory: BridgeFactory | None = None,
     world_state: WorldState | None = None,
     event_manager: EventManager | None = None,
+    alert_monitor_enabled: bool = True,
 ) -> FastAPI:
     configure_logging((settings or Settings()).log_level if settings else "INFO")
 
@@ -51,6 +57,10 @@ def create_app(
         app.state.mqtt_error = None
         app.state.database = None
         app.state.ingest = None
+        app.state.calibrations = None
+        app.state.alerts = None
+        app.state.alert_engine = None
+        app.state.alert_monitor = None
 
         try:
             active_settings = settings or Settings.from_env()
@@ -79,6 +89,8 @@ def create_app(
         db = database or Database(active_settings.db_path)
         db.initialize()
         app.state.database = db
+        calibrations = CalibrationService(db)
+        app.state.calibrations = calibrations
 
         # Hydrate before the bridge starts, so no ingest update is lost.
         state = world_state or WorldState.from_settings(active_settings)
@@ -108,7 +120,21 @@ def create_app(
             state=state,
             events=manager,
             reserved_node_ids=state.reserved_farm_ids,
+            calibrations=calibrations,
         )
+
+        alert_service = AlertService(db, events=manager)
+        app.state.alerts = alert_service
+        alert_engine = AlertEngine(db, state, alert_service)
+        app.state.alert_engine = alert_engine
+        if alert_monitor_enabled:
+            monitor = AlertMonitor(
+                alert_engine,
+                interval_s=active_settings.alert_evaluation_interval_s,
+                events=manager,
+            )
+            monitor.start()
+            app.state.alert_monitor = monitor
 
         factory: BridgeFactory = bridge_factory or (lambda s, i: MqttBridge(s, i))
         try:
@@ -123,6 +149,9 @@ def create_app(
             yield
         finally:
             LOG.info("Backend shutting down")
+            monitor = app.state.alert_monitor
+            if monitor is not None:
+                monitor.stop()
             bridge = app.state.mqtt_bridge
             if bridge is not None:
                 bridge.stop()
@@ -152,6 +181,9 @@ def create_app(
         )
 
     app.include_router(state_router)
+    app.include_router(calibrations_router)
+    app.include_router(alerts_router)
+    app.include_router(analytics_router)
     app.include_router(ws_router)
     return app
 

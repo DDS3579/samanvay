@@ -83,7 +83,26 @@ def test_world_state_is_available_and_hydrated(settings, db):
 def test_routers_are_registered_once(settings, db):
     app = make_app(settings, db, FakeBridge())
     paths = list(app.openapi()["paths"])
-    assert paths == ["/api/health", "/api/state", "/api/nodes", "/api/readings"]
+    assert paths == [
+        "/api/health",
+        "/api/state",
+        "/api/nodes/status",
+        "/api/nodes",
+        "/api/readings",
+        "/api/calibrations",
+        "/api/calibrations/sensors",
+        "/api/calibrations/{node_id}",
+        "/api/calibrations/{node_id}/{sensor}",
+        "/api/calibrations/{calibration_id}/activate",
+        "/api/measurements/quality",
+        "/api/alerts",
+        "/api/alerts/counts",
+        "/api/alerts/sources",
+        "/api/alerts/{alert_id}",
+        "/api/alerts/{alert_id}/acknowledge",
+        "/api/analytics/series",
+        "/api/analytics/events",
+    ]
 
 
 # =====================================
@@ -216,7 +235,13 @@ def test_state_shows_accepted_telemetry(settings, db):
     stored = {item["metric"]: item for item in farm_a["metrics"]}
     assert stored["soil_raw"]["value"] == 2345
     assert stored["soil_raw"]["calibrated"] is False
-    assert all(item["quality"] == "raw" for item in stored.values())
+    assert stored["soil_raw"]["quality"] == "uncalibrated"
+    assert stored["soil_raw"]["calibrated"] is False
+    assert all(
+        item["quality"] == "valid"
+        for metric, item in stored.items()
+        if metric != "soil_raw"
+    )
 
     reservoir = {item["metric"]: item for item in body["reservoir"]["metrics"]}
     assert set(reservoir) == {"dist_cm", "lux", "rain_raw"}
@@ -314,7 +339,23 @@ def test_readings_return_stored_history(settings, db):
     assert response.status_code == 200
     rows = response.json()
     assert len(rows) == 4
-    assert set(rows[0]) == {"id", "ts", "node_id", "metric", "raw", "value", "unit", "quality"}
+    assert set(rows[0]) == {
+        "id",
+        "ts",
+        "node_id",
+        "metric",
+        "raw",
+        "value",
+        "unit",
+        "quality",
+        "raw_unit",
+        "calibrated",
+        "calibrated_value",
+        "calibrated_unit",
+        "calibration_id",
+        "calibration_version",
+        "quality_reason",
+    }
     assert "pump_on" not in {row["metric"] for row in rows}
 
 

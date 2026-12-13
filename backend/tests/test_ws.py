@@ -222,7 +222,8 @@ def test_accepted_telemetry_produces_reading_events(settings, db):
     assert set(metrics) == {"soil_raw", "soil_temp_c", "air_temp_c", "humidity_pct"}
     assert metrics["soil_raw"]["value"] == 2310
     assert metrics["soil_raw"]["unit"] == "adc"
-    assert metrics["soil_raw"]["quality"] == "raw"
+    assert metrics["soil_raw"]["quality"] == "uncalibrated"
+    assert metrics["soil_raw"]["calibrated"] is False
     ids = [item["event_id"] for item in readings]
     assert ids == sorted(ids)
 
@@ -345,4 +346,23 @@ def test_ws_route_is_not_in_the_openapi_document(settings, db):
     app, _, _ = build(settings, db)
     paths = list(app.openapi()["paths"])
     assert "/ws" not in paths
-    assert paths == ["/api/health", "/api/state", "/api/nodes", "/api/readings"]
+    assert paths == [
+        "/api/health",
+        "/api/state",
+        "/api/nodes/status",
+        "/api/nodes",
+        "/api/readings",
+        "/api/calibrations",
+        "/api/calibrations/sensors",
+        "/api/calibrations/{node_id}",
+        "/api/calibrations/{node_id}/{sensor}",
+        "/api/calibrations/{calibration_id}/activate",
+        "/api/measurements/quality",
+        "/api/alerts",
+        "/api/alerts/counts",
+        "/api/alerts/sources",
+        "/api/alerts/{alert_id}",
+        "/api/alerts/{alert_id}/acknowledge",
+        "/api/analytics/series",
+        "/api/analytics/events",
+    ]

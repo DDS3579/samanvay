@@ -61,6 +61,11 @@ class Settings:
     ws_state_interval_s: float = 2.0
     ws_queue_size: int = 100
 
+    # Deployment provenance, from HARDWARE. "unknown" when not configured.
+    hardware: str = "unknown"
+    # How often the alert engine re-checks time-dependent conditions.
+    alert_evaluation_interval_s: float = 5.0
+
     def __post_init__(self) -> None:
         object.__setattr__(self, "active_farm_ids", parse_active_farm_ids(self.active_farm_ids))
         if not 1 <= int(self.farm_capacity) <= FARM_CAPACITY:
@@ -82,6 +87,8 @@ class Settings:
             raise ConfigurationError("WS_STATE_INTERVAL_S must be greater than zero.")
         if int(self.ws_queue_size) < 1:
             raise ConfigurationError("WS_QUEUE_SIZE must be at least 1.")
+        if float(self.alert_evaluation_interval_s) <= 0:
+            raise ConfigurationError("ALERT_EVALUATION_INTERVAL_S must be greater than zero.")
     @classmethod
     def from_env(
         cls,
@@ -139,6 +146,10 @@ class Settings:
             mode=(env.get("DEFAULT_MODE") or DEFAULT_MODE).strip().lower(),
             ws_state_interval_s=_env_float(env, "WS_STATE_INTERVAL_S", 2.0),
             ws_queue_size=_env_int(env, "WS_QUEUE_SIZE", 100),
+            hardware=_env_hardware(env),
+            alert_evaluation_interval_s=_env_float(
+                env, "ALERT_EVALUATION_INTERVAL_S", 5.0
+            ),
         )
 
 
@@ -160,6 +171,14 @@ def _env_float(env: Mapping[str, str], name: str, default: float) -> float:
         return float(str(raw).strip())
     except ValueError as exc:
         raise ConfigurationError(f"{name} must be a number, got {raw!r}.") from exc
+
+
+def _env_hardware(env: Mapping[str, str]) -> str:
+    """Deployment provenance. Anything not recognised stays unknown."""
+    raw = (env.get("HARDWARE") or "").strip().lower()
+    if raw in ("real", "sim", "mixed"):
+        return raw
+    return "unknown"
 
 
 def _env_active_farms(env: Mapping[str, str]) -> tuple[str, ...]:
