@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Presentation View (kiosk mode)
+
+Open `/?view=presentation` for the guided presentation. It has its own minimal
+chrome and no operator controls.
+
+To leave the Presentation View, press and hold the small area at the bottom
+right for three seconds. A keyboard user can focus it and hold Space or Enter.
+This is a **kiosk deterrent, not authentication or security**: there is no PIN,
+no client secret and no server-side credential. It only stops a casual tap from
+leaving the kiosk. The physical kill switch remains the real safeguard.
+
 ## Getting Started
 
 First, run the development server:

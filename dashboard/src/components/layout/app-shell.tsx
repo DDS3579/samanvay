@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { PresentationFlow } from "@/components/presentation/presentation-flow";
 import { useWorldData } from "@/hooks/use-world-data";
 import { Sidebar } from "@/components/layout/sidebar";
 import { TopBar } from "@/components/layout/top-bar";
@@ -11,6 +12,7 @@ import { useUiStore } from "@/store/useUiStore";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useT();
+  const view = useUiStore((state) => state.view);
   const syncFromUrl = useUiStore((state) => state.syncFromUrl);
   const restorePreferences = useUiStore((state) => state.restorePreferences);
 
@@ -20,6 +22,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     syncFromUrl();
     restorePreferences();
   }, [syncFromUrl, restorePreferences]);
+
+  // Presentation is a dedicated guided experience: no sidebar, no bottom nav,
+  // no operator top bar and no Emergency Stop control.
+  if (view === "presentation") {
+    return <PresentationFlow />;
+  }
 
   return (
     <div className="flex min-h-dvh">
