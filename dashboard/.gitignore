@@ -12,6 +12,10 @@
 
 # testing
 /coverage
+/test-results
+/qa/screenshots
+/qa/playwright-results.json
+/qa/axe-results.json
 
 # next.js
 /.next/
