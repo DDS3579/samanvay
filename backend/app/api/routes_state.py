@@ -8,12 +8,14 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Query, Request
 from sqlalchemy import select
 
+from backend.app.analytics import origin_for_settings
 from backend.app.api.errors import api_error
 from backend.app.api.models import (
     DatabaseSnapshot,
     HealthResponse,
     MqttSnapshot,
     NodesResponse,
+    NodeStatusResponse,
     ReadingRecord,
     ReadingsResponse,
     WorldSnapshot,
@@ -21,6 +23,7 @@ from backend.app.api.models import (
 from backend.app.config import APP_VERSION, PROJECT_NAME, RESERVOIR_NODE_ID, SUPPORTED_FARM_IDS
 from backend.app.ingest import FARM_METRICS, RESERVOIR_METRICS
 from backend.app.models import Reading
+from backend.app.node_health import FRESHNESS_THRESHOLD_S, build_node_health
 from backend.app.state import WorldState
 
 LOG = logging.getLogger("samanvay.api")
@@ -94,6 +97,37 @@ def world_state(request: Request) -> WorldSnapshot:
 # =====================================
 
 
+@router.get(
+    "/nodes/status",
+    response_model=NodeStatusResponse,
+    summary="Node health: connectivity, freshness and sensor quality",
+)
+def node_status(request: Request) -> NodeStatusResponse:
+    state = _world_state(request)
+    snapshot = state.snapshot(mqtt=_mqtt_snapshot(request))
+    alerts = getattr(request.app.state, "alerts", None)
+    open_alerts = alerts.open_node_keys() if alerts is not None else {}
+    settings = getattr(request.app.state, "settings", None)
+    provenance = origin_for_settings(settings) if settings is not None else "unknown"
+    now = float(datetime.now(UTC).timestamp())
+    try:
+        views = build_node_health(
+            snapshot,
+            now_epoch=now,
+            open_alerts=open_alerts,
+            provenance=provenance,
+        )
+    except Exception:  # noqa: BLE001 - a status view must not crash the API
+        LOG.exception("Node health view failed")
+        raise api_error(500, "Node health view failed", "STATE_UNAVAILABLE") from None
+    return NodeStatusResponse(
+        count=len(views),
+        checked_at=int(now),
+        freshness_threshold_s=FRESHNESS_THRESHOLD_S,
+        nodes=[view.as_dict() for view in views],
+    )
+
+
 @router.get("/nodes", response_model=NodesResponse, summary="Node registry and status")
 def nodes(request: Request) -> NodesResponse:
     snapshots = _world_state(request).nodes_snapshot()
@@ -157,6 +191,13 @@ def readings(
                 value=row.value,
                 unit=row.unit,
                 quality=row.quality,
+                raw_unit=row.raw_unit,
+                calibrated=bool(row.calibrated),
+                calibrated_value=row.calibrated_value,
+                calibrated_unit=row.calibrated_unit,
+                calibration_id=row.calibration_id,
+                calibration_version=row.calibration_version,
+                quality_reason=row.quality_reason,
             )
             for row in rows
         ]
