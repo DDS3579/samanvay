@@ -8,7 +8,16 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, Float, Index, Integer, String
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -33,8 +42,45 @@ class Reading(Base):
     unit: Mapped[str] = mapped_column(String(16), nullable=False)
     quality: Mapped[str] = mapped_column(String(16), nullable=False)
 
+    # S-08 provenance. `raw` is never rewritten. `value` is the best available
+    # measurement: the calibrated estimate when one exists, otherwise the raw
+    # value in its raw unit.
+    raw_unit: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    calibrated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    calibrated_value: Mapped[float | None] = mapped_column(Float, nullable=True)
+    calibrated_unit: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    calibration_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    calibration_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    quality_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
     __table_args__ = (
         Index("ix_readings_node_metric_ts", "node_id", "metric", "ts"),
+    )
+
+
+class Calibration(Base):
+    """One immutable calibration revision for one node and sensor.
+
+    Revisions are never updated in place. Activating a revision only moves the
+    active flag, so older revisions stay available for audit.
+    """
+
+    __tablename__ = "calibrations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    node_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    sensor: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    metric: Mapped[str] = mapped_column(String(32), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    method: Mapped[str] = mapped_column(String(32), nullable=False)
+    parameters: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("node_id", "sensor", "version", name="uq_calibration_revision"),
+        Index("ix_calibrations_node_sensor", "node_id", "sensor"),
     )
 
 
@@ -55,6 +101,62 @@ class NodeStatusRecord(Base):
     rssi: Mapped[int | None] = mapped_column(Integer, nullable=True)
     last_seq: Mapped[int | None] = mapped_column(Integer, nullable=True)
     last_uptime_s: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Last status/LWT message only. Separate from telemetry freshness.
+    last_status_seen: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Last accepted telemetry message only. Freshness uses this column.
+    last_telemetry_seen: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class NodeStatusEvent(Base):
+    """One persisted connectivity transition. Used for chart annotations."""
+
+    __tablename__ = "node_status_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    node_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    state: Mapped[str] = mapped_column(String(16), nullable=False)
+
+    __table_args__ = (
+        Index("ix_node_status_events_ts", "ts"),
+        Index("ix_node_status_events_node_ts", "node_id", "ts"),
+    )
+
+
+class Alert(Base):
+    """One alert episode. History is never deleted.
+
+    An open alert is a row with status active or acknowledged. A resolved row
+    stays in the table, so a repeated condition starts a new episode.
+    """
+
+    __tablename__ = "alerts"
+
+    id: Mapped[str] = mapped_column(String(48), primary_key=True)
+    type: Mapped[str] = mapped_column(String(32), nullable=False)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(String(600), nullable=False)
+    node_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    metric: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    dedupe_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    last_observed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    acknowledged_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    evidence: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    suggested_action: Mapped[str] = mapped_column(String(300), nullable=False)
+    source: Mapped[str] = mapped_column(String(64), nullable=False)
+    provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="measured")
+
+    __table_args__ = (
+        Index("ix_alerts_open", "status", "type"),
+        Index("ix_alerts_dedupe", "dedupe_key", "status"),
+        Index("ix_alerts_node_status", "node_id", "status"),
+        Index("ix_alerts_created", "created_at"),
+    )
 
 
 class CommandRecord(Base):
