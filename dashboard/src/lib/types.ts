@@ -16,6 +16,12 @@ export interface MeasurementSnapshot {
   age_seconds: number | null;
   quality: string;
   calibrated: boolean;
+  raw_unit?: string | null;
+  calibrated_value?: number | null;
+  calibrated_unit?: string | null;
+  calibration_id?: string | null;
+  calibration_version?: number | null;
+  quality_reason?: string | null;
 }
 
 export interface NodeSnapshot {
@@ -24,6 +30,8 @@ export interface NodeSnapshot {
   deployment_status: DeploymentStatusName;
   connection_state: ConnectionStateName;
   last_seen: number | null;
+  last_status_seen?: number | null;
+  last_telemetry_seen?: number | null;
   seconds_since_last_seen: number | null;
   uptime_s: number | null;
   firmware_version: string | null;
@@ -107,6 +115,13 @@ export interface ReadingRecord {
   value: number | null;
   unit: string;
   quality: string;
+  raw_unit?: string | null;
+  calibrated?: boolean;
+  calibrated_value?: number | null;
+  calibrated_unit?: string | null;
+  calibration_id?: string | null;
+  calibration_version?: number | null;
+  quality_reason?: string | null;
 }
 
 export interface EventEnvelope {
@@ -117,7 +132,14 @@ export interface EventEnvelope {
 }
 
 /** Events CP0 confirmed as implemented. Everything else is ignored. */
-export const IMPLEMENTED_EVENTS = ["state_update", "reading", "node_status", "ack"] as const;
+export const IMPLEMENTED_EVENTS = [
+  "state_update",
+  "reading",
+  "node_status",
+  "ack",
+  "alert",
+  "alert_update",
+] as const;
 
 export type ImplementedEventName = (typeof IMPLEMENTED_EVENTS)[number];
 
@@ -127,6 +149,11 @@ export interface ReadingEventData {
   value: number | null;
   unit: string;
   quality: string;
+  raw?: number | null;
+  calibrated?: boolean;
+  calibration_id?: string | null;
+  calibration_version?: number | null;
+  quality_reason?: string | null;
 }
 
 export interface NodeStatusEventData {
@@ -147,3 +174,158 @@ export interface ApiErrorBody {
   error: string;
   code: string;
 }
+
+// =====================================
+// ALERTS (S-09)
+// =====================================
+
+export type AlertSeverityName = "critical" | "warning" | "info";
+export type AlertStatusName = "active" | "acknowledged" | "resolved";
+
+export interface AlertRecord {
+  id: string;
+  type: string;
+  severity: AlertSeverityName;
+  status: AlertStatusName;
+  title: string;
+  description: string;
+  node_id: string | null;
+  metric: string | null;
+  dedupe_key: string;
+  created_at: number;
+  last_observed_at: number;
+  acknowledged_at: number | null;
+  acknowledged_by: string | null;
+  resolved_at: number | null;
+  evidence: Record<string, unknown>;
+  suggested_action: string;
+  source: string;
+  provenance: string;
+}
+
+export interface AlertsResponse {
+  count: number;
+  alerts: AlertRecord[];
+}
+
+export interface AlertCounts {
+  active: number;
+  acknowledged: number;
+  open: number;
+  critical: number;
+  warning: number;
+  info: number;
+}
+
+// =====================================
+// NODE HEALTH (S-09)
+// =====================================
+
+export interface NodeHealthRecord {
+  node_id: string;
+  node_type: NodeTypeName;
+  deployment_status: DeploymentStatusName;
+  connection_state: ConnectionStateName;
+  health: "healthy" | "attention" | "stale" | "offline" | "reserved" | "unknown";
+  last_contact_at: number | null;
+  last_telemetry_at: number | null;
+  last_status_at: number | null;
+  telemetry_age_seconds: number | null;
+  telemetry_freshness: "fresh" | "stale" | "unknown";
+  firmware_version: string | null;
+  ip: string | null;
+  rssi: number | null;
+  uptime_s: number | null;
+  last_seq: number | null;
+  metric_quality: Record<string, number>;
+  worst_quality: string | null;
+  calibrated_metric_count: number;
+  open_alert: string | null;
+  reasons: string[];
+  provenance: string;
+  freshness_threshold_s: number;
+}
+
+export interface NodeStatusResponse {
+  count: number;
+  checked_at: number;
+  freshness_threshold_s: number;
+  nodes: NodeHealthRecord[];
+}
+
+// =====================================
+// HISTORICAL ANALYTICS (S-09)
+// =====================================
+
+export interface SeriesPoint {
+  kind: "sample" | "bucket";
+  ts: number;
+  end_ts: number | null;
+  value: number | null;
+  raw: number | null;
+  quality: string;
+  samples: number;
+  min: number | null;
+  max: number | null;
+  avg: number | null;
+}
+
+export interface SeriesGap {
+  start: number;
+  end: number;
+}
+
+export interface SeriesGroup {
+  unit: string;
+  raw_unit: string | null;
+  calibrated: boolean;
+  calibration_id: string | null;
+  calibration_version: number | null;
+  point_count: number;
+  sample_count: number;
+  invalid_count: number;
+  min: number | null;
+  max: number | null;
+  points: SeriesPoint[];
+  gaps: SeriesGap[];
+}
+
+export interface SeriesResponse {
+  node_id: string;
+  metric: string;
+  start: number;
+  end: number;
+  requested_bucket_seconds: number;
+  bucket_seconds: number;
+  limit: number;
+  gap_threshold_seconds: number;
+  provenance: string;
+  sample_count: number;
+  point_count: number;
+  invalid_count: number;
+  first_ts: number | null;
+  last_ts: number | null;
+  series: SeriesGroup[];
+}
+
+export interface AnalyticsEvent {
+  id: string;
+  ts: number;
+  kind: string;
+  severity: string;
+  title: string;
+  description: string;
+  source: string;
+  node_id: string | null;
+  details: Record<string, unknown>;
+}
+
+export interface AnalyticsEventsResponse {
+  count: number;
+  start: number;
+  end: number;
+  events: AnalyticsEvent[];
+}
+
+/** The WebSocket alert payload has the same shape as the REST record. */
+export type AlertEventData = AlertRecord;

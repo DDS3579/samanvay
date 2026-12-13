@@ -1,5 +1,6 @@
 import type {
   AckEventData,
+  AlertEventData,
   MeasurementSnapshot,
   NodeStatusEventData,
   NodeWithMetrics,
@@ -113,6 +114,27 @@ export function isReadingEvent(value: unknown): value is ReadingEventData {
     (typeof value.value === "number" && Number.isFinite(value.value) || value.value === null) &&
     typeof value.unit === "string" &&
     typeof value.quality === "string"
+  );
+}
+
+export function isAlertEvent(value: unknown): value is AlertEventData {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.id === "string" &&
+    typeof value.type === "string" &&
+    (value.severity === "critical" || value.severity === "warning" || value.severity === "info") &&
+    (value.status === "active" ||
+      value.status === "acknowledged" ||
+      value.status === "resolved") &&
+    typeof value.title === "string" &&
+    typeof value.description === "string" &&
+    (typeof value.node_id === "string" || value.node_id === null) &&
+    (typeof value.metric === "string" || value.metric === null) &&
+    isFiniteNumberOrNull(value.created_at) &&
+    isFiniteNumberOrNull(value.last_observed_at) &&
+    (typeof value.suggested_action === "string" || value.suggested_action === undefined)
   );
 }
 

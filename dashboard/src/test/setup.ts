@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { configure } from "@testing-library/dom";
 import { afterEach, vi } from "vitest";
+import { useAlertsStore } from "@/store/useAlertsStore";
 import { useWorldStore } from "@/store/useWorldStore";
 
 // Several suites run in parallel; allow slower async UI updates under load.
@@ -11,6 +12,7 @@ configure({ asyncUtilTimeout: 5000 });
 afterEach(() => {
   cleanup();
   useWorldStore.getState().reset();
+  useAlertsStore.getState().reset();
   window.localStorage.clear();
   document.documentElement.className = "";
   document.documentElement.removeAttribute("lang");
