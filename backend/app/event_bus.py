@@ -53,6 +53,7 @@ EVENT_TYPES: frozenset[str] = frozenset(
         "advice_new",
         "advice_update",
         "alert",
+        "alert_update",
         "node_status",
         "mode_change",
         "pack_change",

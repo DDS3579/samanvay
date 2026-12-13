@@ -174,6 +174,7 @@ def test_event_type_count_is_exact():
         "advice_new",
         "advice_update",
         "alert",
+        "alert_update",
         "node_status",
         "mode_change",
         "pack_change",
@@ -459,7 +460,12 @@ def test_accepted_telemetry_emits_reading_events(db):
         "metric": "soil_raw",
         "value": 2310,
         "unit": "adc",
-        "quality": "raw",
+        "quality": "uncalibrated",
+        "raw": 2310,
+        "calibrated": False,
+        "calibration_id": None,
+        "calibration_version": None,
+        "quality_reason": "no_active_calibration",
     }
 
 
