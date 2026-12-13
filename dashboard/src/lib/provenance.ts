@@ -44,6 +44,22 @@ export function telemetryProvenance(
   return "unknown";
 }
 
+/**
+ * Provenance reported by the analytics API, which reads the backend HARDWARE
+ * setting. A mixed deployment stays Unknown for an individual series, because
+ * a single stored row does not say which source produced it.
+ */
+export function seriesProvenance(value: string | null | undefined): Provenance {
+  const raw = (value ?? "").trim().toLowerCase();
+  if (raw === "sim" || raw === "simulated") {
+    return "simulated";
+  }
+  if (raw === "real" || raw === "hardware") {
+    return "real";
+  }
+  return "unknown";
+}
+
 export function isSimulatedPerConfiguration(
   hardware: DeploymentHardware = deploymentHardware(),
 ): boolean {

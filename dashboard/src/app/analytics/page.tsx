@@ -1,0 +1,23 @@
+"use client";
+
+import { AnalyticsView } from "@/components/analytics/analytics-view";
+import { ConnectionBanner } from "@/components/overview/connection-banner";
+import { LoadingState } from "@/components/ui/loading-state";
+import { useT } from "@/i18n";
+import { selectSnapshot, useWorldStore } from "@/store/useWorldStore";
+
+export default function AnalyticsPage() {
+  const { t } = useT();
+  const snapshot = useWorldStore(selectSnapshot);
+
+  return (
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-3">
+      <h1 className="text-lg font-semibold tracking-tight">{t("analytics.title")}</h1>
+      <p className="text-xs text-muted-foreground">{t("analytics.description")}</p>
+
+      <ConnectionBanner />
+
+      {snapshot === null ? <LoadingState rows={4} /> : <AnalyticsView />}
+    </section>
+  );
+}
