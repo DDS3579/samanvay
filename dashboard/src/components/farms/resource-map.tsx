@@ -126,18 +126,22 @@ export function ResourceMap() {
             const actuator = pack.actuators.find(
               (candidate) => candidate.consumerId === entity.id,
             );
+            const accessibleName = reserved
+              ? `${label} ${t("map.reserved")} ${t(`status.${entity.status}`)}`
+              : actuator
+                ? `${label} ${t(`status.${entity.status}`)} ${t(pack.actuatorLabelKey)} ${actuator.id}`
+                : `${label} ${t(`status.${entity.status}`)}`;
 
             return (
               <button
                 key={entity.id}
                 id={nodeButtonId(entity.id)}
                 type="button"
+              data-reserved={reserved ? "true" : "false"}
+              aria-disabled={reserved ? "true" : undefined}
                 onClick={() => setSelectedId(entity.id)}
                 aria-haspopup="dialog"
-                aria-label={t("map.node_aria", {
-                  label,
-                  status: t(`status.${entity.status}`),
-                })}
+                aria-label={accessibleName}
                 style={{ left: `${position.x}%`, top: `${position.y}%` }}
                 className={cn(
                   "absolute flex max-w-[9.5rem] -translate-x-1/2 -translate-y-1/2 flex-col items-start gap-0.5 rounded-md border bg-surface-card px-2 py-1.5 text-left shadow-sm transition-colors duration-150 hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)]",
@@ -150,6 +154,7 @@ export function ResourceMap() {
                   <Icon aria-hidden="true" className="size-3.5 shrink-0 text-ink-secondary" />
                   <span className="truncate text-xs font-semibold">{label}</span>
                 </span>
+                {" "}
 
                 {reserved ? (
                   <span className="text-[10px] leading-tight text-status-neutral-ink">
@@ -170,6 +175,7 @@ export function ResourceMap() {
                               : "bg-status-neutral",
                       )}
                     />
+                    {" "}
                     {t(`status.${entity.status}`)}
                   </span>
                 )}
@@ -177,7 +183,9 @@ export function ResourceMap() {
                 {actuator && !reserved ? (
                   <span className="flex items-center gap-1 text-[10px] leading-tight text-muted-foreground">
                     <ICONS.actuator aria-hidden="true" className="size-3 shrink-0" />
+                    {" "}
                     {t(pack.actuatorLabelKey)}
+                    {" "}
                     <span className="font-mono">{actuator.id}</span>
                   </span>
                 ) : null}

@@ -82,6 +82,9 @@ export function ResourceOverview() {
           <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
             {t("home.resource.raw_note")}
           </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+            {t("home.resource.no_calibrated_level")}
+          </p>
         </div>
 
         <p className="text-xs text-muted-foreground">{t("home.resource.alerts_unavailable")}</p>

@@ -24,15 +24,15 @@ describe("ResourceMap", () => {
   it("renders every consumer slot and names the status in each accessible label", () => {
     renderWithProviders(<ResourceMap />);
 
-    expect(screen.getByRole("button", { name: /Farm A, / })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Farm D, / })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Reservoir, / })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Farm A / })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Farm D / })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Reservoir / })).toBeInTheDocument();
   });
 
   it("keeps reserved consumers neutral and out of the resource links", () => {
     const { container } = renderWithProviders(<ResourceMap />);
 
-    expect(screen.getByRole("button", { name: /Farm D, Not Deployed/ })).toHaveTextContent(
+    expect(screen.getByRole("button", { name: /Farm D Expansion Ready Not Deployed/ })).toHaveTextContent(
       "Expansion Ready",
     );
     expect(container.querySelectorAll("line")).toHaveLength(2);
@@ -43,7 +43,7 @@ describe("ResourceMap", () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     renderWithProviders(<ResourceMap />);
 
-    const node = screen.getByRole("button", { name: /Farm A, / });
+    const node = screen.getByRole("button", { name: /Farm A / });
     node.focus();
     expect(node).toHaveFocus();
 
@@ -68,7 +68,7 @@ describe("ResourceMap", () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     renderWithProviders(<ResourceMap />);
 
-    const node = screen.getByRole("button", { name: /Reservoir, / });
+    const node = screen.getByRole("button", { name: /Reservoir / });
     node.focus();
     await user.keyboard(" ");
 

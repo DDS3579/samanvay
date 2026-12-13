@@ -61,7 +61,7 @@ export const ConsumerCard = memo(function ConsumerCard({
 
   if (entity.isReserved) {
     return (
-      <Card data-slot="consumer-card" data-reserved="true" className="opacity-80">
+      <Card data-slot="consumer-card" data-reserved="true">
         <CardHeader>
           <CardTitle className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-ink-secondary">{label}</span>

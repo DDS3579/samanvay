@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useEntity } from "@/hooks/use-entities";
 import { useWorldStore } from "@/store/useWorldStore";
@@ -7,8 +7,15 @@ import { farm, measurement, NOW, reservedFarm, worldSnapshot } from "@/test/fixt
 
 describe("useEntity subscriptions", () => {
   beforeEach(() => {
+    // Freeze the one-second freshness clock so only the store event under test
+    // can cause a rerender.
+    vi.useFakeTimers();
     useWorldStore.getState().reset();
     useWorldStore.getState().applySnapshot(worldSnapshot());
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("does not rerender an entity for another node's sensor tick", () => {
