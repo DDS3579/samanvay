@@ -102,6 +102,8 @@ interface WorldState {
   lastUpdatedAt: number | null;
   readings: ReadingRecord[];
   lastAckAt: Record<string, number>;
+  /** Newest acknowledgement per node. Display only, never optimistic. */
+  lastAck: Record<string, AckEventData>;
   error: string | null;
 
   setConnection: (connection: ConnectionStatus) => void;
@@ -131,6 +133,7 @@ const INITIAL = {
   lastUpdatedAt: null,
   readings: [] as ReadingRecord[],
   lastAckAt: {} as Record<string, number>,
+  lastAck: {} as Record<string, AckEventData>,
   error: null,
 };
 
@@ -309,6 +312,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     set((state) => ({
       activeOperations: active,
       lastAckAt: { ...state.lastAckAt, [data.node_id]: timestamp },
+      lastAck: { ...state.lastAck, [data.node_id]: data },
       activity: pushActivity(state.activity, {
         id: ++activitySeq,
         ts: timestamp,

@@ -29,7 +29,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { key: "nav.farms", icon: Sprout, href: "/farms" },
   { key: "nav.decisions", icon: ListChecks },
   { key: "nav.advice", icon: Lightbulb },
-  { key: "nav.control", icon: SlidersHorizontal },
+  { key: "nav.control", icon: SlidersHorizontal, href: "/control" },
 ];
 
 export const SECONDARY_NAV: readonly NavItem[] = [

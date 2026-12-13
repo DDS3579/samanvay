@@ -2,6 +2,7 @@
 
 import { CircleDashed, Gauge, Wifi, WifiOff } from "lucide-react";
 
+import { OperatingModeIndicator } from "@/components/control/autonomy-indicators";
 import { EngineerDrawer } from "@/components/layout/engineer-drawer";
 import { LanguageMenu } from "@/components/layout/language-menu";
 import { NotificationButton } from "@/components/layout/notification-button";
@@ -74,10 +75,8 @@ export function TopBar() {
   const mqttConnected = health?.mqtt.connected ?? snapshot?.mqtt.connected ?? null;
   const databaseConnected = health?.database.connected ?? snapshot?.database.connected ?? null;
   const activePack = snapshot?.active_pack ?? health?.active_pack ?? null;
-  const mode = snapshot?.mode ?? health?.mode ?? null;
 
   const packLabel = activePack ?? t("topbar.pack_unknown");
-  const modeLabel = mode ? t(modeKey(mode)) : t("topbar.mode_unknown");
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface-card/95 backdrop-blur">
@@ -112,9 +111,8 @@ export function TopBar() {
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="hidden items-center gap-1 rounded-md border border-line bg-surface-muted px-1.5 py-1 text-[11px] text-muted-foreground lg:inline-flex">
-                <span className="sr-only">{t("topbar.mode")}: </span>
-                <span className="font-medium">{modeLabel}</span>
+              <span className="hidden lg:inline-flex">
+                <OperatingModeIndicator compact />
               </span>
             </TooltipTrigger>
             <TooltipContent>{t("topbar.mode_note")}</TooltipContent>
