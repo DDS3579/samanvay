@@ -122,7 +122,7 @@ def test_null_sensor_values_are_stored_as_missing(ingest, db):
     assert missing.raw is None
     assert missing.value is None
     assert missing.quality == "missing"
-    assert rows["soil_raw"].quality == "raw"
+    assert rows["soil_raw"].quality == "uncalibrated"
 
 
 # =====================================
@@ -195,7 +195,13 @@ def test_farm_metrics_persist_correctly(ingest, db):
     assert rows["soil_raw"].unit == "adc"
     assert rows["soil_temp_c"].unit == "C"
     assert rows["humidity_pct"].unit == "%"
-    assert all(row.quality == "raw" for row in rows.values())
+    assert rows["soil_raw"].quality == "uncalibrated"
+    assert rows["soil_raw"].calibrated is False
+    assert all(
+        row.quality == "valid"
+        for metric, row in rows.items()
+        if metric != "soil_raw"
+    )
     assert "pump_on" not in rows
 
 

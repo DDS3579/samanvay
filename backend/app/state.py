@@ -31,6 +31,7 @@ from backend.app.api.models import (
     ReservoirSnapshot,
     WorldSnapshot,
 )
+from backend.app.calibration import apply_freshness
 from backend.app.config import (
     APP_VERSION,
     FARM_CAPACITY,
@@ -77,6 +78,13 @@ class _Measurement:
     unit: str
     quality: str
     received_at: datetime
+    raw_unit: str | None = None
+    calibrated: bool = False
+    calibrated_value: float | None = None
+    calibrated_unit: str | None = None
+    calibration_id: str | None = None
+    calibration_version: int | None = None
+    reason: str | None = None
 
 
 @dataclass
@@ -86,6 +94,8 @@ class _Node:
     deployment_status: str
     connection_state: str = UNKNOWN
     last_seen: datetime | None = None
+    last_status_seen: datetime | None = None
+    last_telemetry_seen: datetime | None = None
     uptime_s: int | None = None
     firmware_version: str | None = None
     ip: str | None = None
@@ -171,6 +181,8 @@ class WorldState:
                     statuses[row.node_id] = {
                         "state": row.state,
                         "last_seen": row.last_seen,
+                        "last_status_seen": row.last_status_seen,
+                        "last_telemetry_seen": row.last_telemetry_seen,
                         "fw": row.fw,
                         "ip": row.ip,
                         "rssi": row.rssi,
@@ -191,6 +203,8 @@ class WorldState:
             state = values["state"]
             node.connection_state = state if state in _KNOWN_STATES else UNKNOWN
             node.last_seen = values["last_seen"]
+            node.last_status_seen = values["last_status_seen"]
+            node.last_telemetry_seen = values["last_telemetry_seen"]
             node.firmware_version = values["fw"]
             node.ip = values["ip"]
             node.rssi = values["rssi"]
@@ -235,14 +249,22 @@ class WorldState:
                 node.metrics[item.metric] = _Measurement(
                     metric=item.metric,
                     value=item.value,
-                    raw=item.value,
+                    raw=item.raw if item.raw is not None else item.value,
                     unit=item.unit,
                     quality=item.quality,
                     received_at=update.received_at,
+                    raw_unit=item.raw_unit,
+                    calibrated=item.calibrated,
+                    calibrated_value=item.calibrated_value,
+                    calibrated_unit=item.calibrated_unit,
+                    calibration_id=item.calibration_id,
+                    calibration_version=item.calibration_version,
+                    reason=item.reason,
                 )
 
             node.connection_state = ONLINE
             node.last_seen = update.received_at
+            node.last_telemetry_seen = update.received_at
             node.last_seq = update.seq
             node.uptime_s = update.uptime_s
             node.firmware_version = update.fw or node.firmware_version
@@ -258,6 +280,7 @@ class WorldState:
                 return
             node.connection_state = update.state if update.state in _KNOWN_STATES else UNKNOWN
             node.last_seen = update.received_at
+            node.last_status_seen = update.received_at
             if update.fw:
                 node.firmware_version = update.fw
             if update.ip:
@@ -319,6 +342,8 @@ def _node_snapshot(node: _Node, now: datetime) -> NodeSnapshot:
         deployment_status=node.deployment_status,  # type: ignore[arg-type]
         connection_state=node.connection_state,  # type: ignore[arg-type]
         last_seen=_epoch(node.last_seen),
+        last_status_seen=_epoch(node.last_status_seen),
+        last_telemetry_seen=_epoch(node.last_telemetry_seen),
         seconds_since_last_seen=_age_seconds(now, node.last_seen),
         uptime_s=node.uptime_s,
         firmware_version=node.firmware_version,
@@ -330,19 +355,29 @@ def _node_snapshot(node: _Node, now: datetime) -> NodeSnapshot:
 
 
 def _measurements(node: _Node, now: datetime) -> list[MeasurementSnapshot]:
-    return [
-        MeasurementSnapshot(
-            metric=measurement.metric,
-            value=measurement.value,
-            raw=measurement.raw,
-            unit=measurement.unit,
-            received_at=_epoch(measurement.received_at),
-            age_seconds=_age_seconds(now, measurement.received_at),
-            quality=measurement.quality,
-            calibrated=False,
+    snapshots: list[MeasurementSnapshot] = []
+    for _, measurement in sorted(node.metrics.items()):
+        age = _age_seconds(now, measurement.received_at)
+        quality, reason = apply_freshness(measurement.quality, measurement.reason, age)
+        snapshots.append(
+            MeasurementSnapshot(
+                metric=measurement.metric,
+                value=measurement.value,
+                raw=measurement.raw,
+                unit=measurement.unit,
+                received_at=_epoch(measurement.received_at),
+                age_seconds=age,
+                quality=quality,
+                calibrated=measurement.calibrated,
+                raw_unit=measurement.raw_unit,
+                calibrated_value=measurement.calibrated_value,
+                calibrated_unit=measurement.calibrated_unit,
+                calibration_id=measurement.calibration_id,
+                calibration_version=measurement.calibration_version,
+                quality_reason=reason,
+            )
         )
-        for _, measurement in sorted(node.metrics.items())
-    ]
+    return snapshots
 
 
 def _farm_snapshot(node: _Node, now: datetime) -> FarmSnapshot:
@@ -393,5 +428,12 @@ def _load_latest_measurements(session: Session) -> dict[tuple[str, str], _Measur
             unit=row.unit,
             quality=row.quality,
             received_at=row.ts,
+            raw_unit=row.raw_unit,
+            calibrated=bool(row.calibrated),
+            calibrated_value=row.calibrated_value,
+            calibrated_unit=row.calibrated_unit,
+            calibration_id=row.calibration_id,
+            calibration_version=row.calibration_version,
+            reason=row.quality_reason,
         )
     return found

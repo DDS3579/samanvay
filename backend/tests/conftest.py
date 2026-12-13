@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from backend.app.calibration_service import CalibrationService
 from backend.app.config import Settings
 from backend.app.db import Database
 from backend.app.event_bus import EventManager
@@ -115,6 +116,11 @@ def db(tmp_path) -> Database:
 @pytest.fixture
 def ingest(db) -> IngestService:
     return IngestService(db, clock=lambda: T0)
+
+
+@pytest.fixture
+def calibrations(db) -> CalibrationService:
+    return CalibrationService(db, clock=lambda: T0)
 
 
 @pytest.fixture

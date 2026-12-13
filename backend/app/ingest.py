@@ -13,9 +13,21 @@ from typing import Any, Protocol
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from backend.app.calibration import (
+    CalibrationValues,
+    MeasurementAssessment,
+    assess_measurement,
+    sensor_for,
+)
 from backend.app.config import RESERVOIR_NODE_ID, SUPPORTED_FARM_IDS
 from backend.app.db import Database
-from backend.app.models import CommandRecord, NodeStatusRecord, Reading, utcnow
+from backend.app.models import (
+    CommandRecord,
+    NodeStatusEvent,
+    NodeStatusRecord,
+    Reading,
+    utcnow,
+)
 from backend.app.schemas import (
     AcknowledgementMessage,
     FarmTelemetry,
@@ -45,9 +57,6 @@ RESERVOIR_METRICS: dict[str, str] = {
     "rain_raw": "adc",
 }
 
-QUALITY_RAW = "raw"
-QUALITY_MISSING = "missing"
-
 
 @dataclass
 class IngestResult:
@@ -60,12 +69,20 @@ class IngestResult:
 
 @dataclass(frozen=True)
 class MetricValue:
-    """One stored sensor value, exactly as persistence received it."""
+    """One stored sensor value with its calibration provenance."""
 
     metric: str
     value: float | None
     unit: str
     quality: str
+    raw: float | None = None
+    raw_unit: str | None = None
+    calibrated: bool = False
+    calibrated_value: float | None = None
+    calibrated_unit: str | None = None
+    calibration_id: str | None = None
+    calibration_version: int | None = None
+    reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -108,6 +125,12 @@ class EventSink(Protocol):
     def publish(self, event: str, data: Mapping[str, Any]) -> bool: ...
 
 
+class CalibrationLookup(Protocol):
+    """Minimal calibration lookup interface used by ingest."""
+
+    def active_for_node(self, node_id: str) -> dict[str, CalibrationValues]: ...
+
+
 def _reject(kind: str, reason: str, node_id: str | None = None) -> IngestResult:
     return IngestResult(accepted=False, kind=kind, node_id=node_id, reason=reason)
 
@@ -123,11 +146,13 @@ class IngestService:
         state: StateSink | None = None,
         events: EventSink | None = None,
         reserved_node_ids: Collection[str] = (),
+        calibrations: CalibrationLookup | None = None,
     ) -> None:
         self.database = database
         self.clock = clock
         self.state = state
         self.events = events
+        self.calibrations = calibrations
         # Reserved slots are not deployed, so they are never reported as
         # offline or as a failed active device.
         self.reserved_node_ids = frozenset(reserved_node_ids)
@@ -199,8 +224,17 @@ class IngestService:
             )
             return _reject("telemetry", "node_mismatch", node_id)
 
+        node_type = "reservoir" if node_id == RESERVOIR_NODE_ID else "farm"
+        # Read the active revisions before the write transaction starts.
+        active = (
+            self.calibrations.active_for_node(node_id)
+            if self.calibrations is not None
+            else {}
+        )
+
         received_at = self.clock()
         state_changed = False
+        assessments: list[MeasurementAssessment] = []
         with self.database.session() as session:
             status = self._get_or_create_status(session, node_id, received_at)
             previous_state = status.state
@@ -211,24 +245,39 @@ class IngestService:
                 return _reject("telemetry", seq_reason, node_id)
 
             for metric, unit in metrics.items():
-                value = getattr(telemetry, metric)
-                if value is None:
-                    quality = QUALITY_MISSING
-                else:
-                    quality = QUALITY_RAW
+                raw_value = getattr(telemetry, metric)
+                spec = sensor_for(node_type, metric)
+                assessment = assess_measurement(
+                    node_type=node_type,
+                    metric=metric,
+                    raw=raw_value,
+                    raw_unit=unit,
+                    errors=telemetry.err,
+                    calibration=active.get(spec.sensor) if spec is not None else None,
+                    age_seconds=0.0,
+                )
+                assessments.append(assessment)
                 session.add(
                     Reading(
                         ts=received_at,
                         node_id=node_id,
                         metric=metric,
-                        raw=value,
-                        value=value,
-                        unit=unit,
-                        quality=quality,
+                        raw=assessment.raw,
+                        value=assessment.value,
+                        unit=assessment.unit,
+                        quality=assessment.quality,
+                        raw_unit=assessment.raw_unit,
+                        calibrated=assessment.calibrated,
+                        calibrated_value=assessment.calibrated_value,
+                        calibrated_unit=assessment.calibrated_unit,
+                        calibration_id=assessment.calibration_id,
+                        calibration_version=assessment.calibration_version,
+                        quality_reason=assessment.reason,
                     )
                 )
 
             status.last_seen = received_at
+            status.last_telemetry_seen = received_at
             status.fw = telemetry.fw
             status.rssi = telemetry.rssi
             status.last_seq = telemetry.seq
@@ -236,11 +285,20 @@ class IngestService:
             if status.state is None:
                 status.state = "online"
             state_changed = previous_state != status.state
+            if state_changed:
+                session.add(
+                    NodeStatusEvent(ts=received_at, node_id=node_id, state=status.state)
+                )
 
         self._publish_telemetry(
-            node_id=node_id, received_at=received_at, telemetry=telemetry
+            node_id=node_id,
+            received_at=received_at,
+            telemetry=telemetry,
+            assessments=assessments,
         )
-        self._publish_readings(node_id=node_id, received_at=received_at, telemetry=telemetry)
+        self._publish_readings(
+            node_id=node_id, received_at=received_at, assessments=assessments
+        )
         if state_changed:
             self._publish_node_status(
                 node_id=node_id, state="online", received_at=received_at
@@ -269,11 +327,16 @@ class IngestService:
             previous_state = status.state
             status.state = payload.state
             status.last_seen = received_at
+            status.last_status_seen = received_at
             if payload.fw:
                 status.fw = payload.fw
             if payload.ip:
                 status.ip = payload.ip
             state_changed = previous_state != payload.state
+            if state_changed:
+                session.add(
+                    NodeStatusEvent(ts=received_at, node_id=node_id, state=payload.state)
+                )
 
         if state_changed:
             self._publish_node_status(
@@ -350,19 +413,27 @@ class IngestService:
         node_id: str,
         received_at: datetime,
         telemetry: FarmTelemetry | ReservoirTelemetry,
+        assessments: list[MeasurementAssessment],
     ) -> None:
         """Hand accepted telemetry to the world state. Runs after the commit."""
         if self.state is None:
             return
-        unit_map = RESERVOIR_METRICS if node_id == RESERVOIR_NODE_ID else FARM_METRICS
         values = tuple(
             MetricValue(
-                metric=metric,
-                value=getattr(telemetry, metric),
-                unit=unit,
-                quality=QUALITY_MISSING if getattr(telemetry, metric) is None else QUALITY_RAW,
+                metric=item.metric,
+                value=item.value,
+                unit=item.unit,
+                quality=item.quality,
+                raw=item.raw,
+                raw_unit=item.raw_unit,
+                calibrated=item.calibrated,
+                calibrated_value=item.calibrated_value,
+                calibrated_unit=item.calibrated_unit,
+                calibration_id=item.calibration_id,
+                calibration_version=item.calibration_version,
+                reason=item.reason,
             )
-            for metric, unit in unit_map.items()
+            for item in assessments
         )
         self.state.apply_telemetry(
             TelemetryUpdate(
@@ -382,22 +453,25 @@ class IngestService:
         *,
         node_id: str,
         received_at: datetime,
-        telemetry: FarmTelemetry | ReservoirTelemetry,
+        assessments: list[MeasurementAssessment],
     ) -> None:
         """Emit one reading event per committed metric."""
         if self.events is None:
             return
-        unit_map = RESERVOIR_METRICS if node_id == RESERVOIR_NODE_ID else FARM_METRICS
-        for metric, unit in unit_map.items():
-            value = getattr(telemetry, metric)
+        for item in assessments:
             self._publish_event(
                 "reading",
                 {
                     "node_id": node_id,
-                    "metric": metric,
-                    "value": value,
-                    "unit": unit,
-                    "quality": QUALITY_MISSING if value is None else QUALITY_RAW,
+                    "metric": item.metric,
+                    "value": item.value,
+                    "unit": item.unit,
+                    "quality": item.quality,
+                    "raw": item.raw,
+                    "calibrated": item.calibrated,
+                    "calibration_id": item.calibration_id,
+                    "calibration_version": item.calibration_version,
+                    "quality_reason": item.reason,
                 },
             )
 
