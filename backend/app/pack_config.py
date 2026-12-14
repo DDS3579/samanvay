@@ -12,6 +12,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from backend.app.config import REPO_ROOT
+from backend.app.engine.allocator import AllocationPolicy, load_allocation_policy_data
+from backend.app.engine.urgency import UrgencyPolicy, load_urgency_policy_data
 
 LOG = logging.getLogger("samanvay.pack")
 
@@ -44,16 +46,9 @@ def load_resource_policy(pack: str) -> ResourcePolicy:
     active = (pack or "").strip()
     if not active:
         return ResourcePolicy(pack=active, error="No active pack is configured.")
-    path = PACK_DIR / f"{active}.yaml"
-    if not path.is_file():
-        return ResourcePolicy(pack=active, error=f"Pack file not found: {path.name}")
-    try:
-        import yaml
-
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except Exception as exc:  # noqa: BLE001 - a broken pack must not stop the app
-        LOG.warning("Pack file %s could not be read: %s", path, exc)
-        return ResourcePolicy(pack=active, error=f"Pack file could not be read: {exc}")
+    data, error = _read_pack(active)
+    if data is None:
+        return ResourcePolicy(pack=active, error=error)
 
     resource = data.get("resource") if isinstance(data, dict) else None
     if not isinstance(resource, dict):
@@ -67,12 +62,109 @@ def load_resource_policy(pack: str) -> ResourcePolicy:
     return ResourcePolicy(
         pack=active,
         min_level_pct=threshold,
-        source=f"packs/{path.name}:resource.min_level_pct",
+        source=f"packs/{active}.yaml:resource.min_level_pct",
+    )
+
+
+def _read_pack(pack: str) -> tuple[dict | None, str | None]:
+    """Return (data, error). Never raises."""
+    active = (pack or "").strip()
+    if not active:
+        return None, "No active pack is configured."
+    path = PACK_DIR / f"{active}.yaml"
+    if not path.is_file():
+        return None, f"Pack file not found: {path.name}"
+    try:
+        import yaml
+
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - a broken pack must not stop the app
+        LOG.warning("Pack file %s could not be read: %s", path, exc)
+        return None, f"Pack file could not be read: {exc}"
+    if not isinstance(data, dict):
+        return None, "Pack file is not a mapping."
+    return data, None
+
+
+@lru_cache(maxsize=8)
+def load_urgency_policy(pack: str) -> UrgencyPolicy:
+    """Load consumer thresholds and policy weights from the active pack."""
+    data, error = _read_pack(pack)
+    if data is None:
+        return UrgencyPolicy(
+            pack=(pack or "").strip(),
+            error=error,
+            source=f"packs/{pack}.yaml" if pack else None,
+        )
+    policy = load_urgency_policy_data(
+        data, pack=(pack or "").strip(), source=f"packs/{pack}.yaml"
+    )
+    if policy.error:
+        LOG.warning("Urgency policy is unavailable: %s", policy.error)
+    return policy
+
+
+@lru_cache(maxsize=8)
+def load_allocation_policy(pack: str) -> AllocationPolicy:
+    """Load resource, consumer, actuator and allocation policy from the pack."""
+    data, error = _read_pack(pack)
+    if data is None:
+        return AllocationPolicy(
+            pack=(pack or "").strip(),
+            error=error,
+            source=f"packs/{pack}.yaml" if pack else None,
+        )
+    policy = load_allocation_policy_data(
+        data, pack=(pack or "").strip(), source=f"packs/{pack}.yaml"
+    )
+    if policy.error:
+        LOG.warning("Allocation policy is unavailable: %s", policy.error)
+    return policy
+
+
+@dataclass(frozen=True)
+class CommandPolicy:
+    """Structural command limits from the pack. No hardware calibration."""
+
+    pack: str
+    max_duration_s: float | None = None
+    source: str | None = None
+    error: str | None = None
+
+
+@lru_cache(maxsize=8)
+def load_command_policy(pack: str) -> CommandPolicy:
+    """Load `policy.safety.max_command_duration_s`. Never raises."""
+    data, error = _read_pack(pack)
+    if data is None:
+        return CommandPolicy(pack=(pack or "").strip(), error=error)
+    policy = data.get("policy") if isinstance(data, dict) else None
+    safety = policy.get("safety") if isinstance(policy, dict) else None
+    raw = safety.get("max_command_duration_s") if isinstance(safety, dict) else None
+    try:
+        value = float(raw)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return CommandPolicy(
+            pack=(pack or "").strip(),
+            error="Pack has no policy.safety.max_command_duration_s.",
+        )
+    if not 1.0 <= value <= 60.0:
+        return CommandPolicy(
+            pack=(pack or "").strip(),
+            error="policy.safety.max_command_duration_s must be 1-60 s.",
+        )
+    return CommandPolicy(
+        pack=(pack or "").strip(),
+        max_duration_s=value,
+        source=f"packs/{pack}.yaml:policy.safety.max_command_duration_s",
     )
 
 
 def clear_cache() -> None:
     load_resource_policy.cache_clear()
+    load_urgency_policy.cache_clear()
+    load_allocation_policy.cache_clear()
+    load_command_policy.cache_clear()
 
 
 def pack_path(pack: str) -> Path:

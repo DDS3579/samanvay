@@ -60,7 +60,19 @@ policy:
     probability: 60
     factor: 0.5
     margin: 10
+  # Time-to-critical normalization horizon for the S-10 fallback.
+  ttc:
+    horizon_h: 12
+  # Upper bounds for the displayed urgency band: below low is low urgency.
+  urgency_bands:
+    low: 0.4
+    moderate: 0.7
+    high: 0.9
+  # Allocation policy (S-11). Illustrative values, not a hardware calibration.
+  min_dose_l: 1.0
   safety:
     soak_min: 20
     max_concurrent: 2
     saturation_pct: 85
+    # S-12 structural command limit. The MQTT contract caps ON at 60 s.
+    max_command_duration_s: 60
