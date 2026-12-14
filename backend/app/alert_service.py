@@ -226,6 +226,77 @@ class AlertService:
         return record
 
     # ------------------------------------------------------------------
+    def apply_condition(
+        self, candidate: AlertCandidate, *, active: bool = True
+    ) -> AlertRecord | None:
+        """Create, update or resolve one condition by dedupe key.
+
+        Unlike `evaluate`, this touches only this key. Used by S-12 command
+        alerts so a command event can never resolve unrelated S-09 alerts.
+        """
+        now = self.clock()
+        created = False
+        with self._lock, self.database.session() as session:
+            row = session.scalars(
+                select(Alert)
+                .where(
+                    Alert.dedupe_key == candidate.dedupe_key,
+                    Alert.status.in_(OPEN_STATUSES),
+                )
+                .order_by(Alert.created_at.desc())
+            ).first()
+
+            if not active:
+                if row is None:
+                    return None
+                row.status = STATUS_RESOLVED
+                row.resolved_at = now
+                session.flush()
+                record = _to_record(row)
+                resolved_id = record.id
+            elif row is None:
+                row = Alert(
+                    id=f"alert-{uuid.uuid4().hex}",
+                    type=candidate.type,
+                    severity=candidate.severity,
+                    status=STATUS_ACTIVE,
+                    title=candidate.title,
+                    description=candidate.description,
+                    node_id=candidate.node_id,
+                    metric=candidate.metric,
+                    dedupe_key=candidate.dedupe_key,
+                    created_at=now,
+                    last_observed_at=now,
+                    evidence=dict(candidate.evidence),
+                    suggested_action=candidate.suggested_action,
+                    source=candidate.source,
+                    provenance=candidate.provenance,
+                )
+                session.add(row)
+                session.flush()
+                created = True
+                record = _to_record(row)
+                resolved_id = None
+            else:
+                row.severity = candidate.severity
+                row.title = candidate.title
+                row.description = candidate.description
+                row.evidence = dict(candidate.evidence)
+                row.last_observed_at = now
+                session.flush()
+                record = _to_record(row)
+                resolved_id = None
+
+        self._publish("alert" if created else "alert_update", record)
+        LOG.info(
+            "Command alert %s: %s (%s)",
+            "resolved" if resolved_id else ("created" if created else "updated"),
+            record.id,
+            record.dedupe_key,
+        )
+        return record
+
+    # ------------------------------------------------------------------
     def evaluate(self, candidates: Sequence[AlertCandidate]) -> AlertEvaluation:
         """Apply one deterministic evaluation pass. One transaction."""
         now = self.clock()
