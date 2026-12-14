@@ -236,6 +236,243 @@ class ApiError(ApiModel):
 
 
 # =====================================
+# URGENCY (S-10)
+# =====================================
+
+
+class UrgencyComponentResponse(ApiModel):
+    value: float | None = None
+    weight: float | None = None
+    available: bool = False
+    reason: str | None = None
+
+
+class UrgencyPolicyResponse(ApiModel):
+    pack: str
+    target: float | None = None
+    critical: float | None = None
+    wilt: float | None = None
+    sensitivity: float | None = None
+    horizon_h: float
+    weights: dict[str, float] | None = None
+    bands: dict[str, float] | None = None
+
+
+class UrgencyMoistureResponse(ApiModel):
+    value: float | None = None
+    unit: str
+    quality: str
+    calibrated: bool
+    received_at: int | None = None
+    calibration_id: str | None = None
+    calibration_version: int | None = None
+
+
+class UrgencyTrendResponse(ApiModel):
+    method: str
+    window_s: float
+    available: bool
+    reason: str | None = None
+    ttc_reason: str | None = None
+    sample_count: int
+    observation_start: int | None = None
+    observation_end: int | None = None
+    slope: float | None = None
+    slope_unit: str
+    ttc_hours: float | None = None
+
+
+class UrgencyWateringResponse(ApiModel):
+    available: bool
+    completed_at: int
+    hours_since: float
+    evidence: str
+    command_id: str
+
+
+class UrgencyRainResponse(ApiModel):
+    available: bool = False
+    applied: bool = False
+    reason: str | None = None
+    probability_pct: float | None = None
+    source: str | None = None
+    observed_at: int | None = None
+    discount: dict[str, float] | None = None
+    probability_condition_met: bool | None = None
+    moisture_condition_met: bool | None = None
+    score_before: float | None = None
+    score_after: float | None = None
+
+
+class UrgencyNodeResponse(ApiModel):
+    node_id: str
+    node_type: str
+    deployment_status: str
+    status: str
+    score: float | None = None
+    band: str | None = None
+    components: dict[str, UrgencyComponentResponse] = Field(default_factory=dict)
+    reasons: list[str] = Field(default_factory=list)
+    policy: UrgencyPolicyResponse
+    moisture: UrgencyMoistureResponse | None = None
+    trend: UrgencyTrendResponse | None = None
+    watering: UrgencyWateringResponse | None = None
+    rain: UrgencyRainResponse
+    provenance: str = "unknown"
+    generated_at: int
+
+
+class UrgencyResponse(ApiModel):
+    generated_at: int
+    active_pack: str
+    method: str
+    provenance: str
+    policy: dict[str, Any] | None = None
+    count: int
+    scored_count: int
+    nodes: list[UrgencyNodeResponse] = Field(default_factory=list)
+
+
+# =====================================
+# ALLOCATION PREVIEW (S-11)
+# =====================================
+
+
+class AllocationResourceResponse(ApiModel):
+    volume_l: float | None = None
+    available: bool = False
+    source: str | None = None
+    reason: str | None = None
+    execution_status: str
+
+
+class AllocationBudgetResponse(ApiModel):
+    volume_l: float | None = None
+    reserve_floor_l: float | None = None
+    available_l: float | None = None
+    allocated_l: float
+    remaining_l: float | None = None
+    source: str | None = None
+    reason: str | None = None
+
+
+class AllocationEntryResponse(ApiModel):
+    node_id: str
+    priority_rank: int | None = None
+    eligible: bool
+    allocated: bool
+    urgency_score: float | None = None
+    urgency_status: str
+    current_moisture: float | None = None
+    target_moisture: float | None = None
+    critical_moisture: float | None = None
+    pct_per_litre: float | None = None
+    requested_litres: float | None = None
+    allocated_litres: float
+    flow_lps: float | None = None
+    max_run_s: float | None = None
+    max_delivery_l: float | None = None
+    proposed_runtime_s: float | None = None
+    limiting_constraint: str | None = None
+    reason: str
+    detail: str | None = None
+    quality: str
+    provenance: str
+    execution_status: str
+
+
+class AllocationSummaryResponse(ApiModel):
+    eligible_count: int
+    ineligible_count: int
+    allocated_count: int
+    not_allocated_count: int
+    total_available_l: float | None = None
+    total_allocated_l: float
+    unallocated_l: float | None = None
+
+
+class AllocationPreviewResponse(ApiModel):
+    plan_id: str | None = None
+    generated_at: int
+    status: str
+    execution_status: str
+    pack: str
+    allocator_version: str | None = None
+    input_snapshot_at: int
+    policy: dict[str, Any] | None = None
+    resource: AllocationResourceResponse | None = None
+    budget: AllocationBudgetResponse | None = None
+    consumers: list[AllocationEntryResponse] = Field(default_factory=list)
+    summary: AllocationSummaryResponse | None = None
+    constraints: list[str] = Field(default_factory=list)
+    rain_deferral_available: bool = False
+    error: str | None = None
+    provenance: str = "unknown"
+    urgency_generated_at: int | None = None
+    urgency_method: str | None = None
+
+
+# =====================================
+# COMMANDS (S-12, simulation only)
+# =====================================
+
+
+class CommandRecordResponse(ApiModel):
+    cmd_id: str
+    node_id: str
+    actuator: str
+    command: Literal["on", "off"]
+    duration_s: int | None = None
+    allocation_plan_id: str | None = None
+    created_at: int | None = None
+    lifecycle_status: str
+    last_ack_state: str | None = None
+    last_ack_at: int | None = None
+    dispatch_mode: str
+    dispatch_attempts: int = 0
+    retry_count: int = 0
+    last_dispatch_at: int | None = None
+    started_at: int | None = None
+    completed_at: int | None = None
+    completion_deadline: int | None = None
+    failure_reason: str | None = None
+    provenance: str
+    execution_status: str = "SIMULATED"
+    simulation_only: bool = True
+
+
+class CommandsResponse(ApiModel):
+    count: int
+    simulation_only: bool = True
+    commands: list[CommandRecordResponse] = Field(default_factory=list)
+
+
+class ActuationCountsResponse(ApiModel):
+    CREATED: int = 0
+    SIMULATED_DISPATCHED: int = 0
+    RECEIVED: int = 0
+    STARTED: int = 0
+    DONE: int = 0
+    REJECTED: int = 0
+    DEVICE_EXPIRED: int = 0
+    START_TIMEOUT: int = 0
+    COMPLETION_TIMEOUT: int = 0
+    CANCELLED: int = 0
+
+
+class ActuationStatusResponse(ApiModel):
+    simulation_only: bool = True
+    dispatch_mode: str
+    transport: str
+    transport_simulated: bool = True
+    in_flight: int = 0
+    counts: ActuationCountsResponse
+    ack_window_s: float
+    completion_grace_s: float
+    max_retries: int
+
+
+# =====================================
 # ALERTS
 # =====================================
 
