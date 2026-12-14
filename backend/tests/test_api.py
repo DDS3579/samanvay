@@ -102,6 +102,12 @@ def test_routers_are_registered_once(settings, db):
         "/api/alerts/{alert_id}/acknowledge",
         "/api/analytics/series",
         "/api/analytics/events",
+        "/api/urgency",
+        "/api/urgency/{node_id}",
+        "/api/allocation/preview",
+        "/api/commands",
+        "/api/commands/{cmd_id}",
+        "/api/actuation/status",
     ]
 
 
@@ -254,7 +260,8 @@ def test_state_reports_unimplemented_intelligence(settings, db):
 
     unavailable = {"available": False, "reason": "not_implemented"}
     assert body["intelligence"]["forecast"] == unavailable
-    assert body["intelligence"]["urgency"] == unavailable
+    # S-10 added the urgency engine, so only its flag is now available.
+    assert body["intelligence"]["urgency"] == {"available": True, "reason": None}
     assert body["intelligence"]["decision"] == unavailable
     assert body["intelligence"]["alerts"] == unavailable
 

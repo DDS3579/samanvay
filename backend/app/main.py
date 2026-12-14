@@ -10,13 +10,18 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.actuation_service import ActuationMonitor, ActuationService
 from backend.app.alert_service import AlertEngine, AlertMonitor, AlertService
+from backend.app.allocation_service import AllocationService
 from backend.app.api.errors import install_error_handlers
 from backend.app.api.models import MqttSnapshot
 from backend.app.api.routes_alerts import router as alerts_router
+from backend.app.api.routes_allocation import router as allocation_router
 from backend.app.api.routes_analytics import router as analytics_router
 from backend.app.api.routes_calibrations import router as calibrations_router
+from backend.app.api.routes_commands import router as commands_router
 from backend.app.api.routes_state import router as state_router
+from backend.app.api.routes_urgency import router as urgency_router
 from backend.app.api.ws import router as ws_router
 from backend.app.calibration_service import CalibrationService
 from backend.app.config import (
@@ -31,6 +36,7 @@ from backend.app.ingest import IngestService
 from backend.app.logging_setup import configure_logging
 from backend.app.mqtt_bridge import MqttBridge
 from backend.app.state import WorldState
+from backend.app.urgency_service import UrgencyService
 
 LOG = logging.getLogger("samanvay.app")
 
@@ -61,6 +67,10 @@ def create_app(
         app.state.alerts = None
         app.state.alert_engine = None
         app.state.alert_monitor = None
+        app.state.urgency = None
+        app.state.allocation = None
+        app.state.actuation = None
+        app.state.command_monitor = None
 
         try:
             active_settings = settings or Settings.from_env()
@@ -115,18 +125,56 @@ def create_app(
         app.state.event_manager = manager
         await manager.start()
 
+        # S-10: the engine is deterministic and reads existing S-08/S-09 data.
+        urgency = UrgencyService(
+            db,
+            state,
+            events=manager,
+            hardware=active_settings.hardware,
+        )
+        app.state.urgency = urgency
+        state.set_urgency_available(True)
+
+        allocation = AllocationService(
+            db,
+            state,
+            urgency,
+            events=manager,
+            hardware=active_settings.hardware,
+        )
+        app.state.allocation = allocation
+
+        alert_service = AlertService(db, events=manager)
+        app.state.alerts = alert_service
+        alert_engine = AlertEngine(db, state, alert_service)
+        app.state.alert_engine = alert_engine
+
+        # S-12: the recording transport only. No MQTT publisher is constructed.
+        actuation = ActuationService(
+            db, state, alerts=alert_service, events=manager
+        )
+        app.state.actuation = actuation
+        command_monitor = ActuationMonitor(actuation)
+        command_monitor.start()
+        app.state.command_monitor = command_monitor
+
+        def on_change(node_id: str) -> None:
+            """Derived state runs in pipeline order: urgency, then allocation."""
+            urgency.refresh(node_id)
+            allocation.refresh()
+
         app.state.ingest = IngestService(
             db,
             state=state,
             events=manager,
             reserved_node_ids=state.reserved_farm_ids,
             calibrations=calibrations,
+            on_change=on_change,
+            ack_handler=actuation.handle_ack,
         )
+        urgency.refresh()
+        allocation.refresh()
 
-        alert_service = AlertService(db, events=manager)
-        app.state.alerts = alert_service
-        alert_engine = AlertEngine(db, state, alert_service)
-        app.state.alert_engine = alert_engine
         if alert_monitor_enabled:
             monitor = AlertMonitor(
                 alert_engine,
@@ -149,6 +197,9 @@ def create_app(
             yield
         finally:
             LOG.info("Backend shutting down")
+            command_monitor = app.state.command_monitor
+            if command_monitor is not None:
+                command_monitor.stop()
             monitor = app.state.alert_monitor
             if monitor is not None:
                 monitor.stop()
@@ -184,6 +235,9 @@ def create_app(
     app.include_router(calibrations_router)
     app.include_router(alerts_router)
     app.include_router(analytics_router)
+    app.include_router(urgency_router)
+    app.include_router(allocation_router)
+    app.include_router(commands_router)
     app.include_router(ws_router)
     return app
 

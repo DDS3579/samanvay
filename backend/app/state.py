@@ -134,6 +134,7 @@ class WorldState:
         self._lock = threading.RLock()
         self._nodes: dict[str, _Node] = self._build_registry()
         self._database_available = True
+        self._urgency_available = False
 
     @classmethod
     def from_settings(cls, settings) -> WorldState:  # noqa: ANN001 - duck-typed settings
@@ -290,6 +291,11 @@ class WorldState:
         with self._lock:
             self._database_available = available
 
+    def set_urgency_available(self, available: bool) -> None:
+        """Advertise the S-10 engine in the snapshot. Results stay on /api/urgency."""
+        with self._lock:
+            self._urgency_available = available
+
     # ------------------------------------------------------------------
     # Snapshots
     # ------------------------------------------------------------------
@@ -331,7 +337,7 @@ class WorldState:
                     **_node_snapshot(reservoir_node, now).model_dump(),
                     metrics=_measurements(reservoir_node, now),
                 ),
-                intelligence=_intelligence(),
+                intelligence=_intelligence(self._urgency_available),
             )
 
 
@@ -387,12 +393,17 @@ def _farm_snapshot(node: _Node, now: datetime) -> FarmSnapshot:
     )
 
 
-def _intelligence() -> IntelligenceSnapshot:
+def _intelligence(urgency_available: bool = False) -> IntelligenceSnapshot:
     unavailable = FeatureAvailability(available=False, reason="not_implemented")
+    urgency = (
+        FeatureAvailability(available=True, reason=None)
+        if urgency_available
+        else unavailable
+    )
     return IntelligenceSnapshot(
         decision=unavailable,
         forecast=unavailable,
-        urgency=unavailable,
+        urgency=urgency,
         alerts=unavailable,
     )
 
