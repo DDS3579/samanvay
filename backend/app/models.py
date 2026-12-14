@@ -175,3 +175,24 @@ class CommandRecord(Base):
     updated: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=utcnow, onupdate=utcnow
     )
+
+    # S-12 command lifecycle. Additive only: `state` keeps the last MQTT
+    # acknowledgement state for existing readers. Local lifecycle is separate.
+    allocation_plan_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    dispatch_mode: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="simulation"
+    )
+    lifecycle_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="CREATED"
+    )
+    dispatch_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_dispatch_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_ack_state: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    last_ack_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    failure_reason: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    completion_deadline: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    payload: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    provenance: Mapped[str] = mapped_column(String(16), nullable=False, default="simulation")

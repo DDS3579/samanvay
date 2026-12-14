@@ -31,6 +31,22 @@ _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
         "last_status_seen": "DATETIME",
         "last_telemetry_seen": "DATETIME",
     },
+    "commands": {
+        "allocation_plan_id": "VARCHAR(64)",
+        "dispatch_mode": "VARCHAR(16) NOT NULL DEFAULT 'simulation'",
+        "lifecycle_status": "VARCHAR(24) NOT NULL DEFAULT 'CREATED'",
+        "dispatch_attempts": "INTEGER NOT NULL DEFAULT 0",
+        "last_dispatch_at": "DATETIME",
+        "started_at": "DATETIME",
+        "completed_at": "DATETIME",
+        "last_ack_state": "VARCHAR(16)",
+        "last_ack_at": "DATETIME",
+        "retry_count": "INTEGER NOT NULL DEFAULT 0",
+        "failure_reason": "VARCHAR(120)",
+        "completion_deadline": "DATETIME",
+        "payload": "VARCHAR(500)",
+        "provenance": "VARCHAR(16) NOT NULL DEFAULT 'simulation'",
+    },
 }
 
 
