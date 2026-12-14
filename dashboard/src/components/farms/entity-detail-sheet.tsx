@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { AlertDetailSheet } from "@/components/alerts/alert-detail-sheet";
+import { AllocationDetail } from "@/components/allocation/allocation-detail";
+import { CommandStatusForNode } from "@/components/control/command-history";
 import { AlertList } from "@/components/alerts/alert-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Freshness } from "@/components/ui/freshness";
@@ -17,6 +19,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { UrgencyDetail } from "@/components/urgency/urgency-detail";
 import { useT } from "@/i18n";
 import { fetchReadings } from "@/lib/api";
 import type { EntityView } from "@/lib/entities";
@@ -25,6 +28,8 @@ import { formatClock, formatNumber } from "@/lib/format";
 import { consumerLabelKey, metricLabelKey, packFor } from "@/lib/pack";
 import { telemetryProvenance } from "@/lib/provenance";
 import type { AlertRecord, ReadingRecord } from "@/lib/types";
+import { urgencyForNode } from "@/lib/urgency";
+import { selectUrgencyNodes, useUrgencyStore } from "@/store/useUrgencyStore";
 import {
   alertsForNode,
   openAlerts,
@@ -54,6 +59,8 @@ export function EntityDetailSheet({
   const activePack = useWorldStore((state) => state.snapshot?.active_pack ?? null);
   const storedReadings = useWorldStore(selectReadings);
   const alerts = useAlertsStore(selectAlerts);
+  const urgencyNodes = useUrgencyStore(selectUrgencyNodes);
+  const urgency = entity?.kind === "consumer" ? urgencyForNode(urgencyNodes, entity.id) : null;
   const [selectedAlert, setSelectedAlert] = useState<AlertRecord | null>(null);
   const nodeAlerts = entityId ? openAlerts(alertsForNode(alerts, entityId)) : [];
 
@@ -189,6 +196,23 @@ export function EntityDetailSheet({
                 </ul>
               )}
             </section>
+
+            {entity.kind === "consumer" ? (
+              urgency ? (
+                <UrgencyDetail node={urgency} />
+              ) : (
+                <section className="flex flex-col gap-1">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t("urgency.title")}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">{t("urgency.empty")}</p>
+                </section>
+              )
+            ) : null}
+
+            {entity.kind === "consumer" ? <AllocationDetail nodeId={entity.id} /> : null}
+
+            {entity.kind === "consumer" ? <CommandStatusForNode nodeId={entity.id} /> : null}
 
             <section className="flex flex-col gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">

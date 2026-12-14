@@ -1,11 +1,14 @@
 "use client";
 
 import { ConnectionBanner } from "@/components/overview/connection-banner";
+import { AllocationSummary } from "@/components/allocation/allocation-summary";
+import { CommandStatusStrip } from "@/components/control/command-history";
 import { AlertStrip } from "@/components/overview/alert-strip";
 import { ConsumerCards } from "@/components/overview/consumer-cards";
 import { NowPanel } from "@/components/overview/now-panel";
 import { RecentActivity } from "@/components/overview/recent-activity";
 import { ResourceOverview } from "@/components/overview/resource-overview";
+import { UrgencySummary } from "@/components/urgency/urgency-summary";
 import { useT } from "@/i18n";
 
 export default function OverviewPage() {
@@ -19,6 +22,9 @@ export default function OverviewPage() {
       <ConnectionBanner />
       <ResourceOverview />
       <ConsumerCards />
+      <UrgencySummary />
+      <AllocationSummary />
+      <CommandStatusStrip />
       <AlertStrip />
       <RecentActivity />
     </section>

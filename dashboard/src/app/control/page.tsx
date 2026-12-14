@@ -3,6 +3,7 @@
 import { Power } from "lucide-react";
 
 import { AutonomyPanel } from "@/components/control/autonomy-indicators";
+import { CommandHistory } from "@/components/control/command-history";
 import { PumpControlPanel } from "@/components/control/pump-control-panel";
 import { ConnectionBanner } from "@/components/overview/connection-banner";
 import { PreflightPanel } from "@/components/preflight/preflight-panel";
@@ -69,6 +70,8 @@ export default function ControlCenterPage() {
           <PumpControlPanel />
         </CardContent>
       </Card>
+
+      <CommandHistory />
     </section>
   );
 }
