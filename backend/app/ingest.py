@@ -147,12 +147,21 @@ class IngestService:
         events: EventSink | None = None,
         reserved_node_ids: Collection[str] = (),
         calibrations: CalibrationLookup | None = None,
+        on_change: Callable[[str], None] | None = None,
+        ack_handler: Callable[[dict[str, Any]], Any] | None = None,
     ) -> None:
         self.database = database
         self.clock = clock
         self.state = state
         self.events = events
         self.calibrations = calibrations
+        # One optional hook for derived state (S-10 urgency). It runs after a
+        # committed change only, on the caller's thread, and never raises.
+        self.on_change = on_change
+        # S-12: the command manager owns acknowledgement transitions when it is
+        # wired. Without it, the legacy last-state write is kept for the basic
+        # CP0 tests.
+        self.ack_handler = ack_handler
         # Reserved slots are not deployed, so they are never reported as
         # offline or as a failed active device.
         self.reserved_node_ids = frozenset(reserved_node_ids)
@@ -305,6 +314,7 @@ class IngestService:
             )
 
         note = "reboot" if reboot else None
+        self._notify_change(node_id)
         LOG.debug(
             "Telemetry accepted: %s seq=%s uptime=%s", node_id, telemetry.seq, telemetry.uptime_s
         )
@@ -358,6 +368,7 @@ class IngestService:
                 )
             )
             self.state.mark_database_available(True)
+        self._notify_change(node_id)
         return IngestResult(accepted=True, kind="status", node_id=node_id)
 
     # ------------------------------------------------------------------
@@ -373,6 +384,20 @@ class IngestService:
         if ack.node_id != node_id:
             LOG.warning("Node mismatch on ack topic: topic=%s payload=%s", node_id, ack.node_id)
             return _reject("ack", "node_mismatch", node_id)
+
+        if self.ack_handler is not None:
+            from backend.app.engine.actuation import AckRejectedError
+
+            try:
+                self.ack_handler(ack.model_dump())
+            except AckRejectedError as exc:
+                LOG.warning("Acknowledgement rejected: %s (%s)", ack.cmd_id, exc.code)
+                return _reject("ack", exc.code.lower(), node_id)
+            except ValueError as exc:
+                LOG.warning("Acknowledgement invalid: %s (%s)", ack.cmd_id, exc)
+                return _reject("ack", "invalid_ack", node_id)
+            self._notify_change(node_id)
+            return IngestResult(accepted=True, kind="ack", node_id=node_id, note=ack.state)
 
         with self.database.session() as session:
             command = session.get(CommandRecord, ack.cmd_id)
@@ -400,6 +425,7 @@ class IngestService:
         if ack.reason is not None:
             data["reason"] = ack.reason
         self._publish_event("ack", data)
+        self._notify_change(node_id)
 
         LOG.info("Acknowledgement received: %s %s from %s", ack.cmd_id, ack.state, node_id)
         return IngestResult(accepted=True, kind="ack", node_id=node_id, note=ack.state)
@@ -489,6 +515,15 @@ class IngestService:
                 "last_seen": received_at.replace(tzinfo=UTC).timestamp(),
             },
         )
+
+    def _notify_change(self, node_id: str) -> None:
+        """Recalculate derived state after a committed change. Never raises."""
+        if self.on_change is None:
+            return
+        try:
+            self.on_change(node_id)
+        except Exception:  # noqa: BLE001 - derived state must not break ingest
+            LOG.exception("Derived-state hook failed for %s", node_id)
 
     def _publish_event(self, event: str, data: Mapping[str, Any]) -> None:
         if self.events is None:

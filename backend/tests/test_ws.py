@@ -282,6 +282,10 @@ def test_ack_produces_ack_event(settings, db):
                 command="on",
                 duration_s=10,
                 state="pending",
+                lifecycle_status="SIMULATED_DISPATCHED",
+                dispatch_attempts=1,
+                provenance="simulation",
+                dispatch_mode="simulation",
             )
         )
     with TestClient(app) as client:
@@ -290,11 +294,14 @@ def test_ack_produces_ack_event(settings, db):
             send(client, "farm_a", "ack", ack_payload(cmd_id="c-ws", state="started"))
             envelope = receive_until(ws, lambda item: item["event"] == "ack")
 
+    # A simulated ack never reports physical pump state.
     assert envelope["data"] == {
         "cmd_id": "c-ws",
         "node_id": "farm_a",
         "state": "started",
-        "pump_on": True,
+        "pump_on": False,
+        "simulated": True,
+        "reason": None,
     }
 
 
@@ -365,4 +372,10 @@ def test_ws_route_is_not_in_the_openapi_document(settings, db):
         "/api/alerts/{alert_id}/acknowledge",
         "/api/analytics/series",
         "/api/analytics/events",
+        "/api/urgency",
+        "/api/urgency/{node_id}",
+        "/api/allocation/preview",
+        "/api/commands",
+        "/api/commands/{cmd_id}",
+        "/api/actuation/status",
     ]
