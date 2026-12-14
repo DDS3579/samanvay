@@ -3,19 +3,26 @@
 import { useEffect } from "react";
 
 import {
+  fetchActuationStatus,
   fetchAlerts,
+  fetchAllocationPreview,
+  fetchCommands,
   fetchHealth,
   fetchNodes,
   fetchReadings,
   fetchState,
+  fetchUrgency,
   websocketUrl,
 } from "@/lib/api";
 import { createWorldStream } from "@/lib/realtime";
 import {
   isAckEvent,
   isAlertEvent,
+  isAllocationPreview,
+  isCommandRecord,
   isNodeStatusEvent,
   isReadingEvent,
+  isUrgencyEvent,
   isWorldSnapshot,
 } from "@/lib/guards";
 import type {
@@ -23,6 +30,9 @@ import type {
   NodeListResponse,
 } from "@/lib/types";
 import { useAlertsStore } from "@/store/useAlertsStore";
+import { useAllocationStore } from "@/store/useAllocationStore";
+import { useCommandsStore } from "@/store/useCommandsStore";
+import { useUrgencyStore } from "@/store/useUrgencyStore";
 import { useWorldStore } from "@/store/useWorldStore";
 
 /**
@@ -47,6 +57,14 @@ export function useWorldData() {
       if (alertsStore.phase === "idle") {
         alertsStore.setPhase("loading");
       }
+      const urgencyPhase = useUrgencyStore.getState();
+      if (urgencyPhase.phase === "idle") {
+        urgencyPhase.setPhase("loading");
+      }
+      const allocationPhase = useAllocationStore.getState();
+      if (allocationPhase.phase === "idle") {
+        allocationPhase.setPhase("loading");
+      }
 
       try {
         const readingsRequest = fetchReadings({ limit: 100 }, signal).then(
@@ -57,12 +75,42 @@ export function useWorldData() {
           (alerts) => ({ alerts }),
           (error: unknown) => ({ error }),
         );
-        const [health, state, nodes, readingsResult, alertsResult] = await Promise.all([
+        const urgencyRequest = fetchUrgency(signal).then(
+          (urgency) => ({ urgency }),
+          (error: unknown) => ({ error }),
+        );
+        const allocationRequest = fetchAllocationPreview(signal).then(
+          (allocation) => ({ allocation }),
+          (error: unknown) => ({ error }),
+        );
+        const commandsRequest = fetchCommands({ limit: 50 }, signal).then(
+          (commands) => ({ commands }),
+          (error: unknown) => ({ error }),
+        );
+        const actuationRequest = fetchActuationStatus(signal).then(
+          (status) => ({ status }),
+          (error: unknown) => ({ error }),
+        );
+        const [
+          health,
+          state,
+          nodes,
+          readingsResult,
+          alertsResult,
+          urgencyResult,
+          allocationResult,
+          commandsResult,
+          actuationResult,
+        ] = await Promise.all([
           fetchHealth(signal) as Promise<HealthResponse>,
           fetchState(signal),
           fetchNodes(signal) as Promise<NodeListResponse>,
           readingsRequest,
           alertsRequest,
+          urgencyRequest,
+          allocationRequest,
+          commandsRequest,
+          actuationRequest,
         ]);
         if (disposed || signal.aborted) {
           return;
@@ -86,6 +134,27 @@ export function useWorldData() {
               : "Alerts could not be loaded",
           );
         }
+        const urgency = useUrgencyStore.getState();
+        if ("urgency" in urgencyResult) {
+          urgency.applyUrgency(urgencyResult.urgency);
+        } else {
+          urgency.setError("Urgency could not be loaded");
+        }
+        const allocation = useAllocationStore.getState();
+        if ("allocation" in allocationResult) {
+          allocation.applyPreview(allocationResult.allocation);
+        } else {
+          allocation.setError("Allocation preview could not be loaded");
+        }
+        const commands = useCommandsStore.getState();
+        if ("commands" in commandsResult) {
+          commands.applyCommands(commandsResult.commands.commands);
+        } else {
+          commands.setError("Command history could not be loaded");
+        }
+        if ("status" in actuationResult) {
+          commands.applyStatus(actuationResult.status);
+        }
         if (socketOpen) {
           current.setConnection("live");
           current.setError(null);
@@ -101,6 +170,9 @@ export function useWorldData() {
         current.setConnection("error");
         current.setError(error instanceof Error ? error.message : "Backend unreachable");
         useAlertsStore.getState().setError("Alerts could not be loaded");
+        useUrgencyStore.getState().setError("Urgency could not be loaded");
+        useAllocationStore.getState().setError("Allocation preview could not be loaded");
+        useCommandsStore.getState().setError("Command history could not be loaded");
       }
     };
 
@@ -153,6 +225,31 @@ export function useWorldData() {
               store.applyAck(envelope.data, envelope.timestamp);
             } else {
               console.debug("[samanvay ws] Ignored malformed ack event", envelope);
+            }
+            break;
+          case "urgency_update":
+            if (isUrgencyEvent(envelope.data)) {
+              useUrgencyStore.getState().applyEvent(envelope.data);
+            } else {
+              console.debug("[samanvay ws] Ignored malformed urgency_update event", envelope);
+            }
+            break;
+          case "command":
+          case "command_update":
+            if (isCommandRecord(envelope.data)) {
+              useCommandsStore.getState().applyCommand(envelope.data);
+            } else {
+              console.debug("[samanvay ws] Ignored malformed command event", envelope);
+            }
+            break;
+          case "allocation_preview":
+            if (isAllocationPreview(envelope.data)) {
+              useAllocationStore.getState().applyPreview(envelope.data);
+            } else {
+              console.debug(
+                "[samanvay ws] Ignored malformed allocation_preview event",
+                envelope,
+              );
             }
             break;
           case "alert":
