@@ -107,9 +107,14 @@ export function AnalyticsView() {
   const [reloadToken, setReloadToken] = useState(0);
   const [result, setResult] = useState<SeriesResult | null>(null);
 
+  const fallbackNode =
+    nodes.find((node) => !node.reserved && !node.reservoir) ??
+    nodes.find((node) => !node.reserved) ??
+    nodes[0] ??
+    null;
   const activeNode = nodeId
-    ? (nodes.find((node) => node.id === nodeId) ?? nodes[0] ?? null)
-    : (nodes.find((node) => !node.reserved) ?? nodes[0] ?? null);
+    ? (nodes.find((node) => node.id === nodeId) ?? fallbackNode)
+    : fallbackNode;
   const resolvedNodeId = activeNode?.id ?? "";
   const metricOptions: string[] = activeNode
     ? activeNode.reservoir
