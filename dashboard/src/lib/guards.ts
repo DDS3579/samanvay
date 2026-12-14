@@ -1,10 +1,15 @@
 import type {
   AckEventData,
   AlertEventData,
+  AllocationEventData,
+  CommandEventData,
   MeasurementSnapshot,
   NodeStatusEventData,
   NodeWithMetrics,
   ReadingEventData,
+  UrgencyEventData,
+  UrgencyNodeRecord,
+  UrgencyPayload,
   WorldSnapshot,
 } from "@/lib/types";
 
@@ -145,6 +150,139 @@ export function isNodeStatusEvent(value: unknown): value is NodeStatusEventData 
     (value.state === "online" || value.state === "offline") &&
     typeof value.last_seen === "number" &&
     Number.isFinite(value.last_seen)
+  );
+}
+
+function isUrgencyComponent(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isFiniteNumberOrNull(value.value) &&
+    isFiniteNumberOrNull(value.weight) &&
+    typeof value.available === "boolean" &&
+    (typeof value.reason === "string" || value.reason === null)
+  );
+}
+
+export function isUrgencyNode(value: unknown): value is UrgencyNodeRecord {
+  if (!isRecord(value) || !isRecord(value.policy) || !isRecord(value.rain)) {
+    return false;
+  }
+  const trend = value.trend;
+  const watering = value.watering;
+  const moisture = value.moisture;
+  return (
+    typeof value.node_id === "string" &&
+    (value.deployment_status === "active" || value.deployment_status === "reserved") &&
+    (value.status === "scored" ||
+      value.status === "insufficient_data" ||
+      value.status === "reserved") &&
+    isFiniteNumberOrNull(value.score) &&
+    (value.band === null ||
+      value.band === "low" ||
+      value.band === "moderate" ||
+      value.band === "high" ||
+      value.band === "critical") &&
+    isRecord(value.components) &&
+    Object.values(value.components).every(isUrgencyComponent) &&
+    Array.isArray(value.reasons) &&
+    value.reasons.every((reason) => typeof reason === "string") &&
+    typeof value.policy.pack === "string" &&
+    typeof value.policy.horizon_h === "number" &&
+    (moisture === null ||
+      (isRecord(moisture) &&
+        isFiniteNumberOrNull(moisture.value) &&
+        typeof moisture.unit === "string" &&
+        typeof moisture.quality === "string" &&
+        typeof moisture.calibrated === "boolean")) &&
+    (trend === null ||
+      (isRecord(trend) &&
+        typeof trend.method === "string" &&
+        typeof trend.available === "boolean" &&
+        isFiniteNumberOrNull(trend.slope) &&
+        isFiniteNumberOrNull(trend.ttc_hours) &&
+        typeof trend.sample_count === "number")) &&
+    (watering === null ||
+      (isRecord(watering) &&
+        typeof watering.completed_at === "number" &&
+        typeof watering.hours_since === "number" &&
+        typeof watering.evidence === "string")) &&
+    typeof value.rain.available === "boolean" &&
+    typeof value.rain.applied === "boolean" &&
+    typeof value.provenance === "string" &&
+    typeof value.generated_at === "number"
+  );
+}
+
+export function isUrgencyPayload(value: unknown): value is UrgencyPayload {
+  return (
+    isRecord(value) &&
+    typeof value.generated_at === "number" &&
+    typeof value.active_pack === "string" &&
+    typeof value.method === "string" &&
+    typeof value.provenance === "string" &&
+    typeof value.count === "number" &&
+    typeof value.scored_count === "number" &&
+    Array.isArray(value.nodes) &&
+    value.nodes.every(isUrgencyNode)
+  );
+}
+
+export function isUrgencyEvent(value: unknown): value is UrgencyEventData {
+  return (
+    isRecord(value) &&
+    typeof value.generated_at === "number" &&
+    typeof value.active_pack === "string" &&
+    typeof value.method === "string" &&
+    typeof value.provenance === "string" &&
+    typeof value.count === "number" &&
+    typeof value.scored_count === "number" &&
+    Array.isArray(value.nodes) &&
+    value.nodes.every(isUrgencyNode)
+  );
+}
+
+export function isAllocationPreview(value: unknown): value is AllocationEventData {
+  if (!isRecord(value) || !Array.isArray(value.consumers)) {
+    return false;
+  }
+  const budget = value.budget;
+  return (
+    (typeof value.plan_id === "string" || value.plan_id === null) &&
+    typeof value.generated_at === "number" &&
+    typeof value.status === "string" &&
+    typeof value.execution_status === "string" &&
+    typeof value.pack === "string" &&
+    (budget === null ||
+      (isRecord(budget) &&
+        isFiniteNumberOrNull(budget.available_l) &&
+        typeof budget.allocated_l === "number" &&
+        isFiniteNumberOrNull(budget.remaining_l))) &&
+    value.consumers.every(
+      (entry) =>
+        isRecord(entry) &&
+        typeof entry.node_id === "string" &&
+        typeof entry.reason === "string" &&
+        typeof entry.allocated_litres === "number" &&
+        typeof entry.allocated === "boolean",
+    )
+  );
+}
+
+export function isCommandRecord(value: unknown): value is CommandEventData {
+  return (
+    isRecord(value) &&
+    typeof value.cmd_id === "string" &&
+    typeof value.node_id === "string" &&
+    typeof value.actuator === "string" &&
+    (value.command === "on" || value.command === "off") &&
+    (value.duration_s === null ||
+      (typeof value.duration_s === "number" && Number.isFinite(value.duration_s))) &&
+    typeof value.lifecycle_status === "string" &&
+    typeof value.dispatch_mode === "string" &&
+    typeof value.retry_count === "number" &&
+    typeof value.dispatch_attempts === "number" &&
+    typeof value.provenance === "string" &&
+    typeof value.simulation_only === "boolean"
   );
 }
 

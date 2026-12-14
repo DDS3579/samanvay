@@ -139,6 +139,8 @@ export const IMPLEMENTED_EVENTS = [
   "ack",
   "alert",
   "alert_update",
+  "urgency_update",
+  "allocation_preview",
 ] as const;
 
 export type ImplementedEventName = (typeof IMPLEMENTED_EVENTS)[number];
@@ -329,3 +331,265 @@ export interface AnalyticsEventsResponse {
 
 /** The WebSocket alert payload has the same shape as the REST record. */
 export type AlertEventData = AlertRecord;
+
+// =====================================
+// URGENCY (S-10)
+// =====================================
+
+export type UrgencyStatusName = "scored" | "insufficient_data" | "reserved";
+export type UrgencyBandName = "low" | "moderate" | "high" | "critical";
+
+export interface UrgencyComponent {
+  value: number | null;
+  weight: number | null;
+  available: boolean;
+  reason: string | null;
+}
+
+export interface UrgencyPolicyValues {
+  pack: string;
+  target: number | null;
+  critical: number | null;
+  wilt: number | null;
+  sensitivity: number | null;
+  horizon_h: number;
+  weights: Record<string, number> | null;
+  bands: Record<string, number> | null;
+}
+
+export interface UrgencyMoisture {
+  value: number | null;
+  unit: string;
+  quality: string;
+  calibrated: boolean;
+  received_at: number | null;
+  calibration_id: string | null;
+  calibration_version: number | null;
+}
+
+export interface UrgencyTrend {
+  method: string;
+  window_s: number;
+  available: boolean;
+  reason: string | null;
+  ttc_reason: string | null;
+  sample_count: number;
+  observation_start: number | null;
+  observation_end: number | null;
+  slope: number | null;
+  slope_unit: string;
+  ttc_hours: number | null;
+}
+
+export interface UrgencyWatering {
+  available: boolean;
+  completed_at: number;
+  hours_since: number;
+  evidence: string;
+  command_id: string;
+}
+
+export interface UrgencyRain {
+  available: boolean;
+  applied: boolean;
+  reason: string | null;
+  probability_pct: number | null;
+  source: string | null;
+  observed_at: number | null;
+  discount: Record<string, number> | null;
+  probability_condition_met: boolean | null;
+  moisture_condition_met: boolean | null;
+  score_before: number | null;
+  score_after: number | null;
+}
+
+export interface UrgencyNodeRecord {
+  node_id: string;
+  node_type: string;
+  deployment_status: DeploymentStatusName;
+  status: UrgencyStatusName;
+  score: number | null;
+  band: UrgencyBandName | null;
+  components: Record<string, UrgencyComponent>;
+  reasons: string[];
+  policy: UrgencyPolicyValues;
+  moisture: UrgencyMoisture | null;
+  trend: UrgencyTrend | null;
+  watering: UrgencyWatering | null;
+  rain: UrgencyRain;
+  provenance: string;
+  generated_at: number;
+}
+
+export interface UrgencyPayload {
+  generated_at: number;
+  active_pack: string;
+  method: string;
+  provenance: string;
+  policy: Record<string, unknown> | null;
+  count: number;
+  scored_count: number;
+  nodes: UrgencyNodeRecord[];
+}
+
+export type UrgencyEventData = Omit<UrgencyPayload, "policy">;
+
+// =====================================
+// ALLOCATION PREVIEW (S-11)
+// =====================================
+
+export interface AllocationResource {
+  volume_l: number | null;
+  available: boolean;
+  source: string | null;
+  reason: string | null;
+  execution_status: string;
+}
+
+export interface AllocationBudget {
+  volume_l: number | null;
+  reserve_floor_l: number | null;
+  available_l: number | null;
+  allocated_l: number;
+  remaining_l: number | null;
+  source: string | null;
+  reason: string | null;
+}
+
+export interface AllocationEntry {
+  node_id: string;
+  priority_rank: number | null;
+  eligible: boolean;
+  allocated: boolean;
+  urgency_score: number | null;
+  urgency_status: string;
+  current_moisture: number | null;
+  target_moisture: number | null;
+  critical_moisture: number | null;
+  pct_per_litre: number | null;
+  requested_litres: number | null;
+  allocated_litres: number;
+  flow_lps: number | null;
+  max_run_s: number | null;
+  max_delivery_l: number | null;
+  proposed_runtime_s: number | null;
+  limiting_constraint: string | null;
+  reason: string;
+  detail: string | null;
+  quality: string;
+  provenance: string;
+  execution_status: string;
+}
+
+export interface AllocationSummary {
+  eligible_count: number;
+  ineligible_count: number;
+  allocated_count: number;
+  not_allocated_count: number;
+  total_available_l: number | null;
+  total_allocated_l: number;
+  unallocated_l: number | null;
+}
+
+export interface AllocationPreview {
+  plan_id: string | null;
+  generated_at: number;
+  status: string;
+  execution_status: string;
+  pack: string;
+  allocator_version: string | null;
+  input_snapshot_at: number;
+  policy: Record<string, unknown> | null;
+  resource: AllocationResource | null;
+  budget: AllocationBudget | null;
+  consumers: AllocationEntry[];
+  summary: AllocationSummary | null;
+  constraints: string[];
+  rain_deferral_available: boolean;
+  error: string | null;
+  provenance: string;
+  urgency_generated_at?: number | null;
+  urgency_method?: string | null;
+}
+
+export type AllocationEventData = AllocationPreview;
+
+// =====================================
+// COMMANDS (S-12, SIMULATION ONLY)
+// =====================================
+
+export type CommandLifecycleName =
+  | "CREATED"
+  | "SIMULATED_DISPATCHED"
+  | "RECEIVED"
+  | "STARTED"
+  | "DONE"
+  | "REJECTED"
+  | "DEVICE_EXPIRED"
+  | "START_TIMEOUT"
+  | "COMPLETION_TIMEOUT"
+  | "CANCELLED";
+
+export type CommandAckStateName =
+  | "received"
+  | "started"
+  | "done"
+  | "rejected"
+  | "expired";
+
+export interface CommandRecord {
+  cmd_id: string;
+  node_id: string;
+  actuator: string;
+  command: "on" | "off";
+  duration_s: number | null;
+  allocation_plan_id: string | null;
+  created_at: number | null;
+  lifecycle_status: CommandLifecycleName;
+  last_ack_state: CommandAckStateName | null;
+  last_ack_at: number | null;
+  dispatch_mode: string;
+  dispatch_attempts: number;
+  retry_count: number;
+  last_dispatch_at: number | null;
+  started_at: number | null;
+  completed_at: number | null;
+  completion_deadline: number | null;
+  failure_reason: string | null;
+  provenance: string;
+  execution_status: string;
+  simulation_only: boolean;
+}
+
+export interface CommandsResponse {
+  count: number;
+  simulation_only: boolean;
+  commands: CommandRecord[];
+}
+
+export interface ActuationCounts {
+  CREATED: number;
+  SIMULATED_DISPATCHED: number;
+  RECEIVED: number;
+  STARTED: number;
+  DONE: number;
+  REJECTED: number;
+  DEVICE_EXPIRED: number;
+  START_TIMEOUT: number;
+  COMPLETION_TIMEOUT: number;
+  CANCELLED: number;
+}
+
+export interface ActuationStatus {
+  simulation_only: boolean;
+  dispatch_mode: string;
+  transport: string;
+  transport_simulated: boolean;
+  in_flight: number;
+  counts: ActuationCounts;
+  ack_window_s: number;
+  completion_grace_s: number;
+  max_retries: number;
+}
+
+export type CommandEventData = CommandRecord;

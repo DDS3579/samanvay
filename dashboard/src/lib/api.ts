@@ -7,15 +7,20 @@
  */
 
 import type {
+  ActuationStatus,
   AlertCounts,
   AlertRecord,
+  AllocationPreview,
   AlertsResponse,
+  CommandRecord,
+  CommandsResponse,
   AnalyticsEventsResponse,
   HealthResponse,
   NodeListResponse,
   NodeStatusResponse,
   ReadingRecord,
   SeriesResponse,
+  UrgencyPayload,
   WorldSnapshot,
 } from "@/lib/types";
 
@@ -219,6 +224,39 @@ export function fetchAlertCounts(signal?: AbortSignal) {
 
 export function fetchNodeStatus(signal?: AbortSignal) {
   return getJson<NodeStatusResponse>("/api/nodes/status", signal);
+}
+
+export function fetchUrgency(signal?: AbortSignal) {
+  return getJson<UrgencyPayload>("/api/urgency", signal);
+}
+
+export function fetchAllocationPreview(signal?: AbortSignal) {
+  return getJson<AllocationPreview>("/api/allocation/preview", signal);
+}
+
+export interface CommandQuery {
+  nodeId?: string;
+  lifecycleStatus?: string;
+  limit?: number;
+}
+
+export function fetchCommands(query: CommandQuery = {}, signal?: AbortSignal) {
+  const params = new URLSearchParams({ limit: String(query.limit ?? 50) });
+  if (query.nodeId) {
+    params.set("node_id", query.nodeId);
+  }
+  if (query.lifecycleStatus) {
+    params.set("lifecycle_status", query.lifecycleStatus);
+  }
+  return getJson<CommandsResponse>(`/api/commands?${params.toString()}`, signal);
+}
+
+export function fetchCommand(cmdId: string, signal?: AbortSignal) {
+  return getJson<CommandRecord>(`/api/commands/${encodeURIComponent(cmdId)}`, signal);
+}
+
+export function fetchActuationStatus(signal?: AbortSignal) {
+  return getJson<ActuationStatus>("/api/actuation/status", signal);
 }
 
 export function acknowledgeAlert(alertId: string, actor?: string, signal?: AbortSignal) {
