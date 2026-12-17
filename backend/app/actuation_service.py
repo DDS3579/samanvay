@@ -10,6 +10,8 @@ rejected at construction. Nothing here changes a relay.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import threading
 from collections.abc import Mapping
@@ -33,8 +35,15 @@ from backend.app.alert_rules import (
 )
 from backend.app.db import Database
 from backend.app.engine import actuation as engine
+from backend.app.engine import safety as safety_engine
 from backend.app.models import CommandRecord, utcnow
 from backend.app.pack_config import load_allocation_policy, load_command_policy
+from backend.app.safety_service import (
+    SOURCE_ORIGINS,
+    FailClosedSafetyGateway,
+    SafetyGateway,
+    SafetyService,
+)
 from backend.app.state import WorldState
 
 LOG = logging.getLogger("samanvay.actuation")
@@ -73,6 +82,8 @@ class ActuationService:
         alerts: AlertSink | None = None,
         events: EventSink | None = None,
         clock=utcnow,  # noqa: ANN001 - Callable[[], datetime]
+        safety: SafetyGateway | None = None,
+        control: Any | None = None,
     ) -> None:
         chosen = transport or RecordingCommandTransport()
         if not getattr(chosen, "simulated", False):
@@ -85,7 +96,25 @@ class ActuationService:
         self.alerts = alerts
         self.events = events
         self.clock = clock
+        # Fail-closed default: an ON command cannot dispatch without the S-14
+        # gateway. Production wiring injects the real SafetyService; if none is
+        # supplied, a default SafetyService still uses UNKNOWN kill-switch state
+        # and live context so ON blocks fail closed and evaluations are audited.
+        if safety is None and database is not None and state is not None:
+            safety = SafetyService(
+                database,
+                state,
+                alerts=alerts,
+                events=events,
+                clock=clock,
+                provenance="UNKNOWN",
+            )
+        self.safety: SafetyGateway = safety or FailClosedSafetyGateway()
+        self.control = control
         self._lock = threading.RLock()
+
+    def set_control_gate(self, control: Any | None) -> None:
+        self.control = control
 
     @property
     def dispatch_mode(self) -> str:
@@ -218,15 +247,22 @@ class ActuationService:
             ]
 
         dispatched: list[dict[str, Any]] = []
+        blocked: list[dict[str, Any]] = []
         for cmd_id in created_ids:
             if dispatch:
                 outcome = self.dispatch_simulated(cmd_id)
                 if outcome is not None:
-                    dispatched.append(outcome)
+                    if outcome.get("safety_outcome") == safety_engine.OUTCOME_BLOCK or str(
+                        outcome.get("failure_reason") or ""
+                    ).startswith("CONTROL_BLOCK:"):
+                        blocked.append(outcome)
+                    else:
+                        dispatched.append(outcome)
         return {
             "plan_id": result.plan_id,
             "created": created_ids,
             "dispatched": dispatched,
+            "blocked": blocked,
             "rejected": rejected,
             "simulation_only": True,
         }
@@ -234,66 +270,224 @@ class ActuationService:
     # ------------------------------------------------------------------
     # Simulated dispatch
     # ------------------------------------------------------------------
-    def dispatch_simulated(self, cmd_id: str) -> dict[str, Any] | None:
-        """Record one dispatch. Never reaches a broker or a device."""
-        now = self.clock()
-        with self._lock, self.database.session() as session:
-            row = session.get(CommandRecord, cmd_id)
-            if row is None:
-                return None
-            if row.provenance != SIMULATION or row.dispatch_mode != SIMULATION:
-                raise LiveDispatchDisabledError("Only simulation commands can be dispatched.")
-            if row.lifecycle_status != engine.CREATED:
-                return self._payload(row)
-
-        result: DispatchResult = self.transport.dispatch(
-            {"v": 1, "cmd_id": row.cmd_id, "node_id": row.node_id,
-             "actuator": row.actuator, "command": row.command,
-             "duration_s": row.duration_s}
+    def _safety_request(self, row: CommandRecord) -> safety_engine.SafetyCommandRequest:
+        origin = SOURCE_ORIGINS.get(row.source, row.source)
+        return safety_engine.SafetyCommandRequest(
+            command_id=row.cmd_id,
+            node_id=row.node_id,
+            actuator=row.actuator,
+            command=row.command,
+            requested_duration_s=row.duration_s if row.command == "on" else None,
+            # No database source can claim the trusted manual exception.
+            origin=origin,
+            origin_trusted=bool(getattr(row, "origin_trusted", False)),
         )
-        if not result.simulated or result.transport != RECORDING:
-            raise LiveDispatchDisabledError("The transport did not confirm simulation.")
 
-        with self._lock, self.database.session() as session:
+    @staticmethod
+    def _blocked_reason(result: safety_engine.SafetyResult) -> str:
+        detail = ", ".join(result.reason_codes) or ", ".join(result.failed_rule_ids)
+        return f"SAFETY_BLOCK: {detail}"[:480]
+
+    def _mark_safety_dispatch(self, evaluation_id: str | None, outcome: str) -> None:
+        if evaluation_id is None:
+            return
+        marker = getattr(self.safety, "mark_dispatch", None)
+        if marker is None:
+            return
+        try:
+            marker(evaluation_id, outcome)
+        except Exception:  # noqa: BLE001 - audit update must not alter dispatch
+            LOG.exception("Safety dispatch outcome update failed for %s", evaluation_id)
+
+    def _control_block(
+        self, cmd_id: str, code: str, detail: str | None, evaluation_id: str | None
+    ) -> dict[str, Any] | None:
+        """Cancel an ON command that S-14 allowed but the control plane refuses."""
+        now = self.clock()
+        with self.database.session() as session:
             row = session.get(CommandRecord, cmd_id)
             if row is None:
                 return None
-            row.lifecycle_status = engine.SIMULATED_DISPATCHED
-            row.dispatch_attempts = int(row.dispatch_attempts or 0) + 1
-            row.last_dispatch_at = now
+            row.lifecycle_status = engine.CANCELLED
+            row.failure_reason = f"CONTROL_BLOCK: {code}"[:120]
             row.updated = now
             session.flush()
             payload = self._payload(row)
-
-        self._publish("command", payload)
+        if evaluation_id:
+            self._mark_safety_dispatch(evaluation_id, "CONTROL_BLOCKED")
         self._publish("command_update", payload)
         return payload
+
+    def dispatch_simulated(self, cmd_id: str) -> dict[str, Any] | None:
+        """Evaluate through S-14 then record one simulated dispatch.
+
+        Never reaches a hardware broker or a device. A BLOCK marks the command
+        CANCELLED, keeps it undispatched and returns it for auditing.
+        """
+        with self._lock:
+            with self.database.session() as session:
+                row = session.get(CommandRecord, cmd_id)
+                if row is None:
+                    return None
+                if row.provenance != SIMULATION or row.dispatch_mode != SIMULATION:
+                    raise LiveDispatchDisabledError("Only simulation commands can be dispatched.")
+                if row.lifecycle_status != engine.CREATED:
+                    return self._payload(row)
+                request = self._safety_request(row)
+                source = row.source or "automatic"
+
+            # Single safety gateway. The evaluation and reservation update are
+            # committed inside SafetyService before this call returns.
+            safety_result = self.safety.authorize(request)
+            now = self.clock()
+            if safety_result.outcome == safety_engine.OUTCOME_BLOCK:
+                with self.database.session() as session:
+                    row = session.get(CommandRecord, cmd_id)
+                    if row is None:
+                        return None
+                    row.lifecycle_status = engine.CANCELLED
+                    row.failure_reason = self._blocked_reason(safety_result)
+                    row.safety_evaluation_id = safety_result.evaluation_id
+                    row.safety_outcome = safety_result.outcome
+                    row.updated = now
+                    session.flush()
+                    payload = self._payload(row)
+                self._mark_safety_dispatch(safety_result.evaluation_id, "BLOCKED")
+                self._publish("command_update", payload)
+                return payload
+
+            if request.command == "on" and self.control is not None:
+                allowed, code, detail = self.control.authorize_command(
+                    source=source, command="on", node_id=request.node_id
+                )
+                if not allowed:
+                    return self._control_block(
+                        cmd_id,
+                        code or "CONTROL_BLOCK",
+                        detail,
+                        safety_result.evaluation_id,
+                    )
+
+            with self.database.session() as session:
+                row = session.get(CommandRecord, cmd_id)
+                if row is None:
+                    return None
+                if row.lifecycle_status != engine.CREATED:
+                    return self._payload(row)
+                # SafetyService has already applied CLAMP to duration_s and
+                # payload. Build the transport payload from the stored row.
+                dispatch_payload = {
+                    "v": 1,
+                    "cmd_id": row.cmd_id,
+                    "node_id": row.node_id,
+                    "actuator": row.actuator,
+                    "command": row.command,
+                    "duration_s": row.duration_s,
+                }
+                row.lifecycle_status = engine.SIMULATED_DISPATCHED
+                row.dispatch_attempts = int(row.dispatch_attempts or 0) + 1
+                row.last_dispatch_at = now
+                row.updated = now
+                row.safety_evaluation_id = safety_result.evaluation_id
+                row.safety_outcome = safety_result.outcome
+                session.flush()
+
+            try:
+                result: DispatchResult = self.transport.dispatch(dispatch_payload)
+            except Exception:
+                self._revert_dispatch(cmd_id)
+                self._mark_safety_dispatch(
+                    safety_result.evaluation_id, "DISPATCH_FAILED"
+                )
+                raise
+            if not result.simulated or result.transport != getattr(
+                self.transport, "name", RECORDING
+            ):
+                self._revert_dispatch(cmd_id)
+                self._mark_safety_dispatch(
+                    safety_result.evaluation_id, "DISPATCH_FAILED"
+                )
+                raise LiveDispatchDisabledError("The transport did not confirm simulation.")
+
+            self._mark_safety_dispatch(
+                safety_result.evaluation_id, "DISPATCHED_SIMULATED"
+            )
+            with self.database.session() as session:
+                row = session.get(CommandRecord, cmd_id)
+                if row is None:
+                    return None
+                payload = self._payload(row)
+
+            self._publish("command", payload)
+            self._publish("command_update", payload)
+            return payload
+
+    def _revert_dispatch(self, cmd_id: str) -> None:
+        now = self.clock()
+        with self._lock, self.database.session() as session:
+            row = session.get(CommandRecord, cmd_id)
+            if row is None or row.lifecycle_status != engine.SIMULATED_DISPATCHED:
+                return
+            row.lifecycle_status = engine.CREATED
+            row.dispatch_attempts = max(0, int(row.dispatch_attempts or 0) - 1)
+            row.last_dispatch_at = None
+            row.updated = now
+            session.flush()
 
     # ------------------------------------------------------------------
     # OFF (representation only)
     # ------------------------------------------------------------------
-    def create_off_command(self, node_id: str, actuator: str) -> dict[str, Any] | None:
+    def create_off_command(
+        self,
+        node_id: str,
+        actuator: str,
+        *,
+        request_id: str | None = None,
+        source: str = "s12_simulation",
+    ) -> dict[str, Any] | None:
         """Create a simulated immediate OFF for one actuator.
 
         OFF is allowed while an ON is in flight because it is a stop request.
-        No API route exposes this, and it cannot reach hardware.
+        It remains permitted while the kill switch is active. No API route
+        exposes direct OFF execution, and it cannot reach hardware.
         """
         now = self.clock()
         draft = engine.off_draft(
             node_id=node_id, actuator=actuator, now_label=f"{_epoch(now):.0f}"
         )
+        cmd_id = draft.cmd_id
+        if request_id:
+            cmd_id = "off-" + hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:16]
+            with self.database.session() as session:
+                existing = session.scalars(
+                    select(CommandRecord).where(CommandRecord.request_id == request_id)
+                ).first()
+                if existing is not None:
+                    return {**self._payload(existing), "idempotent": True}
         with self._lock, self.database.session() as session:
-            if session.get(CommandRecord, draft.cmd_id) is not None:
-                return None
+            if session.get(CommandRecord, cmd_id) is not None:
+                row = session.get(CommandRecord, cmd_id)
+                return {**self._payload(row), "idempotent": True} if row else None
+            payload = json.dumps(
+                {
+                    "v": 1,
+                    "cmd_id": cmd_id,
+                    "node_id": node_id,
+                    "actuator": actuator,
+                    "command": "off",
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
             session.add(
                 CommandRecord(
-                    cmd_id=draft.cmd_id,
+                    cmd_id=cmd_id,
                     ts=now,
                     node_id=draft.node_id,
                     actuator=draft.actuator,
                     command="off",
                     duration_s=None,
-                    source="s12_simulation",
+                    source=source,
                     cycle_id=draft.allocation_plan_id,
                     state="pending",
                     allocation_plan_id=draft.allocation_plan_id,
@@ -301,13 +495,111 @@ class ActuationService:
                     lifecycle_status=engine.CREATED,
                     dispatch_attempts=0,
                     retry_count=0,
-                    payload=draft.payload_json,
+                    payload=payload,
                     provenance=SIMULATION,
+                    request_id=request_id,
+                    origin_trusted=False,
                 )
             )
-        self.dispatch_simulated(draft.cmd_id)
-        row = self.get(draft.cmd_id)
+        self.dispatch_simulated(cmd_id)
+        row = self.get(cmd_id)
         return self._payload(row) if row is not None else None
+
+    def create_manual_command(
+        self,
+        *,
+        node_id: str,
+        duration_s: int,
+        request_id: str,
+        actor: str | None = None,
+        reason: str | None = None,
+    ) -> dict[str, Any]:
+        """Create and dispatch one bounded manual simulated ON command.
+
+        Idempotent by request_id. The command enters the normal S-12 row and
+        passes the S-14 safety gateway. No caller can inject safety flags.
+        """
+        node = (node_id or "").strip()
+        request_key = (request_id or "").strip()
+        if not request_key:
+            raise ValueError("request_id is required.")
+        if node not in set(self.state.active_farm_ids):
+            raise ValueError(f"Unknown or inactive target: {node!r}")
+        if node in set(self.state.reserved_farm_ids):
+            raise ValueError(f"Reserved target cannot receive commands: {node!r}")
+        policy = load_command_policy(self.state.pack)
+        limit = min(60.0, float(policy.max_duration_s or 60.0))
+        if isinstance(duration_s, bool) or not isinstance(duration_s, int):
+            raise ValueError("duration_s must be an integer.")
+        if duration_s < 1 or duration_s > limit:
+            raise ValueError(f"duration_s must be between 1 and {int(limit)} seconds.")
+        with self.database.session() as session:
+            existing = session.scalars(
+                select(CommandRecord).where(CommandRecord.request_id == request_key)
+            ).first()
+            if existing is not None:
+                payload = self._payload(existing)
+                return self._manual_result(payload, idempotent=True)
+        cmd_id = "manual-" + hashlib.sha256(request_key.encode("utf-8")).hexdigest()[:16]
+        now = self.clock()
+        wire = {
+            "v": 1,
+            "cmd_id": cmd_id,
+            "node_id": node,
+            "actuator": "pump",
+            "command": "on",
+            "duration_s": duration_s,
+        }
+        with self._lock, self.database.session() as session:
+            existing = session.scalars(
+                select(CommandRecord).where(CommandRecord.request_id == request_key)
+            ).first()
+            if existing is not None:
+                payload = self._payload(existing)
+                return self._manual_result(payload, idempotent=True)
+            session.add(
+                CommandRecord(
+                    cmd_id=cmd_id,
+                    ts=now,
+                    node_id=node,
+                    actuator="pump",
+                    command="on",
+                    duration_s=duration_s,
+                    source="manual",
+                    cycle_id=f"manual:{request_key}",
+                    state="pending",
+                    allocation_plan_id=f"manual:{request_key}",
+                    dispatch_mode=SIMULATION,
+                    lifecycle_status=engine.CREATED,
+                    dispatch_attempts=0,
+                    retry_count=0,
+                    payload=json.dumps(wire, sort_keys=True, separators=(",", ":")),
+                    provenance=SIMULATION,
+                    request_id=request_key,
+                    origin_trusted=True,
+                    reason=(reason or actor or "manual_request")[:32],
+                )
+            )
+        payload = self.dispatch_simulated(cmd_id)
+        if payload is None:
+            raise ValueError("Manual command could not be created.")
+        return self._manual_result(payload, idempotent=False)
+
+    @staticmethod
+    def _manual_result(payload: dict[str, Any], *, idempotent: bool) -> dict[str, Any]:
+        outcome = payload.get("safety_outcome")
+        lifecycle = payload.get("lifecycle_status")
+        blocked_reason = payload.get("failure_reason")
+        return {
+            "accepted": True,
+            "idempotent": idempotent,
+            "safety_outcome": outcome,
+            "lifecycle_status": lifecycle,
+            "blocked_reason": blocked_reason,
+            "dispatched": lifecycle == engine.SIMULATED_DISPATCHED,
+            "command": payload,
+            "simulation_only": True,
+        }
 
     # ------------------------------------------------------------------
     # Acknowledgement processing
@@ -462,28 +754,85 @@ class ActuationService:
         )
 
     def _retry(self, cmd_id: str, now: datetime) -> bool:
-        with self.database.session() as session:
-            row = session.get(CommandRecord, cmd_id)
-            if row is None or row.lifecycle_status != engine.SIMULATED_DISPATCHED:
-                return False
-            if int(row.retry_count or 0) >= engine.MAX_RETRIES:
-                return False
-            row.retry_count = int(row.retry_count or 0) + 1
-            row.dispatch_attempts = int(row.dispatch_attempts or 0) + 1
-            row.last_dispatch_at = now
-            row.updated = now
-            session.flush()
-            payload = self._payload(row)
+        with self._lock:
+            with self.database.session() as session:
+                row = session.get(CommandRecord, cmd_id)
+                if row is None or row.lifecycle_status != engine.SIMULATED_DISPATCHED:
+                    return False
+                if int(row.retry_count or 0) >= engine.MAX_RETRIES:
+                    return False
+                request = self._safety_request(row)
+                source = row.source or "automatic"
 
-        result = self.transport.dispatch(
-            {"v": 1, "cmd_id": cmd_id, "node_id": payload["node_id"],
-             "actuator": payload["actuator"], "command": payload["command"],
-             "duration_s": payload["duration_s"]}
-        )
-        if not result.simulated:
-            raise LiveDispatchDisabledError("The transport did not confirm simulation.")
-        self._publish("command_update", payload)
-        return True
+            # Retry must re-evaluate against current context. It never reuses
+            # the earlier result and never bypasses the gateway.
+            safety_result = self.safety.authorize(request)
+            if safety_result.outcome == safety_engine.OUTCOME_BLOCK:
+                cancel_now = self.clock()
+                with self.database.session() as session:
+                    row = session.get(CommandRecord, cmd_id)
+                    if row is None:
+                        return False
+                    row.lifecycle_status = engine.CANCELLED
+                    row.failure_reason = self._blocked_reason(safety_result)
+                    row.safety_evaluation_id = safety_result.evaluation_id
+                    row.safety_outcome = safety_result.outcome
+                    row.updated = cancel_now
+                    session.flush()
+                    cancelled = self._payload(row)
+                self._mark_safety_dispatch(safety_result.evaluation_id, "BLOCKED")
+                self._publish("command_update", cancelled)
+                return False
+
+            if request.command == "on" and self.control is not None:
+                allowed, code, detail = self.control.authorize_command(
+                    source=source, command="on", node_id=request.node_id
+                )
+                if not allowed:
+                    self._control_block(
+                        cmd_id,
+                        code or "CONTROL_BLOCK",
+                        detail,
+                        safety_result.evaluation_id,
+                    )
+                    return False
+
+            with self.database.session() as session:
+                row = session.get(CommandRecord, cmd_id)
+                if row is None or row.lifecycle_status != engine.SIMULATED_DISPATCHED:
+                    return False
+                row.retry_count = int(row.retry_count or 0) + 1
+                row.dispatch_attempts = int(row.dispatch_attempts or 0) + 1
+                row.last_dispatch_at = now
+                row.updated = now
+                row.safety_evaluation_id = safety_result.evaluation_id
+                row.safety_outcome = safety_result.outcome
+                session.flush()
+                payload = self._payload(row)
+
+            try:
+                result = self.transport.dispatch(
+                    {"v": 1, "cmd_id": cmd_id, "node_id": payload["node_id"],
+                     "actuator": payload["actuator"], "command": payload["command"],
+                     "duration_s": payload["duration_s"]}
+                )
+            except Exception:
+                self._mark_safety_dispatch(
+                    safety_result.evaluation_id, "DISPATCH_FAILED"
+                )
+                raise
+            if not result.simulated or result.transport != getattr(
+                self.transport, "name", RECORDING
+            ):
+                self._mark_safety_dispatch(
+                    safety_result.evaluation_id, "DISPATCH_FAILED"
+                )
+                raise LiveDispatchDisabledError("The transport did not confirm simulation.")
+            self._mark_safety_dispatch(
+                safety_result.evaluation_id, "DISPATCHED_SIMULATED_RETRY"
+            )
+            self._publish("command_update", payload)
+            return True
 
     def _timeout(self, cmd_id: str, status: str, detail: str) -> dict[str, Any] | None:
         now = self.clock()
@@ -602,6 +951,9 @@ class ActuationService:
             "completed_at": _epoch(row.completed_at),
             "completion_deadline": _epoch(row.completion_deadline),
             "failure_reason": row.failure_reason,
+            "request_id": getattr(row, "request_id", None),
+            "safety_evaluation_id": getattr(row, "safety_evaluation_id", None),
+            "safety_outcome": getattr(row, "safety_outcome", None),
             "provenance": row.provenance,
             "execution_status": "SIMULATED",
             "simulation_only": True,

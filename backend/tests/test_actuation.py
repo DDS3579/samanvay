@@ -16,7 +16,9 @@ from backend.app.actuation_transport import (
 )
 from backend.app.alert_service import AlertService
 from backend.app.engine import actuation as engine
+from backend.app.engine import safety as safety_engine
 from backend.app.models import CommandRecord
+from backend.app.safety_service import SafetyService, StaticSafetyContextProvider
 from backend.app.schemas import AcknowledgementMessage
 from backend.app.state import WorldState
 from backend.tests.conftest import T0, ManualClock
@@ -34,6 +36,82 @@ class Events:
         return [name for name, _ in self.rows]
 
 
+def _epoch(value) -> float:
+    from datetime import UTC
+
+    return float(value.replace(tzinfo=UTC).timestamp())
+
+
+def fixture_safety_context(now: float) -> safety_engine.SafetyContext:
+    """Valid fixture evidence for S-12 lifecycle tests.
+
+    The real kill-switch source defaults to UNKNOWN; tests that need ON
+    dispatch inject this explicit fixture context. Integration tests use the
+    real backend context provider with an explicit simulation OFF state.
+    """
+    nodes = {
+        "farm_a": safety_engine.NodeSafetyContext(
+            node_id="farm_a", node_type="farm", deployment_status="active",
+            connection_state="online", last_contact_at=now, last_telemetry_at=now,
+        ),
+        "farm_b": safety_engine.NodeSafetyContext(
+            node_id="farm_b", node_type="farm", deployment_status="active",
+            connection_state="online", last_contact_at=now, last_telemetry_at=now,
+        ),
+        "farm_c": safety_engine.NodeSafetyContext(
+            node_id="farm_c", node_type="farm", deployment_status="reserved",
+            connection_state="online", last_contact_at=now, last_telemetry_at=now,
+        ),
+        "farm_d": safety_engine.NodeSafetyContext(
+            node_id="farm_d", node_type="farm", deployment_status="reserved",
+            connection_state="online", last_contact_at=now, last_telemetry_at=now,
+        ),
+        "reservoir": safety_engine.NodeSafetyContext(
+            node_id="reservoir", node_type="reservoir", deployment_status="active",
+            connection_state="online", last_contact_at=now, last_telemetry_at=now,
+        ),
+    }
+    reservoir = safety_engine.MeasurementContext(
+        metric="dist_cm", value=80.0, unit="%", calibrated=True,
+        quality="valid", original_quality="valid", received_at=now,
+        age_seconds=0.0, calibration_id="fixture-reservoir-cal",
+        calibration_version=1, provenance="SIMULATED",
+    )
+    moisture = safety_engine.MeasurementContext(
+        metric="soil_raw", value=40.0, unit="%", calibrated=True,
+        quality="valid", original_quality="valid", received_at=now,
+        age_seconds=0.0, calibration_id="fixture-soil-cal",
+        calibration_version=1, provenance="SIMULATED",
+    )
+    return safety_engine.SafetyContext(
+        evaluated_at=now,
+        provenance="SIMULATED",
+        nodes=nodes,
+        reservoir=reservoir,
+        moisture=moisture,
+        watering=safety_engine.WateringEvidence(
+            history_known=True, commissioned_no_prior_watering=True,
+            commissioning_reference="test-fixture", evidence_source="commissioning_record",
+        ),
+        kill_switch=safety_engine.KillSwitchContext(
+            state="off", source="explicit_test_fixture"
+        ),
+    )
+
+
+def fixture_safety(db, state, clock, alerts, events) -> SafetyService:
+    return SafetyService(
+        db,
+        state,
+        alerts=alerts,
+        events=events,
+        clock=lambda: clock.now,
+        context_provider=StaticSafetyContextProvider(
+            lambda request: fixture_safety_context(_epoch(clock.now))
+        ),
+    )
+
+
 class Harness:
     def __init__(self, db, settings) -> None:
         self.db = db
@@ -42,6 +120,9 @@ class Harness:
         self.events = Events()
         self.alerts = AlertService(db, clock=lambda: self.clock.now, events=self.events)
         self.transport = RecordingCommandTransport()
+        self.safety = fixture_safety(
+            db, self.state, self.clock, self.alerts, self.events
+        )
         self.service = ActuationService(
             db,
             self.state,
@@ -49,10 +130,14 @@ class Harness:
             alerts=self.alerts,
             events=self.events,
             clock=lambda: self.clock.now,
+            safety=self.safety,
         )
 
     def restart(self) -> ActuationService:
         """A new service over the same database, as after a process restart."""
+        self.safety = fixture_safety(
+            self.db, self.state, self.clock, self.alerts, self.events
+        )
         self.service = ActuationService(
             self.db,
             self.state,
@@ -60,6 +145,7 @@ class Harness:
             alerts=self.alerts,
             events=self.events,
             clock=lambda: self.clock.now,
+            safety=self.safety,
         )
         return self.service
 

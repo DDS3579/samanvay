@@ -539,8 +539,11 @@ def test_alert_state_survives_a_database_restart(tmp_path):
 
 def test_unavailable_rules_never_generate_alerts(harness):
     sources = harness.service.sources()
-    assert ALERT_SAFETY_RULE_TRIGGERED in sources["unavailable"]
-    assert "kill_switch_active" in sources["unavailable"]
+    # S-14 supplies safety/kill-switch safety states; no safety source is
+    # listed as unavailable any more.
+    assert sources["unavailable"] == {}
+    assert ALERT_SAFETY_RULE_TRIGGERED in sources["available"]
+    assert "kill_switch_active" in sources["available"]
     assert harness.run().created == []
 
 

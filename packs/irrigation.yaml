@@ -21,6 +21,10 @@ resource:
   capacity: 50
   reserve_floor: 5
   min_level_pct: 15
+  # S-15 fallback drought activation threshold (calibrated level %).
+  drought_activation_pct: 30
+  # S-15 drought reserve floor is intentionally not set by the project plan.
+  # Add resource.drought_reserve_floor_l only after a validated value exists.
 
 consumers:
   - id: farm_a

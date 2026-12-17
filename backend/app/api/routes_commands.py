@@ -78,6 +78,9 @@ def _record(payload: dict[str, Any]) -> CommandRecordResponse:
             else None
         ),
         failure_reason=payload.get("failure_reason"),
+        request_id=payload.get("request_id"),
+        safety_evaluation_id=payload.get("safety_evaluation_id"),
+        safety_outcome=payload.get("safety_outcome"),
         provenance=payload.get("provenance", "simulation"),
         execution_status="SIMULATED",
         simulation_only=True,

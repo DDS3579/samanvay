@@ -68,8 +68,10 @@ def test_empty_alert_list_and_counts(settings, db):
         "info": 0,
     }
     assert "low_reservoir" in sources["available"]
-    assert "kill_switch_active" in sources["unavailable"]
-    assert "safety_rule_triggered" in sources["unavailable"]
+    # S-14 safety alert sources are available; none remain unavailable.
+    assert sources["unavailable"] == {}
+    assert "kill_switch_active" in sources["available"]
+    assert "safety_rule_triggered" in sources["available"]
 
 
 def test_alert_list_filters(settings, db):

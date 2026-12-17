@@ -13,7 +13,7 @@ from backend.app.main import create_app
 from backend.app.models import CommandRecord
 from backend.app.state import WorldState
 from backend.tests.conftest import ack_payload, encode, topic
-from backend.tests.test_actuation import Events, Harness, plan
+from backend.tests.test_actuation import Events, Harness, fixture_safety, plan
 
 
 def seed_command(db) -> CommandRecord:
@@ -177,9 +177,14 @@ def test_actuation_monitor_recovers_timeout_after_restart(db, settings):
                      "proposed_runtime_s": 10.0}])
     )
     harness.clock.advance(11)
+    restarted_state = WorldState.from_settings(settings)
+    restarted_events = Events()
+    restarted_safety = fixture_safety(
+        db, restarted_state, harness.clock, harness.alerts, restarted_events
+    )
     restarted = ActuationService(
-        db, WorldState.from_settings(settings), clock=lambda: harness.clock.now,
-        alerts=harness.alerts, events=Events(),
+        db, restarted_state, clock=lambda: harness.clock.now,
+        alerts=harness.alerts, events=restarted_events, safety=restarted_safety,
     )
     # First tick after restart performs the single retry, the second times out.
     assert restarted.monitor_once()[0]["retry_count"] == 1

@@ -389,18 +389,12 @@ class AlertService:
             LOG.exception("Alert event publish failed for %s", record.id)
 
     def sources(self) -> dict[str, Any]:
-        from backend.app.alert_rules import UNAVAILABLE_RULES
+        from backend.app.alert_rules import ALERT_TYPES, UNAVAILABLE_RULES
 
         return {
-            "available": list(
-                {
-                    "node_offline",
-                    "stale_data",
-                    "stuck_sensor",
-                    "sensor_fault",
-                    "low_reservoir",
-                }
-            ),
+            "available": [
+                alert_type for alert_type in ALERT_TYPES if alert_type not in UNAVAILABLE_RULES
+            ],
             "unavailable": dict(UNAVAILABLE_RULES),
         }
 

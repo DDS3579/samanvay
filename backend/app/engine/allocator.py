@@ -41,6 +41,7 @@ INVALID_CONFIGURATION = "invalid_configuration"
 RESERVED = "reserved"
 INSUFFICIENT_RESOURCE = "insufficient_resource_data"
 CONSUMER_DISABLED = "consumer_disabled"
+DROUGHT_CRITICAL_ONLY_RESTRICTION = "drought_critical_only_restriction"
 
 # Limiting constraints.
 LIMIT_NEED = "consumer_need"
@@ -115,6 +116,7 @@ class AllocationPolicy:
     max_concurrent: int | None = None
     consumers: dict[str, ConsumerSpec] = field(default_factory=dict)
     rain_deferral: RainDeferralPolicy | None = None
+    critical_only: bool = False
     error: str | None = None
 
     def consumer(self, consumer_id: str) -> ConsumerSpec | None:
@@ -137,6 +139,7 @@ class AllocationPolicy:
                 if self.rain_deferral
                 else None
             ),
+            "critical_only": self.critical_only,
             "consumers": [spec.as_dict() for spec in self.consumers.values()],
             "error": self.error,
         }
@@ -586,7 +589,7 @@ def _entry(
 
 
 def _consumer_eligibility(
-    consumer: ConsumerInput, spec: ConsumerSpec | None
+    consumer: ConsumerInput, spec: ConsumerSpec | None, policy: AllocationPolicy
 ) -> tuple[bool, str | None, str | None]:
     """Return (eligible, reason, detail) for inputs that block allocation."""
     if consumer.deployment_status == "reserved":
@@ -607,6 +610,32 @@ def _consumer_eligibility(
         ):
             return False, ACTUATOR_UNAVAILABLE, "; ".join(spec.errors)
         return False, INVALID_CONFIGURATION, "; ".join(spec.errors)
+    if policy.critical_only:
+        if not consumer.moisture_calibrated or consumer.moisture is None:
+            return (
+                False,
+                DROUGHT_CRITICAL_ONLY_RESTRICTION,
+                "Drought mode is active and calibrated moisture is unavailable.",
+            )
+        if consumer.moisture_quality != "valid":
+            return (
+                False,
+                DROUGHT_CRITICAL_ONLY_RESTRICTION,
+                f"Drought mode requires valid moisture; quality={consumer.moisture_quality}.",
+            )
+        if spec.critical is None or not math.isfinite(spec.critical):
+            return (
+                False,
+                DROUGHT_CRITICAL_ONLY_RESTRICTION,
+                "Drought mode is active, but no critical threshold is configured.",
+            )
+        if consumer.moisture >= spec.critical:
+            return (
+                False,
+                DROUGHT_CRITICAL_ONLY_RESTRICTION,
+                f"Drought mode is critical-only; moisture {consumer.moisture:g} % is "
+                f"not below critical {spec.critical:g} %.",
+            )
     if not consumer.moisture_calibrated or consumer.moisture is None:
         return False, STALE_DATA, f"moisture_quality={consumer.moisture_quality}"
     if consumer.moisture_quality != "valid":
@@ -703,7 +732,7 @@ def allocate(
     ranked: list[tuple[ConsumerInput, ConsumerSpec]] = []
     for consumer in consumers:
         spec = policy.consumer(consumer.node_id)
-        eligible, reason, detail = _consumer_eligibility(consumer, spec)
+        eligible, reason, detail = _consumer_eligibility(consumer, spec, policy)
         if eligible:
             ranked.append((consumer, spec))  # type: ignore[arg-type]
             continue

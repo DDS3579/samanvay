@@ -16,6 +16,7 @@ import json
 import logging
 import threading
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
@@ -56,6 +57,7 @@ class AllocationService:
         clock=utcnow,  # noqa: ANN001 - Callable[[], datetime]
         events: EventSink | None = None,
         hardware: str = "unknown",
+        control: Any | None = None,
     ) -> None:
         self.database = database
         self.state = state
@@ -63,6 +65,7 @@ class AllocationService:
         self.clock = clock
         self.events = events
         self.hardware = hardware
+        self.control = control
         self._lock = threading.RLock()
         self._latest = self._empty(self._now())
         self._signature: str | None = None
@@ -70,6 +73,9 @@ class AllocationService:
     @property
     def provenance(self) -> str:
         return self.hardware if self.hardware in ("real", "sim", "mixed") else "unknown"
+
+    def set_control(self, control: Any | None) -> None:
+        self.control = control
 
     # ------------------------------------------------------------------
     def snapshot(self) -> dict[str, Any]:
@@ -83,6 +89,20 @@ class AllocationService:
             urgency_payload = self.urgency.refresh()
 
         policy = load_allocation_policy(self.state.pack)
+        drought_policy: dict[str, Any] | None = None
+        if self.control is not None:
+            drought_policy = self.control.drought_policy()
+            if drought_policy.get("active"):
+                reserve = (
+                    drought_policy.get("effective_reserve_floor_l")
+                    if drought_policy.get("reserve_escalation_status") == "APPLIED"
+                    else policy.reserve_floor_l
+                )
+                policy = replace(
+                    policy,
+                    critical_only=True,
+                    reserve_floor_l=reserve,
+                )
         consumers = self._consumers(urgency_payload)
         plan = allocate(
             now=self._now(),
@@ -94,6 +114,17 @@ class AllocationService:
         payload["provenance"] = self.provenance
         payload["urgency_generated_at"] = urgency_payload.get("generated_at")
         payload["urgency_method"] = urgency_payload.get("method")
+        if drought_policy is not None:
+            payload["drought"] = drought_policy
+            if drought_policy.get("active") and not drought_policy.get("configuration_complete"):
+                payload["constraints"] = list(
+                    dict.fromkeys(
+                        [
+                            *payload.get("constraints", []),
+                            "DROUGHT_RESERVE_CONFIGURATION_INCOMPLETE",
+                        ]
+                    )
+                )
         return payload
 
     def refresh(self) -> dict[str, Any]:

@@ -21,6 +21,30 @@ ALERT_LOW_RESERVOIR = "low_reservoir"
 ALERT_SENSOR_FAULT = "sensor_fault"
 ALERT_KILL_SWITCH_ACTIVE = "kill_switch_active"
 ALERT_SAFETY_RULE_TRIGGERED = "safety_rule_triggered"
+# S-14 safety alert types (lower_snake follows the existing convention).
+ALERT_SAFETY_RESERVOIR_LOW = "safety_reservoir_low"
+ALERT_SAFETY_RUNTIME_CLAMPED = "safety_runtime_clamped"
+ALERT_SAFETY_SOAK_INTERVAL = "safety_soak_interval"
+ALERT_SAFETY_CONCURRENCY_LIMIT = "safety_concurrency_limit"
+ALERT_SAFETY_MOISTURE_SATURATION = "safety_moisture_saturation"
+ALERT_SAFETY_DATA_INVALID = "safety_data_invalid"
+ALERT_SAFETY_NODE_UNAVAILABLE = "safety_node_unavailable"
+ALERT_SAFETY_CONFIGURATION_INVALID = "safety_configuration_invalid"
+# S-15 control alert types.
+ALERT_DROUGHT_MODE_ACTIVATED = "drought_mode_activated"
+ALERT_DROUGHT_MODE_DEACTIVATED = "drought_mode_deactivated"
+ALERT_DROUGHT_CONFIGURATION_INCOMPLETE = "drought_configuration_incomplete"
+ALERT_KILL_SWITCH_STOP_UNCONFIRMED = "kill_switch_stop_unconfirmed"
+SAFETY_ALERT_TYPES: tuple[str, ...] = (
+    ALERT_SAFETY_RESERVOIR_LOW,
+    ALERT_SAFETY_RUNTIME_CLAMPED,
+    ALERT_SAFETY_SOAK_INTERVAL,
+    ALERT_SAFETY_CONCURRENCY_LIMIT,
+    ALERT_SAFETY_MOISTURE_SATURATION,
+    ALERT_SAFETY_DATA_INVALID,
+    ALERT_SAFETY_NODE_UNAVAILABLE,
+    ALERT_SAFETY_CONFIGURATION_INVALID,
+)
 
 ALERT_TYPES: tuple[str, ...] = (
     ALERT_NODE_OFFLINE,
@@ -30,6 +54,11 @@ ALERT_TYPES: tuple[str, ...] = (
     ALERT_SENSOR_FAULT,
     ALERT_KILL_SWITCH_ACTIVE,
     ALERT_SAFETY_RULE_TRIGGERED,
+    *SAFETY_ALERT_TYPES,
+    ALERT_DROUGHT_MODE_ACTIVATED,
+    ALERT_DROUGHT_MODE_DEACTIVATED,
+    ALERT_DROUGHT_CONFIGURATION_INCOMPLETE,
+    ALERT_KILL_SWITCH_STOP_UNCONFIRMED,
 )
 
 # Severities and lifecycle statuses (lower case on the wire).
@@ -63,15 +92,55 @@ SUGGESTED_ACTIONS: dict[str, str] = {
     ALERT_STUCK_SENSOR: "Inspect the affected sensor and its wiring. This is a suspected fault.",
     ALERT_LOW_RESERVOIR: "Inspect the reservoir level and the water supply.",
     ALERT_SENSOR_FAULT: "Inspect the affected sensor, its wiring and the node error list.",
-    ALERT_KILL_SWITCH_ACTIVE: "The safety system reports an active stop. Do not start any pump.",
+    ALERT_KILL_SWITCH_ACTIVE: (
+        "The safety system reports an active or unknown stop state. Do not start any pump."
+    ),
     ALERT_SAFETY_RULE_TRIGGERED: "Review the safety rule that fired before any action.",
+    ALERT_SAFETY_RESERVOIR_LOW: (
+        "Inspect the reservoir level and the water supply. Irrigation is blocked by S1."
+    ),
+    ALERT_SAFETY_RUNTIME_CLAMPED: (
+        "Review the requested runtime. The safety engine reduced it to the allowed maximum."
+    ),
+    ALERT_SAFETY_SOAK_INTERVAL: (
+        "Wait for the minimum soak interval before the next irrigation command."
+    ),
+    ALERT_SAFETY_CONCURRENCY_LIMIT: (
+        "Wait for another pump command to finish. S4 limits concurrent pumps."
+    ),
+    ALERT_SAFETY_MOISTURE_SATURATION: (
+        "Inspect the soil moisture reading. S5 blocks irrigation at or above saturation."
+    ),
+    ALERT_SAFETY_DATA_INVALID: (
+        "Inspect the sensor calibration and quality evidence. S6 blocks invalid data."
+    ),
+    ALERT_SAFETY_NODE_UNAVAILABLE: (
+        "Check node connectivity, reserved status and recent contact evidence."
+    ),
+    ALERT_SAFETY_CONFIGURATION_INVALID: (
+        "Review the active pack safety configuration. ON commands fail closed."
+    ),
+    ALERT_DROUGHT_MODE_ACTIVATED: (
+        "Drought mode is active. Only farms below their critical moisture threshold "
+        "may receive irrigation."
+    ),
+    ALERT_DROUGHT_MODE_DEACTIVATED: (
+        "Drought mode was deactivated by an operator. Normal reserve policy applies."
+    ),
+    ALERT_DROUGHT_CONFIGURATION_INCOMPLETE: (
+        "Add a valid resource.drought_reserve_floor_l to the active pack. The reserve "
+        "floor was not raised."
+    ),
+    ALERT_KILL_SWITCH_STOP_UNCONFIRMED: (
+        "One or more simulated pump stop requests are unconfirmed. Keep the kill switch "
+        "active and inspect the pump state."
+    ),
 }
 
 #: Rules without a real state source. They never generate an alert.
-UNAVAILABLE_RULES: dict[str, str] = {
-    ALERT_KILL_SWITCH_ACTIVE: "No kill-switch state or event source exists in this backend yet.",
-    ALERT_SAFETY_RULE_TRIGGERED: "The safety engine does not exist in this backend yet.",
-}
+#: S-14 adds the safety engine and kill-switch safety-state interface, so no
+#: safety source is listed as unavailable now.
+UNAVAILABLE_RULES: dict[str, str] = {}
 
 
 @dataclass(frozen=True)
