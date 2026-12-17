@@ -1,0 +1,123 @@
+{
+  "adjusted_parameters": null,
+  "comparison": null,
+  "dataset_schema": [
+    "timestamp",
+    "farm_id",
+    "simulation_run_id",
+    "seed",
+    "scenario",
+    "simulated_elapsed_time_s",
+    "soil_moisture_pct",
+    "raw_sensor_value",
+    "quality_state",
+    "air_temperature_c",
+    "humidity_pct",
+    "soil_temperature_c",
+    "rainfall_mm_per_hour",
+    "irrigation_state",
+    "irrigation_volume_l",
+    "provenance",
+    "soil_moisture_truth_pct",
+    "reservoir_level_pct",
+    "reservoir_volume_l",
+    "simulated_faults"
+  ],
+  "generated_at": "2026-12-16T14:03:34.924887Z",
+  "generation": {
+    "scenario_coverage": "normal_week, drought, heatwave, rain_forecast, sensor_failure; mixed irrigation patterns daily, none, threshold, alternating; each run uses a separate seed and scenario initial moisture.",
+    "simulator": "existing S-13 SimulationRuntime",
+    "training_seeds": "101,202 (default generate command)",
+    "validation_scenarios": [
+      "normal_week",
+      "heatwave"
+    ],
+    "validation_seeds": [
+      9101,
+      9202
+    ]
+  },
+  "limitations": [
+    "H-11 real drying-curve evidence is not present in the repository.",
+    "No real observations were fabricated or inferred.",
+    "The simulator has not been validated against physical measurements in this run.",
+    "The synthetic calibration uses scenario sensor references, not measured H-11 calibration records."
+  ],
+  "methodology": {
+    "filters": {
+      "irrigation_state": "off",
+      "m_min": 15.0,
+      "max_gap_s": 7200.0,
+      "min_duration_s": 7200.0,
+      "min_points": 4,
+      "quality_state": "valid",
+      "rainfall_mm_per_hour": "0",
+      "simulated_faults": "none for synthetic rows"
+    },
+    "k_estimation": "least-squares fit through the origin of the existing model log-ratio against cumulative temperature factor",
+    "model": "S-13 SoilModel: dm/dt = -k * f(T) * (m - m_min)",
+    "validation_scenarios": [
+      "normal_week",
+      "heatwave"
+    ],
+    "validation_seeds": [
+      9101,
+      9202
+    ]
+  },
+  "original_parameters": {
+    "farm_a": {
+      "k_per_hour": 0.11,
+      "m_min": 15.0,
+      "noise_sigma_pct": 0.8
+    },
+    "farm_b": {
+      "k_per_hour": 0.1,
+      "m_min": 15.0,
+      "noise_sigma_pct": 0.8
+    }
+  },
+  "parameter_assessment": {
+    "adjusted_parameters": null,
+    "original_parameters": {
+      "farm_a": {
+        "k_per_hour": 0.11,
+        "m_min": 15.0,
+        "noise_sigma_pct": 0.8
+      },
+      "farm_b": {
+        "k_per_hour": 0.1,
+        "m_min": 15.0,
+        "noise_sigma_pct": 0.8
+      }
+    },
+    "reason": "Validation is blocked until H-11 real drying curves exist.",
+    "status": "NOT_RUN",
+    "suggested_parameters": null
+  },
+  "provenance_rules": [
+    "Every synthetic record has provenance=SYNTHETIC.",
+    "Real records must use REAL, MEASURED or HARDWARE provenance.",
+    "Mixed real and synthetic rows in one dataset are rejected.",
+    "soil_moisture_pct is calibrated; raw_sensor_value is raw ADC; soil_moisture_truth_pct is simulator ground truth.",
+    "Invalid or missing quality_state values are never converted to zero."
+  ],
+  "real_inputs": {
+    "directories": [
+      "docs\\evidence",
+      "docs\\hardware"
+    ],
+    "files": [],
+    "missing": "No H-11 real drying-curve CSV files found. Expected files named real_*.csv, h11_*.csv or *drying*.csv with explicit REAL provenance."
+  },
+  "real_periods": [],
+  "reason": "No H-11 real drying-curve CSV files found. Expected files named real_*.csv, h11_*.csv or *drying*.csv with explicit REAL provenance.",
+  "reproduction": {
+    "generate": "python -m sim.dataset generate --days 60 --farms all",
+    "plot": "python -m sim.dataset plot --synthetic-dir sim/data --output-dir docs/evidence",
+    "validate": "python -m sim.dataset validate --synthetic-dir sim/data --real-dir docs/evidence --real-dir docs/hardware"
+  },
+  "schema_version": "1.0.0",
+  "simulated_periods": [],
+  "status": "BLOCKED"
+}
