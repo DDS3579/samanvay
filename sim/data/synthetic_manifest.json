@@ -1,0 +1,317 @@
+{
+  "datasets": [
+    {
+      "dataset_file": "synthetic_drought_seed101_60d.csv",
+      "dataset_sha256": "6773b1c0f9b21e04f33dfa7a950d301c9da542ac90f6b5af4c9c2cb0c96b2fee",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_drought_seed101_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "drought",
+      "seed": 101,
+      "simulation_run_id": "synthetic-drought-seed101-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_drought_seed202_60d.csv",
+      "dataset_sha256": "15fd3550c22e56d3ee394b1a0cba02181fab2e5200ec26ce59eb652f1276ab27",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_drought_seed202_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "drought",
+      "seed": 202,
+      "simulation_run_id": "synthetic-drought-seed202-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_heatwave_seed101_60d.csv",
+      "dataset_sha256": "ef176d302ea9d4ead49c7f1ad7001e115d1d7cf70bc1183f955c7177ba99f959",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_heatwave_seed101_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "heatwave",
+      "seed": 101,
+      "simulation_run_id": "synthetic-heatwave-seed101-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_heatwave_seed202_60d.csv",
+      "dataset_sha256": "640ec04452cb63d102f484811442aa895e1ada31ac59959d2ab51e18a365519d",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_heatwave_seed202_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "heatwave",
+      "seed": 202,
+      "simulation_run_id": "synthetic-heatwave-seed202-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_normal_week_seed101_60d.csv",
+      "dataset_sha256": "dd7700858abccd81a36843faf40a9decaf5a50006209276962167bade91b3c63",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_normal_week_seed101_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "normal_week",
+      "seed": 101,
+      "simulation_run_id": "synthetic-normal_week-seed101-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_normal_week_seed202_60d.csv",
+      "dataset_sha256": "f80a7bca638955dcd424839ca52485f1d18807b04b9441d2768b7b995fc19e78",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_normal_week_seed202_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "normal_week",
+      "seed": 202,
+      "simulation_run_id": "synthetic-normal_week-seed202-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_rain_forecast_seed101_60d.csv",
+      "dataset_sha256": "2614e24c5cbdf87db5995a88c1dc58ce931de7b2edc3ee6d773fd27bab3b1dbf",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_rain_forecast_seed101_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "rain_forecast",
+      "seed": 101,
+      "simulation_run_id": "synthetic-rain_forecast-seed101-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_rain_forecast_seed202_60d.csv",
+      "dataset_sha256": "e95f11cb658676ca121a550a354cb99ed360d746c14bcc5893a522f1e0d1517e",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_rain_forecast_seed202_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 0,
+        "faulty": 0,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2880,
+          "farm_b": 2880
+        },
+        "quality_state": {
+          "valid": 5760
+        },
+        "total": 5760,
+        "training_eligible": 5760,
+        "valid": 5760
+      },
+      "scenario": "rain_forecast",
+      "seed": 202,
+      "simulation_run_id": "synthetic-rain_forecast-seed202-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_sensor_failure_seed101_60d.csv",
+      "dataset_sha256": "18f67108f7af112c255450ab749091d556543f1ba1218c0c6ed8526099eec895",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_sensor_failure_seed101_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 43,
+        "faulty": 43,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2879,
+          "farm_b": 2878
+        },
+        "quality_state": {
+          "valid": 5757
+        },
+        "total": 5757,
+        "training_eligible": 5714,
+        "valid": 5757
+      },
+      "scenario": "sensor_failure",
+      "seed": 101,
+      "simulation_run_id": "synthetic-sensor_failure-seed101-60d-all"
+    },
+    {
+      "dataset_file": "synthetic_sensor_failure_seed202_60d.csv",
+      "dataset_sha256": "5bbba6c04ad494645397ba234a13be8ecc458718ffd9dfbea19262ce7565af08",
+      "farm_ids": [
+        "farm_a",
+        "farm_b"
+      ],
+      "metadata_file": "synthetic_sensor_failure_seed202_60d.metadata.json",
+      "provenance": "SYNTHETIC",
+      "record_counts": {
+        "excluded_from_training": 43,
+        "faulty": 43,
+        "invalid_or_missing": 0,
+        "per_farm": {
+          "farm_a": 2879,
+          "farm_b": 2878
+        },
+        "quality_state": {
+          "valid": 5757
+        },
+        "total": 5757,
+        "training_eligible": 5714,
+        "valid": 5757
+      },
+      "scenario": "sensor_failure",
+      "seed": 202,
+      "simulation_run_id": "synthetic-sensor_failure-seed202-60d-all"
+    }
+  ],
+  "days": 60,
+  "farms": [
+    "farm_a",
+    "farm_b"
+  ],
+  "generation_timestamp": "2026-12-16T14:02:46.033270Z",
+  "irrigation_pattern": "mixed",
+  "notes": [
+    "Every dataset file name starts with synthetic_.",
+    "All records are synthetic and are not written to the production telemetry database.",
+    "The default exhibition scenarios and live simulator configuration are unchanged."
+  ],
+  "provenance": "SYNTHETIC",
+  "sample_interval_s": 1800,
+  "scenarios": [
+    "drought",
+    "heatwave",
+    "normal_week",
+    "rain_forecast",
+    "sensor_failure"
+  ],
+  "schema_version": "1.0.0",
+  "seeds": [
+    101,
+    202
+  ],
+  "simulator_name": "Samanvay S-13 simulator",
+  "simulator_version": "1.0.0",
+  "speed": 60.0,
+  "step_s": 1800.0,
+  "total_excluded_from_training": 86,
+  "total_invalid_or_missing": 0,
+  "total_records": 57594
+}

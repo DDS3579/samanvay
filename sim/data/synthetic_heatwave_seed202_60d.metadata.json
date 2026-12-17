@@ -1,0 +1,183 @@
+{
+  "active_model_parameters": {
+    "command_duration_s": 60,
+    "farms": {
+      "farm_a": {
+        "actuator": {
+          "flow_lps": 0.06,
+          "max_run_s": 60
+        },
+        "initial_moisture_pct": 42.0,
+        "sensor": {
+          "drift_pct_per_hour": 0.0,
+          "drift_random_walk_pct_per_sqrt_hour": 0.0,
+          "dry_reference_raw": 3200,
+          "noise_sigma_pct": 0.8,
+          "wet_reference_raw": 1200
+        },
+        "soil": {
+          "k_per_hour": 0.09,
+          "m_min": 15.0,
+          "min_temp_factor": 0.1,
+          "pct_per_litre": 2.0,
+          "rain_gain_pct_per_hour_per_mm": 0.0
+        }
+      },
+      "farm_b": {
+        "actuator": {
+          "flow_lps": 0.06,
+          "max_run_s": 60
+        },
+        "initial_moisture_pct": 44.0,
+        "sensor": {
+          "drift_pct_per_hour": 0.0,
+          "drift_random_walk_pct_per_sqrt_hour": 0.0,
+          "dry_reference_raw": 3250,
+          "noise_sigma_pct": 0.8,
+          "wet_reference_raw": 1250
+        },
+        "soil": {
+          "k_per_hour": 0.08,
+          "m_min": 15.0,
+          "min_temp_factor": 0.1,
+          "pct_per_litre": 2.0,
+          "rain_gain_pct_per_hour_per_mm": 0.0
+        }
+      }
+    },
+    "irrigation_pattern": "mixed",
+    "irrigation_pattern_resolved": "threshold",
+    "reservoir": {
+      "capacity_l": 500.0,
+      "constant_refill_lps": 0.0,
+      "initial_volume_l": 300.0,
+      "rain_litres_per_mm": 0.0,
+      "refill_events": [],
+      "sensor": {
+        "empty_distance_cm": 200.0,
+        "full_distance_cm": 20.0,
+        "noise_sigma_cm": 0.5
+      }
+    },
+    "threshold_min_interval_s": 14400.0,
+    "threshold_moisture_pct": 35.0,
+    "weather": {
+      "daily_variation_c": 0.5,
+      "forecasts": [],
+      "heatwaves": [
+        {
+          "duration_s": 43200.0,
+          "humidity_delta_pct": -15.0,
+          "start_s": 43200.0,
+          "temp_delta_c": 10.0
+        }
+      ],
+      "humidity_max_pct": 70.0,
+      "humidity_min_pct": 30.0,
+      "max_temp_c": 34.0,
+      "min_hour": 4.0,
+      "min_temp_c": 20.0,
+      "rain_events": []
+    }
+  },
+  "calibration_source": "scenario sensor two-point references (synthetic calibration)",
+  "columns": [
+    "timestamp",
+    "farm_id",
+    "simulation_run_id",
+    "seed",
+    "scenario",
+    "simulated_elapsed_time_s",
+    "soil_moisture_pct",
+    "raw_sensor_value",
+    "quality_state",
+    "air_temperature_c",
+    "humidity_pct",
+    "soil_temperature_c",
+    "rainfall_mm_per_hour",
+    "irrigation_state",
+    "irrigation_volume_l",
+    "provenance",
+    "soil_moisture_truth_pct",
+    "reservoir_level_pct",
+    "reservoir_volume_l",
+    "simulated_faults"
+  ],
+  "dataset_file": "synthetic_heatwave_seed202_60d.csv",
+  "dataset_sha256": "640ec04452cb63d102f484811442aa895e1ada31ac59959d2ab51e18a365519d",
+  "excluded_or_invalid_observations": {
+    "by_quality_state": {},
+    "count": 0,
+    "fault_marked": 0,
+    "quality_invalid_or_missing": 0,
+    "rule": "Rows with quality_state != valid or with simulated_faults are excluded from model training and drying-curve validation. Missing and invalid values are never converted to zero."
+  },
+  "farm_ids": [
+    "farm_a",
+    "farm_b"
+  ],
+  "generation_timestamp": "2026-12-16T14:02:27.060159Z",
+  "irrigation_pattern": "mixed",
+  "irrigation_pattern_resolved": "threshold",
+  "notes": [
+    "All rows are synthetic and come from the S-13 simulator.",
+    "soil_moisture_pct is the calibrated sensor estimate; soil_moisture_truth_pct is simulator ground truth.",
+    "raw_sensor_value is the raw ADC count and is never merged with calibrated moisture.",
+    "No production telemetry database or MQTT broker is used."
+  ],
+  "provenance": "SYNTHETIC",
+  "real_vs_simulated_validation": "not_claimed",
+  "record_counts": {
+    "excluded_from_training": 0,
+    "faulty": 0,
+    "invalid_or_missing": 0,
+    "per_farm": {
+      "farm_a": 2880,
+      "farm_b": 2880
+    },
+    "quality_state": {
+      "valid": 5760
+    },
+    "total": 5760,
+    "training_eligible": 5760,
+    "valid": 5760
+  },
+  "sample_interval_s": 1800,
+  "scenarios": [
+    "heatwave"
+  ],
+  "schema_version": "1.0.0",
+  "seeds": [
+    202
+  ],
+  "simulation_config_version": "1.0.0",
+  "simulation_duration_days": 60,
+  "simulation_duration_s": 5184000.0,
+  "simulation_run_id": "synthetic-heatwave-seed202-60d-all",
+  "simulator_name": "Samanvay S-13 simulator",
+  "simulator_version": "1.0.0",
+  "speed": 60.0,
+  "step_s": 1800.0,
+  "units": {
+    "air_temperature_c": "degrees Celsius, simulated telemetry",
+    "farm_id": "node identifier",
+    "humidity_pct": "percent, simulated telemetry",
+    "irrigation_state": "on or off, simulated pump state",
+    "irrigation_volume_l": "litres in the sample interval, simulated",
+    "provenance": "SYNTHETIC",
+    "quality_state": "S-08 quality classification",
+    "rainfall_mm_per_hour": "millimetres per hour, simulated weather",
+    "raw_sensor_value": "ADC count, 0..4095",
+    "reservoir_level_pct": "percent of simulated tank capacity",
+    "reservoir_volume_l": "litres, simulated tank volume",
+    "scenario": "scenario identifier",
+    "seed": "integer random seed",
+    "simulated_elapsed_time_s": "seconds of simulated elapsed time",
+    "simulated_faults": "semicolon-separated active fault types",
+    "simulation_run_id": "deterministic run identifier",
+    "soil_moisture_pct": "percent, calibrated sensor estimate",
+    "soil_moisture_truth_pct": "percent, simulator ground truth",
+    "soil_temperature_c": "degrees Celsius, simulated telemetry",
+    "timestamp": "ISO-8601 UTC simulated timestamp"
+  }
+}
