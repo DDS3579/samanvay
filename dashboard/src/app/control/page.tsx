@@ -4,7 +4,10 @@ import { Power } from "lucide-react";
 
 import { AutonomyPanel } from "@/components/control/autonomy-indicators";
 import { CommandHistory } from "@/components/control/command-history";
+import { ControlPanel } from "@/components/control/control-panel";
 import { PumpControlPanel } from "@/components/control/pump-control-panel";
+import { SafetyPanel } from "@/components/control/safety-panel";
+import { SimulationPanel } from "@/components/control/simulation-panel";
 import { ConnectionBanner } from "@/components/overview/connection-banner";
 import { PreflightPanel } from "@/components/preflight/preflight-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +22,8 @@ export default function ControlCenterPage() {
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-3">
       <h1 className="text-lg font-semibold tracking-tight">{t("control.title")}</h1>
       <ConnectionBanner />
+
+      <ControlPanel />
 
       <Card data-slot="control-preflight">
         <CardHeader>
@@ -70,6 +75,10 @@ export default function ControlCenterPage() {
           <PumpControlPanel />
         </CardContent>
       </Card>
+
+      <SafetyPanel />
+
+      <SimulationPanel />
 
       <CommandHistory />
     </section>

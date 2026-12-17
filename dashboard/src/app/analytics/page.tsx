@@ -1,6 +1,7 @@
 "use client";
 
 import { AnalyticsView } from "@/components/analytics/analytics-view";
+import { ForecastProvenancePanel } from "@/components/analytics/forecast-provenance-badge";
 import { ConnectionBanner } from "@/components/overview/connection-banner";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useT } from "@/i18n";
@@ -16,6 +17,8 @@ export default function AnalyticsPage() {
       <p className="text-xs text-muted-foreground">{t("analytics.description")}</p>
 
       <ConnectionBanner />
+
+      <ForecastProvenancePanel />
 
       {snapshot === null ? <LoadingState rows={4} /> : <AnalyticsView />}
     </section>

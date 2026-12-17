@@ -3,6 +3,7 @@
 import { AllocationList } from "@/components/allocation/allocation-list";
 import { NodeHealthList } from "@/components/farms/node-health-list";
 import { ResourceMap } from "@/components/farms/resource-map";
+import { SafetyBlockNotice } from "@/components/farms/safety-block-notice";
 import { UrgencyList } from "@/components/urgency/urgency-list";
 import { ConnectionBanner } from "@/components/overview/connection-banner";
 import { useEntities } from "@/hooks/use-entities";
@@ -26,6 +27,7 @@ export default function FarmsPage() {
       ) : (
         <>
           <ResourceMap />
+          <SafetyBlockNotice />
           <UrgencyList />
           <AllocationList />
           <NodeHealthList />
