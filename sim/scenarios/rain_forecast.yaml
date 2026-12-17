@@ -1,0 +1,77 @@
+# Samanvay S-13 simulation scenario. SIMULATED assumptions only.
+# Forecast probability is a separate signal from actual simulated rainfall:
+# day 1 has an 80% forecast with no rain; day 2 has actual rain.
+id: rain_forecast
+name: Rain forecast
+description: >-
+  A simulated high rain forecast that does not produce rain, followed by a
+  separate actual rainfall event. Forecast and observed rain stay distinct.
+provenance: SIMULATED
+simulation_config_version: "1.0.0"
+duration_s: 172800
+seed: 505
+default_speed: 60
+start_epoch_s: 1767225600
+active_farms: [farm_a, farm_b]
+farm_interval_s: 10
+reservoir_interval_s: 5
+heartbeat_interval_s: 5
+heartbeat_timeout_s: 60
+weather:
+  min_temp_c: 19.0
+  max_temp_c: 31.0
+  min_hour: 5.0
+  humidity_min_pct: 45.0
+  humidity_max_pct: 85.0
+  daily_variation_c: 0.5
+  heatwaves: []
+  rain_events:
+    - start_s: 86400
+      duration_s: 3600
+      intensity_mm_per_hour: 6.0
+  forecasts:
+    - start_s: 0
+      duration_s: 3600
+      probability_pct: 80.0
+reservoir:
+  capacity_l: 500.0
+  initial_volume_l: 320.0
+  constant_refill_lps: 0.0
+  refill_events: []
+  rain_litres_per_mm: 45.0
+  sensor:
+    empty_distance_cm: 200.0
+    full_distance_cm: 20.0
+    noise_sigma_cm: 0.5
+farms:
+  farm_a:
+    initial_moisture_pct: 40.0
+    initial_soil_temp_c: 23.0
+    soil:
+      k_per_hour: 0.08
+      m_min: 15.0
+      pct_per_litre: 2.0
+      rain_gain_pct_per_hour_per_mm: 1.5
+    sensor:
+      dry_reference_raw: 3200
+      wet_reference_raw: 1200
+      noise_sigma_pct: 0.8
+    actuator:
+      flow_lps: 0.06
+      max_run_s: 60
+  farm_b:
+    initial_moisture_pct: 43.0
+    initial_soil_temp_c: 23.0
+    soil:
+      k_per_hour: 0.075
+      m_min: 15.0
+      pct_per_litre: 2.0
+      rain_gain_pct_per_hour_per_mm: 1.5
+    sensor:
+      dry_reference_raw: 3250
+      wet_reference_raw: 1250
+      noise_sigma_pct: 0.8
+    actuator:
+      flow_lps: 0.06
+      max_run_s: 60
+faults: []

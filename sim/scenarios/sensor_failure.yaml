@@ -1,0 +1,121 @@
+# Samanvay S-13 simulation scenario. SIMULATED assumptions only.
+# Fault schedule leaves enough virtual time for S-09 detection windows.
+id: sensor_failure
+name: Sensor failure
+description: >-
+  A simulated fault campaign: stuck sensor, plausible spike, dropped node,
+  Wi-Fi flapping and slow drift across the active virtual farms.
+provenance: SIMULATED
+simulation_config_version: "1.0.0"
+duration_s: 172800
+seed: 909
+default_speed: 60
+start_epoch_s: 1767225600
+active_farms: [farm_a, farm_b]
+farm_interval_s: 10
+reservoir_interval_s: 5
+heartbeat_interval_s: 5
+heartbeat_timeout_s: 60
+weather:
+  min_temp_c: 19.0
+  max_temp_c: 33.0
+  min_hour: 4.0
+  humidity_min_pct: 38.0
+  humidity_max_pct: 78.0
+  daily_variation_c: 0.6
+  heatwaves: []
+  rain_events: []
+  forecasts: []
+reservoir:
+  capacity_l: 500.0
+  initial_volume_l: 300.0
+  constant_refill_lps: 0.0
+  refill_events: []
+  rain_litres_per_mm: 0.0
+  sensor:
+    empty_distance_cm: 200.0
+    full_distance_cm: 20.0
+    noise_sigma_cm: 0.5
+farms:
+  farm_a:
+    initial_moisture_pct: 44.0
+    initial_soil_temp_c: 24.0
+    soil:
+      k_per_hour: 0.08
+      m_min: 15.0
+      pct_per_litre: 2.0
+      rain_gain_pct_per_hour_per_mm: 1.5
+    sensor:
+      dry_reference_raw: 3200
+      wet_reference_raw: 1200
+      noise_sigma_pct: 0.8
+    actuator:
+      flow_lps: 0.06
+      max_run_s: 60
+  farm_b:
+    initial_moisture_pct: 50.0
+    initial_soil_temp_c: 24.0
+    soil:
+      k_per_hour: 0.075
+      m_min: 15.0
+      pct_per_litre: 2.0
+      rain_gain_pct_per_hour_per_mm: 1.5
+    sensor:
+      dry_reference_raw: 3250
+      wet_reference_raw: 1250
+      noise_sigma_pct: 0.8
+    actuator:
+      flow_lps: 0.06
+      max_run_s: 60
+faults:
+  - id: f-stuck-1
+    type: STUCK_SENSOR
+    node_id: farm_a
+    sensor: soil_raw
+    start_s: 3600
+    duration_s: 1800
+  - id: f-spike-1
+    type: SPIKE
+    node_id: farm_b
+    sensor: soil_raw
+    start_s: 7200
+    duration_s: 600
+    params:
+      offset_raw: 900
+      every_s: 60
+      spike_seconds: 10
+  - id: f-drop-1
+    type: DROPPED_NODE
+    node_id: farm_a
+    start_s: 14400
+    duration_s: 1200
+    params:
+      reboot: false
+  - id: f-flap-1
+    type: WIFI_FLAPPING
+    node_id: farm_b
+    start_s: 21600
+    duration_s: 3600
+    params:
+      windows:
+        - start_s: 21600
+          duration_s: 90
+        - start_s: 22500
+          duration_s: 120
+        - start_s: 23400
+          duration_s: 90
+  - id: f-drift-1
+    type: SLOW_DRIFT
+    node_id: farm_a
+    sensor: soil_raw
+    start_s: 36000
+    duration_s: 72000
+    params:
+      rate_pct_per_hour: 3.0
+  - id: f-pump-1
+    type: PUMP_NOT_RESPONDING
+    node_id: farm_b
+    start_s: 108000
+    duration_s: 1800
+    params:
+      mode: no_ack
