@@ -436,6 +436,9 @@ class CommandRecordResponse(ApiModel):
     completed_at: int | None = None
     completion_deadline: int | None = None
     failure_reason: str | None = None
+    request_id: str | None = None
+    safety_evaluation_id: str | None = None
+    safety_outcome: str | None = None
     provenance: str
     execution_status: str = "SIMULATED"
     simulation_only: bool = True
@@ -470,6 +473,163 @@ class ActuationStatusResponse(ApiModel):
     ack_window_s: float
     completion_grace_s: float
     max_retries: int
+
+
+# =====================================
+# SIMULATION CONTROL (S-13)
+# =====================================
+
+
+class SimScenarioSummary(ApiModel):
+    id: str
+    name: str
+    description: str
+    provenance: str = "SIMULATED"
+    duration_s: float
+    seed: int
+    default_speed: float
+    active_farms: list[str]
+    active_nodes: list[str]
+    faults: list[dict[str, Any]] = Field(default_factory=list)
+    start_epoch_s: float | None = None
+    simulation_config_version: str | None = None
+
+
+class SimScenariosResponse(ApiModel):
+    count: int
+    provenance: str = "SIMULATED"
+    scenarios: list[SimScenarioSummary] = Field(default_factory=list)
+
+
+class SimStartRequest(ApiModel):
+    scenario_id: str = Field(min_length=1, max_length=64)
+    seed: int | None = None
+    speed: float | None = None
+
+
+class SimSpeedRequest(ApiModel):
+    speed: float
+
+
+class SimStatusResponse(ApiModel):
+    simulation_mode: bool = False
+    available: bool = False
+    provenance: str = "SIMULATED"
+    simulation_only: bool = True
+    state: str
+    error: str | None = None
+    last_error: str | None = None
+    run_id: str | None = None
+    scenario_id: str | None = None
+    seed: int | None = None
+    speed: float = 1.0
+    paused: bool = False
+    virtual_now: float | None = None
+    virtual_start: float | None = None
+    elapsed_s: float = 0.0
+    duration_s: float | None = None
+    remaining_s: float | None = None
+    active_nodes: list[str] = Field(default_factory=list)
+    active_faults: list[dict[str, Any]] = Field(default_factory=list)
+    fault_timeline: list[dict[str, Any]] = Field(default_factory=list)
+    pumps: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    reservoir: dict[str, Any] | None = None
+    weather: dict[str, Any] | None = None
+    simulation_config_version: str | None = None
+
+
+# =====================================
+# SAFETY ENGINE (S-14, read-only)
+# =====================================
+
+
+class SafetyActuatorLimitResponse(ApiModel):
+    node_id: str
+    actuator_id: str
+    max_on_s: float
+
+
+class SafetyConfigurationResponse(ApiModel):
+    pack: str
+    pack_version: str
+    source: str | None = None
+    min_level_pct: float
+    soak_min: float
+    max_concurrent: int
+    saturation_pct: float
+    max_command_duration_s: float
+    protocol_max_duration_s: float = 60.0
+    actuators: list[SafetyActuatorLimitResponse] = Field(default_factory=list)
+
+
+class SafetyKillSwitchResponse(ApiModel):
+    state: str
+    source: str | None = None
+    authoritative: bool = False
+
+
+class SafetyCountsResponse(ApiModel):
+    total: int = 0
+    allow: int = 0
+    clamp: int = 0
+    block: int = 0
+
+
+class SafetyStatusResponse(ApiModel):
+    available: bool = True
+    safety_engine_version: str
+    provenance: str
+    pack: str
+    pack_version: str
+    configuration_valid: bool
+    configuration_errors: list[str] = Field(default_factory=list)
+    configuration: SafetyConfigurationResponse
+    kill_switch: SafetyKillSwitchResponse
+    counts: SafetyCountsResponse
+    open_safety_alerts: dict[str, int] = Field(default_factory=dict)
+    safety_alert_types: list[str] = Field(default_factory=list)
+    deferred_to_s15: list[str] = Field(default_factory=list)
+
+
+class SafetyRuleResultResponse(ApiModel):
+    rule_id: str
+    rule_name: str
+    status: str
+    reason_codes: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    evidence: dict[str, Any] = Field(default_factory=dict)
+
+
+class SafetyEvaluationResponse(ApiModel):
+    evaluation_id: str
+    command_id: str | None = None
+    command_origin: str
+    node_id: str
+    actuator: str
+    command: Literal["on", "off"]
+    requested_duration_s: float | None = None
+    approved_duration_s: int | None = None
+    outcome: Literal["ALLOW", "CLAMP", "BLOCK"]
+    rule_results: list[SafetyRuleResultResponse] = Field(default_factory=list)
+    failed_rule_ids: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    reason_codes: list[str] = Field(default_factory=list)
+    evidence_snapshot: dict[str, Any] = Field(default_factory=dict)
+    pack_id: str | None = None
+    configuration_version: str | None = None
+    pack_version: str | None = None
+    safety_engine_version: str
+    evaluated_at: float
+    provenance: str
+    simulation_only: bool = True
+    dispatch_outcome: str | None = None
+    previous_evaluation_id: str | None = None
+
+
+class SafetyEvaluationsResponse(ApiModel):
+    count: int
+    simulation_only: bool = True
+    evaluations: list[SafetyEvaluationResponse] = Field(default_factory=list)
 
 
 # =====================================
@@ -631,3 +791,83 @@ class AnalyticsEventsResponse(ApiModel):
     start: int
     end: int
     events: list[AnalyticsEvent] = Field(default_factory=list)
+
+
+# =====================================
+# CONTROL PLANE (S-15)
+# =====================================
+
+
+class ControlModeRequest(ApiModel):
+    mode: str = Field(min_length=1, max_length=16)
+    reason: str | None = Field(default=None, max_length=300)
+    actor: str | None = Field(default=None, max_length=64)
+
+
+class ControlManualRequest(ApiModel):
+    node_id: str = Field(min_length=1, max_length=32)
+    duration_s: int = Field(ge=1, le=60)
+    request_id: str = Field(min_length=1, max_length=128)
+    actor: str | None = Field(default=None, max_length=64)
+    reason: str | None = Field(default=None, max_length=120)
+
+
+class ControlConfirmRequest(ApiModel):
+    confirm: bool = False
+    reason: str | None = Field(default=None, max_length=300)
+    actor: str | None = Field(default=None, max_length=64)
+
+
+class ControlStatusResponse(ApiModel):
+    simulation_only: bool = True
+    provenance: str
+    mode: dict[str, Any]
+    drought: dict[str, Any]
+    kill_switch: dict[str, Any]
+    pumps: list[dict[str, Any]] = Field(default_factory=list)
+    already_active: bool = False
+
+
+class ControlManualResponse(ApiModel):
+    accepted: bool
+    idempotent: bool = False
+    safety_outcome: str | None = None
+    lifecycle_status: str | None = None
+    blocked_reason: str | None = None
+    dispatched: bool = False
+    command: CommandRecordResponse
+    simulation_only: bool = True
+
+
+class ControlHistoryResponse(ApiModel):
+    simulation_only: bool = True
+    mode_transitions: list[dict[str, Any]] = Field(default_factory=list)
+    drought_transitions: list[dict[str, Any]] = Field(default_factory=list)
+    kill_switch_events: list[dict[str, Any]] = Field(default_factory=list)
+
+
+# =====================================
+# FORECAST PROVENANCE (S-16)
+# =====================================
+
+
+class ForecastProvenanceResponse(ApiModel):
+    schema_version: str
+    forecaster_implemented: bool = False
+    training_status: str
+    badge: str
+    label: str
+    requires_simulated_badge: bool = False
+    trained_on_simulated: bool = False
+    includes_simulated: bool = False
+    training_sources: list[dict[str, Any]] = Field(default_factory=list)
+    synthetic_dataset_count: int = 0
+    synthetic_record_count: int = 0
+    synthetic_datasets: list[dict[str, Any]] = Field(default_factory=list)
+    unregistered_real_files: list[str] = Field(default_factory=list)
+    manifest_file: str | None = None
+    manifest_present: bool = False
+    integration_point: str
+    source: str
+    model_name: str | None = None
+    trained_at: str | None = None
