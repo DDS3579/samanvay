@@ -7,9 +7,12 @@ import {
   fetchAlerts,
   fetchAllocationPreview,
   fetchCommands,
+  fetchControlState,
   fetchHealth,
   fetchNodes,
   fetchReadings,
+  fetchSafetyEvaluations,
+  fetchSafetyStatus,
   fetchState,
   fetchUrgency,
   websocketUrl,
@@ -22,6 +25,7 @@ import {
   isCommandRecord,
   isNodeStatusEvent,
   isReadingEvent,
+  isSafetyEvaluation,
   isUrgencyEvent,
   isWorldSnapshot,
 } from "@/lib/guards";
@@ -32,6 +36,8 @@ import type {
 import { useAlertsStore } from "@/store/useAlertsStore";
 import { useAllocationStore } from "@/store/useAllocationStore";
 import { useCommandsStore } from "@/store/useCommandsStore";
+import { useControlStore } from "@/store/useControlStore";
+import { useSafetyStore } from "@/store/useSafetyStore";
 import { useUrgencyStore } from "@/store/useUrgencyStore";
 import { useWorldStore } from "@/store/useWorldStore";
 
@@ -65,6 +71,14 @@ export function useWorldData() {
       if (allocationPhase.phase === "idle") {
         allocationPhase.setPhase("loading");
       }
+      const safetyPhase = useSafetyStore.getState();
+      if (safetyPhase.phase === "idle") {
+        safetyPhase.setPhase("loading");
+      }
+      const controlPhase = useControlStore.getState();
+      if (controlPhase.phase === "idle") {
+        controlPhase.setPhase("loading");
+      }
 
       try {
         const readingsRequest = fetchReadings({ limit: 100 }, signal).then(
@@ -91,6 +105,18 @@ export function useWorldData() {
           (status) => ({ status }),
           (error: unknown) => ({ error }),
         );
+        const safetyStatusRequest = fetchSafetyStatus(signal).then(
+          (status) => ({ status }),
+          (error: unknown) => ({ error }),
+        );
+        const safetyEvaluationsRequest = fetchSafetyEvaluations({ limit: 50 }, signal).then(
+          (evaluations) => ({ evaluations }),
+          (error: unknown) => ({ error }),
+        );
+        const controlRequest = fetchControlState(signal).then(
+          (control) => ({ control }),
+          (error: unknown) => ({ error }),
+        );
         const [
           health,
           state,
@@ -101,6 +127,9 @@ export function useWorldData() {
           allocationResult,
           commandsResult,
           actuationResult,
+          safetyStatusResult,
+          safetyEvaluationsResult,
+          controlResult,
         ] = await Promise.all([
           fetchHealth(signal) as Promise<HealthResponse>,
           fetchState(signal),
@@ -111,6 +140,9 @@ export function useWorldData() {
           allocationRequest,
           commandsRequest,
           actuationRequest,
+          safetyStatusRequest,
+          safetyEvaluationsRequest,
+          controlRequest,
         ]);
         if (disposed || signal.aborted) {
           return;
@@ -155,6 +187,21 @@ export function useWorldData() {
         if ("status" in actuationResult) {
           commands.applyStatus(actuationResult.status);
         }
+        const safety = useSafetyStore.getState();
+        if ("status" in safetyStatusResult) {
+          safety.applyStatus(safetyStatusResult.status);
+        }
+        if ("evaluations" in safetyEvaluationsResult) {
+          safety.applyEvaluations(safetyEvaluationsResult.evaluations.evaluations);
+        } else {
+          safety.setError("Safety status could not be loaded");
+        }
+        const control = useControlStore.getState();
+        if ("control" in controlResult) {
+          control.applyStatus(controlResult.control);
+        } else {
+          control.setError("Control state could not be loaded");
+        }
         if (socketOpen) {
           current.setConnection("live");
           current.setError(null);
@@ -173,6 +220,8 @@ export function useWorldData() {
         useUrgencyStore.getState().setError("Urgency could not be loaded");
         useAllocationStore.getState().setError("Allocation preview could not be loaded");
         useCommandsStore.getState().setError("Command history could not be loaded");
+        useSafetyStore.getState().setError("Safety status could not be loaded");
+        useControlStore.getState().setError("Control state could not be loaded");
       }
     };
 
@@ -254,11 +303,26 @@ export function useWorldData() {
             break;
           case "alert":
           case "alert_update":
+          case "safety_alert":
             if (isAlertEvent(envelope.data)) {
               useAlertsStore.getState().applyAlert(envelope.data, envelope.timestamp);
             } else {
               console.debug("[samanvay ws] Ignored malformed alert event", envelope);
             }
+            break;
+          case "safety_result":
+            if (isSafetyEvaluation(envelope.data)) {
+              useSafetyStore.getState().applyEvaluation(envelope.data);
+            } else {
+              console.debug("[samanvay ws] Ignored malformed safety_result event", envelope);
+            }
+            break;
+          case "control_mode_changed":
+          case "drought_mode_changed":
+          case "kill_switch_activated":
+          case "kill_switch_released":
+          case "kill_switch_stop_update":
+            void useControlStore.getState().refresh();
             break;
           default:
             break;
