@@ -196,3 +196,182 @@ class CommandRecord(Base):
     completion_deadline: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     payload: Mapped[str | None] = mapped_column(String(500), nullable=True)
     provenance: Mapped[str] = mapped_column(String(16), nullable=False, default="simulation")
+
+    # S-14 safety gate audit link. Additive only.
+    safety_evaluation_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    safety_outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)
+
+    # S-15 idempotency and trusted manual origin. Additive only.
+    request_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    origin_trusted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class OperatingModeState(Base):
+    """Singleton row for the persistent S-15 operating mode."""
+
+    __tablename__ = "operating_mode_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    previous_mode: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    actor: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source: Mapped[str] = mapped_column(String(64), nullable=False, default="startup_default")
+
+
+class OperatingModeTransition(Base):
+    __tablename__ = "operating_mode_transitions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    previous_mode: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    actor: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source: Mapped[str] = mapped_column(String(64), nullable=False)
+    event_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+    __table_args__ = (Index("ix_mode_transitions_changed", "changed_at"),)
+
+
+class DroughtState(Base):
+    """Singleton row for persistent drought state and reserve-floor evidence."""
+
+    __tablename__ = "drought_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    activation_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    activation_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    evidence: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    reserve_escalation_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="NOT_ACTIVE"
+    )
+    configuration_complete: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    normal_reserve_floor_l: Mapped[float | None] = mapped_column(Float, nullable=True)
+    effective_reserve_floor_l: Mapped[float | None] = mapped_column(Float, nullable=True)
+    configured_drought_reserve_floor_l: Mapped[float | None] = mapped_column(
+        Float, nullable=True
+    )
+    forecast_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="NOT_IMPLEMENTED"
+    )
+    operator_suppressed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    deactivated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    deactivation_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    deactivation_actor: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class DroughtTransition(Base):
+    __tablename__ = "drought_transitions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    changed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    source: Mapped[str] = mapped_column(String(64), nullable=False)
+    actor: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    evidence: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    reserve_escalation_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    effective_reserve_floor_l: Mapped[float | None] = mapped_column(Float, nullable=True)
+    event_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+    __table_args__ = (Index("ix_drought_transitions_changed", "changed_at"),)
+
+
+class KillSwitchState(Base):
+    """Singleton row for the authoritative software kill switch."""
+
+    __tablename__ = "kill_switch_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    commissioned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    event_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    released_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    trigger_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    activation_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    release_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    release_actor: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    stop_summary: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    all_confirmed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class KillSwitchEvent(Base):
+    __tablename__ = "kill_switch_events"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    event_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    action: Mapped[str] = mapped_column(String(24), nullable=False)
+    at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    actor: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source: Mapped[str] = mapped_column(String(64), nullable=False, default="operator")
+    reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    stop_results: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    all_confirmed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (Index("ix_kill_switch_events_at", "at"),)
+
+
+class KillSwitchStopRequest(Base):
+    __tablename__ = "kill_switch_stop_requests"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    event_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    cmd_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    node_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    actuator: Mapped[str] = mapped_column(String(32), nullable=False, default="pump")
+    request_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    dispatched_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    detail: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    pump_on_at_check: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("event_id", "request_id", name="uq_kill_switch_stop_request"),
+        Index("ix_kill_switch_stop_event", "event_id"),
+    )
+
+
+class SafetyEvaluation(Base):
+    """Immutable S-14 safety evaluation record. One row per evaluation.
+
+    Reevaluations create new rows; earlier evidence is never overwritten.
+    """
+
+    __tablename__ = "safety_evaluations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    cmd_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    node_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    actuator: Mapped[str] = mapped_column(String(32), nullable=False)
+    origin: Mapped[str] = mapped_column(String(32), nullable=False)
+    command: Mapped[str] = mapped_column(String(16), nullable=False)
+    requested_duration_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    approved_duration_s: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    outcome: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    failed_rule_ids: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    warnings: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    reason_codes: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    rule_results: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    evidence_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    pack_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    configuration_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    pack_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    safety_engine_version: Mapped[str] = mapped_column(String(24), nullable=False)
+    evaluated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    provenance: Mapped[str] = mapped_column(String(32), nullable=False)
+    dispatch_outcome: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    previous_evaluation_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+
+    __table_args__ = (
+        Index("ix_safety_evaluations_node_outcome", "node_id", "outcome"),
+        Index("ix_safety_evaluations_evaluated", "evaluated_at"),
+    )

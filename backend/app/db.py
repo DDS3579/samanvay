@@ -46,6 +46,10 @@ _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
         "completion_deadline": "DATETIME",
         "payload": "VARCHAR(500)",
         "provenance": "VARCHAR(16) NOT NULL DEFAULT 'simulation'",
+        "safety_evaluation_id": "VARCHAR(64)",
+        "safety_outcome": "VARCHAR(16)",
+        "request_id": "VARCHAR(128)",
+        "origin_trusted": "BOOLEAN NOT NULL DEFAULT 0",
     },
 }
 
