@@ -326,9 +326,20 @@ def test_reserved_nodes_are_never_offline_events(settings, db):
             ws.receive_json()
             send(client, "farm_c", "status", status_payload("offline"))
             send(client, "farm_c", "status", status_payload("offline"))
-            collected = [ws.receive_json() for _ in range(3)]
+            collected = []
+            for _ in range(60):
+                envelope = ws.receive_json()
+                collected.append(envelope)
+                state_updates = [item for item in collected if item["event"] == "state_update"]
+                if len(state_updates) >= 3:
+                    break
 
-    assert all(item["event"] == "state_update" for item in collected)
+    assert len([item for item in collected if item["event"] == "state_update"]) >= 3
+    assert not [
+        item
+        for item in collected
+        if item["event"] == "node_status" and item["data"].get("node_id") == "farm_c"
+    ]
 
 
 # =====================================
@@ -378,4 +389,24 @@ def test_ws_route_is_not_in_the_openapi_document(settings, db):
         "/api/commands",
         "/api/commands/{cmd_id}",
         "/api/actuation/status",
+        "/api/safety/status",
+        "/api/safety/evaluations",
+        "/api/safety/evaluations/{evaluation_id}",
+        "/api/control/state",
+        "/api/control/mode",
+        "/api/control/manual",
+        "/api/control/kill-switch/activate",
+        "/api/control/kill-switch/release",
+        "/api/control/drought/deactivate",
+        "/api/control/history",
+        "/api/forecast/provenance",
+        "/api/sim/status",
+        "/api/sim/scenarios",
+        "/api/sim/start",
+        "/api/sim/pause",
+        "/api/sim/resume",
+        "/api/sim/stop",
+        "/api/sim/reset",
+        "/api/sim/speed",
+        "/api/sim/report",
     ]

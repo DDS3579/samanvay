@@ -48,3 +48,24 @@ The engine operates on generic Resource, Consumer, Actuator and Policy concepts.
 - No unsafe actuation
 - Explicit simulation labels
 - Auditable decisions
+
+## 10. S-15 Control Plane
+
+S-15 adds persistent operating modes (AUTO, MANUAL, OBSERVE), drought mode with
+critical-only allocation and optional reserve escalation, bounded manual timed
+simulation requests, and a persistent software kill switch. Every ON command
+still passes the S-14 safety gateway and the S-12 simulation-only transport.
+The software kill switch is not a physical power disconnect; hardware emergency
+disconnect remains task H-10. See `operating-modes.md`, `drought-mode.md`,
+`kill-switch.md`, `manual-control-flow.md` and `s15-state-transitions.md`.
+
+## 11. S-16 Synthetic Data Pipeline
+
+S-16 extends the S-13 simulator to generate reproducible synthetic datasets for
+configured farms with explicit `SYNTHETIC` provenance and metadata sidecars.
+It adds a drying-curve validation pipeline and plotting commands. H-11 real
+drying-curve evidence is currently absent, so real-versus-simulated validation
+is explicitly `BLOCKED` and no simulator parameter is changed. A reusable
+forecast training-data provenance service and dashboard indicator are ready for
+the future S-17 forecaster; no forecaster is implemented. See
+`synthetic-data-pipeline.md`.

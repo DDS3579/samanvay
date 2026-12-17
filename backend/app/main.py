@@ -20,6 +20,10 @@ from backend.app.api.routes_allocation import router as allocation_router
 from backend.app.api.routes_analytics import router as analytics_router
 from backend.app.api.routes_calibrations import router as calibrations_router
 from backend.app.api.routes_commands import router as commands_router
+from backend.app.api.routes_control import router as control_router
+from backend.app.api.routes_forecast import router as forecast_router
+from backend.app.api.routes_safety import router as safety_router
+from backend.app.api.routes_sim import router as sim_router
 from backend.app.api.routes_state import router as state_router
 from backend.app.api.routes_urgency import router as urgency_router
 from backend.app.api.ws import router as ws_router
@@ -30,11 +34,14 @@ from backend.app.config import (
     Settings,
     cors_origins_from_env,
 )
+from backend.app.control_service import ControlService, PersistentSafetyStateProvider
 from backend.app.db import Database
 from backend.app.event_bus import EventManager
 from backend.app.ingest import IngestService
 from backend.app.logging_setup import configure_logging
 from backend.app.mqtt_bridge import MqttBridge
+from backend.app.safety_service import SafetyService, provenance_from_hardware
+from backend.app.simulation_service import SimulationService
 from backend.app.state import WorldState
 from backend.app.urgency_service import UrgencyService
 
@@ -69,8 +76,12 @@ def create_app(
         app.state.alert_monitor = None
         app.state.urgency = None
         app.state.allocation = None
+        app.state.safety = None
+        app.state.control = None
         app.state.actuation = None
         app.state.command_monitor = None
+        app.state.simulation = None
+        app.state.forecast_provenance = None
 
         try:
             active_settings = settings or Settings.from_env()
@@ -149,17 +160,81 @@ def create_app(
         alert_engine = AlertEngine(db, state, alert_service)
         app.state.alert_engine = alert_engine
 
-        # S-12: the recording transport only. No MQTT publisher is constructed.
+        # S-14 safety gateway backed by the persistent S-15 kill-switch state.
+        # In hardware mode no row is commissioned, so state stays UNKNOWN and
+        # ON commands fail closed. No physical switch is fabricated.
+        safety_state = PersistentSafetyStateProvider(db)
+        safety = SafetyService(
+            db,
+            state,
+            alerts=alert_service,
+            events=manager,
+            safety_state=safety_state,
+            provenance=provenance_from_hardware(active_settings.hardware),
+        )
+        app.state.safety = safety
+
+        # S-12: recording transport by default. In explicit simulation
+        # deployment mode only, a simulation-broker transport may be used.
+        # There is still no production command publisher.
+        command_transport = None
+        if active_settings.simulation_mode:
+            try:
+                from backend.app.actuation_transport import SimMqttCommandTransport
+                from sim.mqtt.sim_broker import SimBrokerConfig
+
+                sim_config = SimBrokerConfig(
+                    host=active_settings.sim_mqtt_host,
+                    port=active_settings.sim_mqtt_port,
+                    username=active_settings.sim_user,
+                    password=active_settings.sim_password,
+                )
+                command_transport = SimMqttCommandTransport(sim_config)
+            except Exception as exc:  # noqa: BLE001 - fail closed to recording only
+                LOG.error(
+                    "Simulation command transport unavailable (%s). "
+                    "Commands stay on the recording transport.",
+                    exc,
+                )
+                command_transport = None
         actuation = ActuationService(
-            db, state, alerts=alert_service, events=manager
+            db,
+            state,
+            transport=command_transport,
+            alerts=alert_service,
+            events=manager,
+            safety=safety,
         )
         app.state.actuation = actuation
         command_monitor = ActuationMonitor(actuation)
         command_monitor.start()
         app.state.command_monitor = command_monitor
 
+        # S-13: simulation control exists only in explicit simulation mode.
+        # Constructing the service does not start anything.
+        simulation = SimulationService(active_settings, events=manager)
+        app.state.simulation = simulation
+
+        # S-15 persistent control plane. Only explicit simulation mode gets the
+        # safe kill-switch commissioning default. Hardware mode stays UNKNOWN.
+        control = ControlService(
+            db,
+            state,
+            actuation=actuation,
+            alerts=alert_service,
+            events=manager,
+            simulation_status=lambda: simulation.status(),
+            initialize_safe_defaults=active_settings.simulation_mode,
+            initial_mode=active_settings.mode,
+            provenance=provenance_from_hardware(active_settings.hardware),
+        )
+        app.state.control = control
+        actuation.set_control_gate(control)
+        allocation.set_control(control)
+
         def on_change(node_id: str) -> None:
-            """Derived state runs in pipeline order: urgency, then allocation."""
+            """Derived state runs in pipeline order: drought, urgency, allocation."""
+            control.evaluate_drought()
             urgency.refresh(node_id)
             allocation.refresh()
 
@@ -172,6 +247,7 @@ def create_app(
             on_change=on_change,
             ack_handler=actuation.handle_ack,
         )
+        control.evaluate_drought()
         urgency.refresh()
         allocation.refresh()
 
@@ -197,6 +273,9 @@ def create_app(
             yield
         finally:
             LOG.info("Backend shutting down")
+            simulation_service = getattr(app.state, "simulation", None)
+            if simulation_service is not None:
+                simulation_service.shutdown()
             command_monitor = app.state.command_monitor
             if command_monitor is not None:
                 command_monitor.stop()
@@ -238,6 +317,10 @@ def create_app(
     app.include_router(urgency_router)
     app.include_router(allocation_router)
     app.include_router(commands_router)
+    app.include_router(safety_router)
+    app.include_router(control_router)
+    app.include_router(forecast_router)
+    app.include_router(sim_router)
     app.include_router(ws_router)
     return app
 

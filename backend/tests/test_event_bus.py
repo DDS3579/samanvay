@@ -182,6 +182,20 @@ def test_event_type_count_is_exact():
         "mode_change",
         "pack_change",
         "bench_progress",
+        "sim_state",
+        "sim_started",
+        "sim_paused",
+        "sim_resumed",
+        "sim_stopped",
+        "sim_fault",
+        "sim_reset",
+        "safety_result",
+        "safety_alert",
+        "control_mode_changed",
+        "drought_mode_changed",
+        "kill_switch_activated",
+        "kill_switch_released",
+        "kill_switch_stop_update",
     }
 
 
