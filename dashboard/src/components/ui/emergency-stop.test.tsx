@@ -1,41 +1,38 @@
-import { act, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { EmergencyStop } from "@/components/ui/emergency-stop";
+import { useControlStore } from "@/store/useControlStore";
 import { useUiStore } from "@/store/useUiStore";
+import { controlStatus } from "@/test/control";
 import { renderWithProviders, resetUiStore } from "@/test/render";
 
-describe("EmergencyStop", () => {
-  it("is disabled in Operator view and says it is not connected yet", () => {
-    resetUiStore();
-    renderWithProviders(<EmergencyStop />);
+afterEach(() => {
+  useControlStore.getState().reset();
+  resetUiStore();
+});
 
-    const button = screen.getByRole("button", { name: /not connected yet/i });
+describe("EmergencyStop", () => {
+  it("requires a confirmation step before activating the software kill switch", () => {
+    renderWithProviders(<EmergencyStop />);
+    const button = screen.getByRole("button", { name: "Emergency stop" });
+    fireEvent.click(button);
+    expect(screen.getByRole("button", { name: "Confirm stop" })).toBeInTheDocument();
+  });
+
+  it("shows the active state and disables activation when the kill switch is latched", () => {
+    useControlStore.getState().applyStatus(controlStatus({ kill_switch: { ...controlStatus().kill_switch, state: "on", active: true } }));
+    renderWithProviders(<EmergencyStop />);
+    const button = screen.getByRole("button", { name: "Kill switch active" });
     expect(button).toBeDisabled();
-    expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByText(/physical kill switch/i, { exact: false })).toBeInTheDocument();
   });
 
   it("is not rendered in Presentation view", () => {
-    resetUiStore();
     renderWithProviders(<EmergencyStop />);
-    expect(screen.queryByRole("button", { name: /not connected yet/i })).not.toBeNull();
-
+    expect(screen.queryByRole("button", { name: "Emergency stop" })).not.toBeNull();
     act(() => {
       useUiStore.setState({ view: "presentation" });
     });
-
-    expect(screen.queryByRole("button", { name: /not connected yet/i })).toBeNull();
-  });
-
-  it("explains the reason through the described-by element", () => {
-    resetUiStore();
-    renderWithProviders(<EmergencyStop />);
-
-    const button = screen.getByRole("button", { name: /not connected yet/i });
-    const describedBy = button.getAttribute("aria-describedby");
-    expect(describedBy).toBeTruthy();
-    const reason = document.getElementById(describedBy as string);
-    expect(reason?.textContent).toMatch(/physical kill switch/i);
+    expect(screen.queryByRole("button", { name: "Emergency stop" })).toBeNull();
   });
 });

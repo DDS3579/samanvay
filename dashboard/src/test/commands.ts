@@ -22,6 +22,8 @@ export function commandRecord(overrides: Partial<CommandRecord> = {}): CommandRe
     completed_at: null,
     completion_deadline: 1_700_000_022,
     failure_reason: null,
+    safety_evaluation_id: null,
+    safety_outcome: null,
     provenance: "simulation",
     execution_status: "SIMULATED",
     simulation_only: true,

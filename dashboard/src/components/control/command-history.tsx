@@ -1,14 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, ShieldCheck } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/i18n";
+import { fetchSafetyEvaluation } from "@/lib/api";
 import { ackKey, commandTimeline, lifecycleKey, simulationOnly } from "@/lib/commands";
 import { consumerLabelKey, packFor } from "@/lib/pack";
-import type { CommandRecord } from "@/lib/types";
+import {
+  dispatchOutcomeKey,
+  safetyOutcomeKey,
+} from "@/lib/safety";
+import type { CommandRecord, SafetyEvaluation } from "@/lib/types";
+import { selectSafetyEvaluations, useSafetyStore } from "@/store/useSafetyStore";
+import { RuleList, outcomeClass } from "@/components/control/safety-panel";
 import {
   selectActuationStatus,
   selectCommands,
@@ -66,6 +73,115 @@ function Timeline({ command }: { command: CommandRecord }) {
   );
 }
 
+function CommandSafetyDetail({ command }: { command: CommandRecord }) {
+  const { t } = useT();
+  const evaluationId = command.safety_evaluation_id;
+  const shared = useSafetyStore((state) =>
+    evaluationId
+      ? selectSafetyEvaluations(state).find((item) => item.evaluation_id === evaluationId)
+      : undefined,
+  );
+  const [remote, setRemote] = useState<SafetyEvaluation | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!evaluationId || shared) {
+      return;
+    }
+    const controller = new AbortController();
+    fetchSafetyEvaluation(evaluationId, controller.signal)
+      .then((evaluation) => {
+        if (!controller.signal.aborted) {
+          setRemote(evaluation);
+          useSafetyStore.getState().applyEvaluation(evaluation);
+          setFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setFailed(true);
+        }
+      });
+    return () => controller.abort();
+  }, [evaluationId, shared]);
+
+  const evaluation = shared ?? remote;
+  const outcome = evaluation?.outcome ?? command.safety_outcome;
+
+  return (
+    <section
+      className="mt-2 flex flex-col gap-1.5 border-t border-line pt-2 text-[11px]"
+      data-slot="command-safety-detail"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-semibold">{t("safety.detail_title")}</span>
+        {outcome ? (
+          <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${outcomeClass(outcome)}`}>
+            {t(safetyOutcomeKey(outcome))}
+          </span>
+        ) : null}
+        {command.safety_evaluation_id ? (
+          <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+            {command.safety_evaluation_id}
+          </span>
+        ) : null}
+      </div>
+      {!evaluationId ? (
+        <p className="text-muted-foreground">{t("safety.no_evaluation")}</p>
+      ) : evaluation ? (
+        <>
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+            <dt className="text-muted-foreground">{t("safety.requested")}</dt>
+            <dd className="tabular-nums">
+              {evaluation.requested_duration_s === null
+                ? t("command.none")
+                : `${evaluation.requested_duration_s} s`}
+            </dd>
+            <dt className="text-muted-foreground">{t("safety.approved")}</dt>
+            <dd className="tabular-nums">
+              {evaluation.approved_duration_s === null
+                ? t("command.none")
+                : `${evaluation.approved_duration_s} s`}
+            </dd>
+            <dt className="text-muted-foreground">{t("safety.dispatch")}</dt>
+            <dd>{t(dispatchOutcomeKey(evaluation.dispatch_outcome))}</dd>
+            <dt className="text-muted-foreground">{t("safety.provenance")}</dt>
+            <dd>
+              {evaluation.provenance} · {t("safety.engine")} {evaluation.safety_engine_version}
+            </dd>
+            <dt className="text-muted-foreground">{t("safety.origin")}</dt>
+            <dd>{evaluation.command_origin}</dd>
+          </dl>
+          {evaluation.warnings.length > 0 ? (
+            <p className="text-status-warning-ink">
+              {t("safety.warnings")}: {evaluation.warnings.join(", ")}
+            </p>
+          ) : null}
+          {evaluation.reason_codes.length > 0 ? (
+            <p className="text-muted-foreground">
+              {t("safety.reasons")}: {evaluation.reason_codes.join(", ")}
+            </p>
+          ) : null}
+          <RuleList evaluation={evaluation} />
+          <details>
+            <summary className="cursor-pointer text-[10px] text-muted-foreground">
+              {t("safety.evidence")}
+            </summary>
+            <code className="mt-1 block break-all font-mono text-[10px] leading-relaxed text-muted-foreground">
+              {JSON.stringify(evaluation.evidence_snapshot)}
+            </code>
+          </details>
+          <p className="text-[10px] text-muted-foreground">{t("safety.no_physical")}</p>
+        </>
+      ) : (
+        <p className="text-muted-foreground">
+          {failed ? t("safety.error") : t("safety.loading")}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function CommandRow({ command }: { command: CommandRecord }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -88,6 +204,13 @@ function CommandRow({ command }: { command: CommandRecord }) {
           <span className="rounded border border-line px-1.5 py-0.5 text-[10px] text-muted-foreground">
             {command.command === "off" ? t("command.off") : t("command.on")}
           </span>
+          {command.safety_outcome ? (
+            <span
+              className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${outcomeClass(command.safety_outcome)}`}
+            >
+              {t(safetyOutcomeKey(command.safety_outcome))}
+            </span>
+          ) : null}
           <span className="ml-auto text-[11px] font-medium">
             {t(lifecycleKey(command.lifecycle_status))}
           </span>
@@ -112,7 +235,12 @@ function CommandRow({ command }: { command: CommandRecord }) {
           ) : null}
         </span>
       </button>
-      {open ? <div className="pl-5"><Timeline command={command} /></div> : null}
+      {open ? (
+        <div className="pl-5">
+          <Timeline command={command} />
+          <CommandSafetyDetail command={command} />
+        </div>
+      ) : null}
     </li>
   );
 }

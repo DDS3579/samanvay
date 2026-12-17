@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { translate } from "@/i18n";
 import { lifecycleKey, ackKey, commandTimeline } from "@/lib/commands";
 import { useCommandsStore } from "@/store/useCommandsStore";
+import { useSafetyStore } from "@/store/useSafetyStore";
 import { actuationStatus, commandRecord, timedOutCommand } from "@/test/commands";
+import { safetyEvaluation } from "@/test/safety";
 import { renderWithProviders } from "@/test/render";
 
 import {
@@ -20,6 +22,7 @@ function load() {
 
 afterEach(() => {
   useCommandsStore.getState().reset();
+  useSafetyStore.getState().reset();
 });
 
 describe("command history", () => {
@@ -67,6 +70,31 @@ describe("command history", () => {
     renderWithProviders(<CommandHistory />);
     expect(screen.getByText("No commands have been recorded.")).toBeInTheDocument();
   });
+
+  it("shows the linked safety evaluation, rules S1-S8, evidence and clamp detail", () => {
+    useSafetyStore.getState().applyEvaluation(safetyEvaluation());
+    useCommandsStore.getState().applyCommands([
+      commandRecord({
+        safety_evaluation_id: "safe-001",
+        safety_outcome: "CLAMP",
+      }),
+    ]);
+    renderWithProviders(<CommandHistory />);
+    fireEvent.click(screen.getByText("cmd-001").closest("button") as HTMLElement);
+
+    expect(screen.getByText("Safety evaluation")).toBeInTheDocument();
+    expect(screen.getByText("Requested runtime")).toBeInTheDocument();
+    expect(screen.getByText("Approved runtime")).toBeInTheDocument();
+    expect(screen.getByText("90 s")).toBeInTheDocument();
+    expect(screen.getByText("60 s")).toBeInTheDocument();
+    expect(screen.getAllByText("Rule results S1–S8").length).toBeGreaterThan(0);
+    for (const ruleId of ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]) {
+      expect(screen.getAllByText(ruleId).length).toBeGreaterThan(0);
+    }
+    expect(screen.getByText(/Dispatched to simulator/)).toBeInTheDocument();
+    expect(screen.getByText(/RUNTIME_CLAMPED/)).toBeInTheDocument();
+    expect(screen.getByText(/ALLOW means the software checks passed/)).toBeInTheDocument();
+  });
 });
 
 describe("command status surfaces", () => {
@@ -93,5 +121,13 @@ describe("command labels", () => {
     expect(translate("en", ackKey("done"))).toBe("Done");
     expect(translate("ne", ackKey("done"))).toBe("सम्पन्न");
     expect(translate("ne", lifecycleKey("COMPLETION_TIMEOUT"))).toBe("समाप्ति समय सकियो");
+  });
+
+  it("has English and Nepali safety labels", () => {
+    expect(translate("en", "safety.rule.S1")).toBe("Reservoir minimum level");
+    expect(translate("ne", "safety.rule.S1")).toBe("जलाशय न्यूनतम स्तर");
+    expect(translate("en", "safety.outcome.BLOCK")).toBe("Block");
+    expect(translate("ne", "safety.outcome.BLOCK")).toBe("रोकियो");
+    expect(translate("ne", "safety.kill_switch_state.unknown")).toContain("अज्ञात");
   });
 });

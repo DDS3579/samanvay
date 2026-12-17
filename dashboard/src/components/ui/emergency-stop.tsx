@@ -1,51 +1,86 @@
 "use client";
 
+import { useState } from "react";
 import { Power } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useT } from "@/i18n";
+import { useControlStore } from "@/store/useControlStore";
 import { useUiStore } from "@/store/useUiStore";
 
 /**
- * Emergency stop. Disabled until the backend kill-switch endpoint exists and is
- * verified (target S-15). Never shown as actionable in Presentation View.
+ * Software emergency stop (S-15). It latches the backend kill switch and
+ * requests OFF for simulated pumps. It is not a physical power disconnect.
  */
 export function EmergencyStop() {
   const { t } = useT();
   const view = useUiStore((state) => state.view);
+  const status = useControlStore((state) => state.status);
+  const busy = useControlStore((state) => state.busy);
+  const activate = useControlStore((state) => state.activate);
+  const [confirming, setConfirming] = useState(false);
 
   if (view === "presentation") {
     return null;
   }
 
-  const reasonId = "emergency-stop-reason";
+  const active = status?.kill_switch.active === true;
+
+  if (active) {
+    return (
+      <Button
+        type="button"
+        variant="destructive"
+        size="sm"
+        disabled
+        aria-label={t("emergency.active")}
+        className="gap-1.5"
+      >
+        <Power aria-hidden="true" className="size-4" />
+        <span>{t("emergency.active")}</span>
+      </Button>
+    );
+  }
+
+  if (confirming) {
+    return (
+      <div className="flex items-center gap-1">
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          disabled={busy !== null}
+          onClick={() => {
+            void activate("Operator activated the software kill switch");
+            setConfirming(false);
+          }}
+          className="gap-1.5"
+        >
+          <Power aria-hidden="true" className="size-4" />
+          <span>{t("emergency.confirm")}</span>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setConfirming(false)}
+        >
+          {t("common.close")}
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex items-center">
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="inline-flex">
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              disabled
-              aria-disabled="true"
-              aria-describedby={reasonId}
-              className="gap-1.5"
-            >
-              <Power aria-hidden="true" className="size-4" />
-              <span className="sr-only">{t("emergency.title")}: </span>
-              <span>{t("emergency.disabled")}</span>
-            </Button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent className="max-w-xs">{t("emergency.reason")}</TooltipContent>
-      </Tooltip>
-      <p id={reasonId} className="sr-only">
-        {t("emergency.title")}. {t("emergency.reason")}
-      </p>
-    </div>
+    <Button
+      type="button"
+      variant="destructive"
+      size="sm"
+      onClick={() => setConfirming(true)}
+      className="gap-1.5"
+    >
+      <Power aria-hidden="true" className="size-4" />
+      <span>{t("emergency.activate")}</span>
+    </Button>
   );
 }
