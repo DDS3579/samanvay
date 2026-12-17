@@ -7,6 +7,7 @@ import type {
   NodeStatusEventData,
   NodeWithMetrics,
   ReadingEventData,
+  SafetyEvaluation,
   UrgencyEventData,
   UrgencyNodeRecord,
   UrgencyPayload,
@@ -283,6 +284,28 @@ export function isCommandRecord(value: unknown): value is CommandEventData {
     typeof value.dispatch_attempts === "number" &&
     typeof value.provenance === "string" &&
     typeof value.simulation_only === "boolean"
+  );
+}
+
+export function isSafetyEvaluation(value: unknown): value is SafetyEvaluation {
+  if (!isRecord(value) || !Array.isArray(value.rule_results)) {
+    return false;
+  }
+  return (
+    typeof value.evaluation_id === "string" &&
+    (typeof value.command_id === "string" || value.command_id === null) &&
+    typeof value.node_id === "string" &&
+    (value.command === "on" || value.command === "off") &&
+    (value.outcome === "ALLOW" || value.outcome === "CLAMP" || value.outcome === "BLOCK") &&
+    typeof value.evaluated_at === "number" &&
+    typeof value.provenance === "string" &&
+    typeof value.safety_engine_version === "string" &&
+    value.rule_results.every(
+      (rule) =>
+        isRecord(rule) &&
+        typeof rule.rule_id === "string" &&
+        typeof rule.status === "string",
+    )
   );
 }
 

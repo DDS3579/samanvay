@@ -141,6 +141,20 @@ export const IMPLEMENTED_EVENTS = [
   "alert_update",
   "urgency_update",
   "allocation_preview",
+  "sim_state",
+  "sim_started",
+  "sim_paused",
+  "sim_resumed",
+  "sim_stopped",
+  "sim_fault",
+  "sim_reset",
+  "safety_result",
+  "safety_alert",
+  "control_mode_changed",
+  "drought_mode_changed",
+  "kill_switch_activated",
+  "kill_switch_released",
+  "kill_switch_stop_update",
 ] as const;
 
 export type ImplementedEventName = (typeof IMPLEMENTED_EVENTS)[number];
@@ -556,6 +570,8 @@ export interface CommandRecord {
   completed_at: number | null;
   completion_deadline: number | null;
   failure_reason: string | null;
+  safety_evaluation_id: string | null;
+  safety_outcome: string | null;
   provenance: string;
   execution_status: string;
   simulation_only: boolean;
@@ -593,3 +609,349 @@ export interface ActuationStatus {
 }
 
 export type CommandEventData = CommandRecord;
+
+// =====================================
+// SAFETY ENGINE (S-14, read-only)
+// =====================================
+
+export type SafetyOutcomeName = "ALLOW" | "CLAMP" | "BLOCK";
+export type SafetyRuleStatusName =
+  | "PASS"
+  | "WARN"
+  | "CLAMP"
+  | "BLOCK"
+  | "NOT_APPLICABLE"
+  | "UNKNOWN";
+
+export interface SafetyActuatorLimit {
+  node_id: string;
+  actuator_id: string;
+  max_on_s: number;
+}
+
+export interface SafetyConfiguration {
+  pack: string;
+  pack_version: string;
+  source: string | null;
+  min_level_pct: number;
+  soak_min: number;
+  max_concurrent: number;
+  saturation_pct: number;
+  max_command_duration_s: number;
+  protocol_max_duration_s: number;
+  actuators: SafetyActuatorLimit[];
+}
+
+export interface SafetyKillSwitch {
+  state: string;
+  source: string | null;
+  authoritative: boolean;
+}
+
+export interface SafetyCounts {
+  total: number;
+  allow: number;
+  clamp: number;
+  block: number;
+}
+
+export interface SafetyStatus {
+  available: boolean;
+  safety_engine_version: string;
+  provenance: string;
+  pack: string;
+  pack_version: string;
+  configuration_valid: boolean;
+  configuration_errors: string[];
+  configuration: SafetyConfiguration;
+  kill_switch: SafetyKillSwitch;
+  counts: SafetyCounts;
+  open_safety_alerts: Record<string, number>;
+  safety_alert_types: string[];
+  deferred_to_s15: string[];
+}
+
+export interface SafetyRuleResult {
+  rule_id: string;
+  rule_name: string;
+  status: SafetyRuleStatusName;
+  reason_codes: string[];
+  warnings: string[];
+  evidence: Record<string, unknown>;
+}
+
+export interface SafetyEvaluation {
+  evaluation_id: string;
+  command_id: string | null;
+  command_origin: string;
+  node_id: string;
+  actuator: string;
+  command: "on" | "off";
+  requested_duration_s: number | null;
+  approved_duration_s: number | null;
+  outcome: SafetyOutcomeName;
+  rule_results: SafetyRuleResult[];
+  failed_rule_ids: string[];
+  warnings: string[];
+  reason_codes: string[];
+  evidence_snapshot: Record<string, unknown>;
+  pack_id: string | null;
+  configuration_version: string | null;
+  pack_version: string | null;
+  safety_engine_version: string;
+  evaluated_at: number;
+  provenance: string;
+  simulation_only: boolean;
+  dispatch_outcome: string | null;
+  previous_evaluation_id: string | null;
+}
+
+export interface SafetyEvaluationsResponse {
+  count: number;
+  simulation_only: boolean;
+  evaluations: SafetyEvaluation[];
+}
+
+export interface SafetyEvaluationQuery {
+  nodeId?: string;
+  outcome?: SafetyOutcomeName;
+  commandId?: string;
+  limit?: number;
+}
+
+// =====================================
+// SIMULATION CONTROL (S-13)
+// =====================================
+
+export interface SimFault {
+  id: string;
+  type: string;
+  node_id: string;
+  sensor: string | null;
+  start_s: number;
+  duration_s: number;
+  params: Record<string, unknown>;
+  provenance?: string;
+  state?: string;
+  injected_at_s?: number | null;
+  recovered_at_s?: number | null;
+}
+
+export interface SimPumpState {
+  pump_on: boolean;
+  active_cmd_id: string | null;
+  remaining_s: number | null;
+  flow_lps: number;
+}
+
+export interface SimReservoirState {
+  volume_l: number;
+  capacity_l: number;
+  level_pct: number;
+  geometry: string;
+}
+
+export interface SimWeather {
+  air_temp_c: number;
+  humidity_pct: number;
+  rain_mm_per_hour: number;
+  heatwave: boolean;
+  forecast_probability_pct: number | null;
+}
+
+export interface SimStatus {
+  simulation_mode: boolean;
+  available: boolean;
+  provenance: string;
+  simulation_only: boolean;
+  state: string;
+  error?: string | null;
+  last_error?: string | null;
+  run_id?: string | null;
+  scenario_id?: string | null;
+  seed?: number | null;
+  speed: number;
+  paused: boolean;
+  virtual_now?: number | null;
+  virtual_start?: number | null;
+  elapsed_s: number;
+  duration_s?: number | null;
+  remaining_s?: number | null;
+  active_nodes: string[];
+  active_faults: SimFault[];
+  fault_timeline: SimFault[];
+  pumps: Record<string, SimPumpState>;
+  reservoir: SimReservoirState | null;
+  weather: SimWeather | null;
+  simulation_config_version?: string | null;
+}
+
+export interface SimScenario {
+  id: string;
+  name: string;
+  description: string;
+  provenance: string;
+  duration_s: number;
+  seed: number;
+  default_speed: number;
+  active_farms: string[];
+  active_nodes: string[];
+  faults: SimFault[];
+  start_epoch_s?: number | null;
+  simulation_config_version?: string | null;
+}
+
+export interface SimScenariosResponse {
+  count: number;
+  provenance: string;
+  scenarios: SimScenario[];
+}
+
+// =====================================
+// CONTROL PLANE (S-15)
+// =====================================
+
+export type OperatingModeName = "AUTO" | "MANUAL" | "OBSERVE";
+
+export interface ControlModeState {
+  mode: OperatingModeName;
+  mode_valid: boolean;
+  previous_mode: string | null;
+  changed_at: number | null;
+  reason: string | null;
+  actor: string | null;
+  source: string;
+}
+
+export interface ControlDroughtState {
+  active: boolean;
+  activated_at: number | null;
+  activation_reason: string | null;
+  activation_source: string | null;
+  evidence: Record<string, unknown>;
+  reserve_escalation_status: string;
+  configuration_complete: boolean;
+  normal_reserve_floor_l: number | null;
+  effective_reserve_floor_l: number | null;
+  configured_drought_reserve_floor_l: number | null;
+  critical_only: boolean;
+  forecast_status: string;
+  operator_suppressed: boolean;
+  deactivated_at: number | null;
+  deactivation_reason: string | null;
+  deactivation_actor: string | null;
+}
+
+export interface ControlStopRequest {
+  node_id: string;
+  actuator: string;
+  cmd_id: string | null;
+  request_id: string;
+  status: string;
+  dispatched_at: number | null;
+  acknowledged_at: number | null;
+  confirmed_at: number | null;
+  detail: string | null;
+  pump_on_at_check: boolean | null;
+}
+
+export interface ControlKillSwitchState {
+  state: "on" | "off" | "unknown";
+  active: boolean | null;
+  commissioned: boolean;
+  authoritative: boolean;
+  event_id: string | null;
+  activated_at: number | null;
+  released_at: number | null;
+  trigger_source: string | null;
+  activation_reason: string | null;
+  release_reason: string | null;
+  release_actor: string | null;
+  all_confirmed: boolean;
+  stop_requests: ControlStopRequest[];
+  source: string;
+}
+
+export interface ControlPumpState {
+  node_id: string;
+  actuator: string;
+  pump_on: boolean | null;
+  state_known: boolean;
+  active_cmd_id: string | null;
+  simulation_provider: boolean;
+}
+
+export interface ControlStatus {
+  simulation_only: boolean;
+  provenance: string;
+  mode: ControlModeState;
+  drought: ControlDroughtState;
+  kill_switch: ControlKillSwitchState;
+  pumps: ControlPumpState[];
+  already_active?: boolean;
+}
+
+export interface ControlManualResponse {
+  accepted: boolean;
+  idempotent: boolean;
+  safety_outcome: string | null;
+  lifecycle_status: string | null;
+  blocked_reason: string | null;
+  dispatched: boolean;
+  command: CommandRecord;
+  simulation_only: boolean;
+}
+
+export interface ControlHistory {
+  simulation_only: boolean;
+  mode_transitions: Array<Record<string, unknown>>;
+  drought_transitions: Array<Record<string, unknown>>;
+  kill_switch_events: Array<Record<string, unknown>>;
+}
+
+// =====================================
+// FORECAST PROVENANCE (S-16)
+// =====================================
+
+export type ForecastProvenanceBadgeName =
+  | "trained_on_simulated"
+  | "includes_simulated"
+  | "trained_on_real"
+  | "not_trained"
+  | "unknown";
+
+export interface ForecastSyntheticDatasetSummary {
+  metadata_file: string;
+  dataset_file: string;
+  provenance: string;
+  farm_ids: string[];
+  seeds: number[];
+  scenarios: string[];
+  record_count: number;
+  valid_count: number;
+  invalid_or_missing: number;
+  simulation_duration_days: number | null;
+  generation_timestamp: string | null;
+}
+
+export interface ForecastProvenance {
+  schema_version: string;
+  forecaster_implemented: boolean;
+  training_status: string;
+  badge: ForecastProvenanceBadgeName;
+  label: string;
+  requires_simulated_badge: boolean;
+  trained_on_simulated: boolean;
+  includes_simulated: boolean;
+  training_sources: Array<Record<string, unknown>>;
+  synthetic_dataset_count: number;
+  synthetic_record_count: number;
+  synthetic_datasets: ForecastSyntheticDatasetSummary[];
+  unregistered_real_files: string[];
+  manifest_file: string | null;
+  manifest_present: boolean;
+  integration_point: string;
+  source: string;
+  model_name?: string | null;
+  trained_at?: string | null;
+}

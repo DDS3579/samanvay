@@ -13,6 +13,11 @@ import type {
   AllocationPreview,
   AlertsResponse,
   CommandRecord,
+  ControlHistory,
+  ControlManualResponse,
+  ControlStatus,
+  ForecastProvenance,
+  SafetyEvaluationQuery,
   CommandsResponse,
   AnalyticsEventsResponse,
   HealthResponse,
@@ -20,6 +25,11 @@ import type {
   NodeStatusResponse,
   ReadingRecord,
   SeriesResponse,
+  SafetyEvaluation,
+  SafetyEvaluationsResponse,
+  SafetyStatus,
+  SimScenariosResponse,
+  SimStatus,
   UrgencyPayload,
   WorldSnapshot,
 } from "@/lib/types";
@@ -266,6 +276,131 @@ export function acknowledgeAlert(alertId: string, actor?: string, signal?: Abort
     actor ? { actor } : {},
     signal,
   );
+}
+
+// =====================================
+// SAFETY ENGINE (S-14, read-only)
+// =====================================
+
+export function fetchSafetyStatus(signal?: AbortSignal) {
+  return getJson<SafetyStatus>("/api/safety/status", signal);
+}
+
+export function fetchSafetyEvaluations(
+  query: SafetyEvaluationQuery = {},
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams({ limit: String(query.limit ?? 50) });
+  if (query.nodeId) {
+    params.set("node_id", query.nodeId);
+  }
+  if (query.outcome) {
+    params.set("outcome", query.outcome);
+  }
+  if (query.commandId) {
+    params.set("command_id", query.commandId);
+  }
+  return getJson<SafetyEvaluationsResponse>(
+    `/api/safety/evaluations?${params.toString()}`,
+    signal,
+  );
+}
+
+export function fetchSafetyEvaluation(evaluationId: string, signal?: AbortSignal) {
+  return getJson<SafetyEvaluation>(
+    `/api/safety/evaluations/${encodeURIComponent(evaluationId)}`,
+    signal,
+  );
+}
+
+// =====================================
+// SIMULATION CONTROL (S-13)
+// =====================================
+
+export function fetchSimStatus(signal?: AbortSignal) {
+  return getJson<SimStatus>("/api/sim/status", signal);
+}
+
+export function fetchSimScenarios(signal?: AbortSignal) {
+  return getJson<SimScenariosResponse>("/api/sim/scenarios", signal);
+}
+
+export function startSimulation(
+  body: { scenario_id: string; seed?: number; speed?: number },
+  signal?: AbortSignal,
+) {
+  return sendJson<SimStatus>("POST", "/api/sim/start", body, signal);
+}
+
+export function pauseSimulation(signal?: AbortSignal) {
+  return sendJson<SimStatus>("POST", "/api/sim/pause", undefined, signal);
+}
+
+export function resumeSimulation(signal?: AbortSignal) {
+  return sendJson<SimStatus>("POST", "/api/sim/resume", undefined, signal);
+}
+
+export function stopSimulation(signal?: AbortSignal) {
+  return sendJson<SimStatus>("POST", "/api/sim/stop", undefined, signal);
+}
+
+export function resetSimulation(signal?: AbortSignal) {
+  return sendJson<SimStatus>("POST", "/api/sim/reset", undefined, signal);
+}
+
+export function setSimulationSpeed(speed: number, signal?: AbortSignal) {
+  return sendJson<SimStatus>("POST", "/api/sim/speed", { speed }, signal);
+}
+
+// =====================================
+// CONTROL PLANE (S-15)
+// =====================================
+
+export function fetchForecastProvenance(signal?: AbortSignal) {
+  return getJson<ForecastProvenance>("/api/forecast/provenance", signal);
+}
+
+export function fetchControlState(signal?: AbortSignal) {
+  return getJson<ControlStatus>("/api/control/state", signal);
+}
+
+export function fetchControlHistory(signal?: AbortSignal) {
+  return getJson<ControlHistory>("/api/control/history", signal);
+}
+
+export function changeOperatingMode(
+  body: { mode: string; reason?: string; actor?: string },
+  signal?: AbortSignal,
+) {
+  return sendJson<ControlStatus>("POST", "/api/control/mode", body, signal);
+}
+
+export function requestManualCommand(
+  body: { node_id: string; duration_s: number; request_id: string; actor?: string; reason?: string },
+  signal?: AbortSignal,
+) {
+  return sendJson<ControlManualResponse>("POST", "/api/control/manual", body, signal);
+}
+
+export function activateKillSwitch(
+  body: { confirm: boolean; reason?: string; actor?: string },
+  signal?: AbortSignal,
+) {
+  return sendJson<ControlStatus>("POST", "/api/control/kill-switch/activate", body, signal);
+}
+
+export function releaseKillSwitch(
+  body: { confirm: boolean; reason?: string; actor?: string },
+  signal?: AbortSignal,
+) {
+  return sendJson<ControlStatus>("POST", "/api/control/kill-switch/release", body, signal);
+}
+
+export function deactivateDrought(
+  body: { confirm: boolean; reason?: string; actor?: string },
+  signal?: AbortSignal,
+) {
+  return sendJson<ControlStatus>("POST", "/api/control/drought/deactivate", body, signal);
 }
 
 export function fetchReadings(query: ReadingsQuery = {}, signal?: AbortSignal) {
