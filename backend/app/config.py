@@ -66,6 +66,17 @@ class Settings:
     # How often the alert engine re-checks time-dependent conditions.
     alert_evaluation_interval_s: float = 5.0
 
+    # S-13 simulation deployment mode. Off by default: hardware mode can never
+    # start the simulator. When on, the backend uses only the isolated
+    # simulation database and the loopback simulation MQTT broker.
+    simulation_mode: bool = False
+    sim_db_path: Path = REPO_ROOT / "data/simulation/samanvay_sim.db"
+    sim_mqtt_host: str = "127.0.0.1"
+    sim_mqtt_port: int = 18884
+    sim_user: str = "sim"
+    sim_password: str = field(default="", repr=False)
+    sim_max_speed: float = 60.0
+
     def __post_init__(self) -> None:
         object.__setattr__(self, "active_farm_ids", parse_active_farm_ids(self.active_farm_ids))
         if not 1 <= int(self.farm_capacity) <= FARM_CAPACITY:
@@ -89,6 +100,37 @@ class Settings:
             raise ConfigurationError("WS_QUEUE_SIZE must be at least 1.")
         if float(self.alert_evaluation_interval_s) <= 0:
             raise ConfigurationError("ALERT_EVALUATION_INTERVAL_S must be greater than zero.")
+        if self.simulation_mode:
+            self._validate_simulation_mode()
+
+    def _validate_simulation_mode(self) -> None:
+        """Fail closed when simulation isolation rules are violated."""
+        if self.hardware == "real":
+            raise ConfigurationError(
+                "SIMULATION_MODE cannot run with HARDWARE=real. Use the hardware deployment."
+            )
+        if self.sim_mqtt_host != "127.0.0.1":
+            raise ConfigurationError(
+                "Simulation mode requires the dedicated loopback broker 127.0.0.1."
+            )
+        if int(self.sim_mqtt_port) != 18884 or int(self.sim_mqtt_port) == 1883:
+            raise ConfigurationError(
+                "Simulation mode requires the dedicated simulation port 18884."
+            )
+        if self.mqtt_host != "127.0.0.1" or int(self.mqtt_port) != 18884:
+            raise ConfigurationError(
+                "Simulation mode backend must connect to the simulation broker "
+                "127.0.0.1:18884, never the production broker. "
+                "Set MQTT_HOST=127.0.0.1 and MQTT_PORT=18884."
+            )
+        if Path(self.db_path).resolve() == (REPO_ROOT / DEFAULT_DB_PATH).resolve():
+            raise ConfigurationError(
+                "Simulation mode cannot use the hardware database path "
+                "data/samanvay.db. Use the isolated simulation database."
+            )
+        if not 1.0 <= float(self.sim_max_speed) <= 60.0:
+            raise ConfigurationError("SIM_MAX_SPEED must be between 1 and 60.")
+
     @classmethod
     def from_env(
         cls,
@@ -126,18 +168,46 @@ class Settings:
                 f"Unsupported MQTT_PROTOCOL {protocol!r}. Supported values: 3.1, 3.1.1."
             )
 
+        simulation_mode = _env_bool(env, "SIMULATION_MODE", False)
+        hardware = _env_hardware(env)
+        sim_host = (env.get("MQTT_SIM_HOST") or "127.0.0.1").strip()
+        sim_port = _env_int(env, "MQTT_SIM_PORT", 18884)
+        sim_db_path = resolve_db_path(
+            env.get("SIM_DB_PATH") or "data/simulation/samanvay_sim.db"
+        )
+        # In simulation deployment mode the backend owns only the isolated
+        # simulation database and the dedicated simulation broker.
+        mqtt_host = (env.get("MQTT_HOST") or "127.0.0.1").strip()
+        mqtt_port = _env_int(env, "MQTT_PORT", 1883)
+        db_path = resolve_db_path(env.get("DB_PATH") or DEFAULT_DB_PATH)
+        if simulation_mode:
+            mqtt_host = sim_host
+            mqtt_port = sim_port
+            if env.get("DB_PATH"):
+                if db_path.resolve() != sim_db_path.resolve():
+                    raise ConfigurationError(
+                        "SIMULATION_MODE refuses a DB_PATH that is not the isolated "
+                        "simulation database. Leave DB_PATH unset or set SIM_DB_PATH."
+                    )
+            else:
+                db_path = sim_db_path
+            if sim_db_path.resolve() == (REPO_ROOT / DEFAULT_DB_PATH).resolve():
+                raise ConfigurationError(
+                    "SIM_DB_PATH must not point at the hardware database."
+                )
+
         return cls(
             app_env=(env.get("APP_ENV") or "development").strip(),
             app_host=(env.get("APP_HOST") or "127.0.0.1").strip(),
             app_port=_env_int(env, "APP_PORT", 8000),
-            mqtt_host=(env.get("MQTT_HOST") or "127.0.0.1").strip(),
-            mqtt_port=_env_int(env, "MQTT_PORT", 1883),
+            mqtt_host=mqtt_host,
+            mqtt_port=mqtt_port,
             mqtt_user=user,
             mqtt_password=password,
             mqtt_keepalive=_env_int(env, "MQTT_KEEPALIVE", 30),
             mqtt_heartbeat_interval_s=_env_int(env, "MQTT_HEARTBEAT_INTERVAL_S", 5),
             mqtt_protocol=protocol,
-            db_path=resolve_db_path(env.get("DB_PATH") or DEFAULT_DB_PATH),
+            db_path=db_path,
             log_level=(env.get("LOG_LEVEL") or "INFO").strip().upper(),
             farm_capacity=_env_int(env, "FARM_CAPACITY", FARM_CAPACITY),
             active_farm_ids=_env_active_farms(env),
@@ -146,10 +216,17 @@ class Settings:
             mode=(env.get("DEFAULT_MODE") or DEFAULT_MODE).strip().lower(),
             ws_state_interval_s=_env_float(env, "WS_STATE_INTERVAL_S", 2.0),
             ws_queue_size=_env_int(env, "WS_QUEUE_SIZE", 100),
-            hardware=_env_hardware(env),
+            hardware=hardware,
             alert_evaluation_interval_s=_env_float(
                 env, "ALERT_EVALUATION_INTERVAL_S", 5.0
             ),
+            simulation_mode=simulation_mode,
+            sim_db_path=sim_db_path,
+            sim_mqtt_host=sim_host,
+            sim_mqtt_port=sim_port,
+            sim_user=(env.get("MQTT_SIM_USER") or "sim").strip(),
+            sim_password=(env.get("MQTT_SIM_PASSWORD") or "").strip(),
+            sim_max_speed=_env_float(env, "SIM_MAX_SPEED", 60.0),
         )
 
 
@@ -161,6 +238,13 @@ def _env_int(env: Mapping[str, str], name: str, default: int) -> int:
         return int(str(raw).strip())
     except ValueError as exc:
         raise ConfigurationError(f"{name} must be an integer, got {raw!r}.") from exc
+
+
+def _env_bool(env: Mapping[str, str], name: str, default: bool) -> bool:
+    raw = env.get(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    return str(raw).strip().lower() in ("1", "true", "yes", "on")
 
 
 def _env_float(env: Mapping[str, str], name: str, default: float) -> float:

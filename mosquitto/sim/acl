@@ -1,0 +1,17 @@
+# Samanvay SIMULATION broker ACL (S-13).
+# Loopback-only broker on port 18884. Only the core backend and the dedicated
+# simulator account have access. No physical device accounts are granted.
+
+user core
+topic write samanvay/system/heartbeat
+topic read samanvay/irrigation/+/telemetry
+topic read samanvay/irrigation/+/status
+topic read samanvay/irrigation/+/ack
+topic write samanvay/irrigation/+/cmd
+
+user sim
+topic read samanvay/system/heartbeat
+topic read samanvay/irrigation/+/cmd
+topic write samanvay/irrigation/+/telemetry
+topic write samanvay/irrigation/+/status
+topic write samanvay/irrigation/+/ack
