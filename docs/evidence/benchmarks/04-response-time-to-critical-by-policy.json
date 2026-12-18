@@ -1,0 +1,49 @@
+{
+  "chart": "04-response-time-to-critical-by-policy.png",
+  "title": "Response time to critical conditions by policy",
+  "ylabel": "Mean response time (seconds) \u2014 responders only",
+  "unit_scale": 1.0,
+  "experiment_id": "bench-d3e4eb5ff131",
+  "config_version": "bench-1.0.0",
+  "seed_count": 5,
+  "provenance": "SIMULATED",
+  "error_bars": "population standard deviation across seeds",
+  "rows": [
+    {
+      "policy": "fixed_timer",
+      "policy_label": "Fixed Timer",
+      "mean": null,
+      "std": null,
+      "n": 0,
+      "available": false
+    },
+    {
+      "policy": "equal_split",
+      "policy_label": "Equal Split",
+      "mean": 3672.4514,
+      "std": 940.175394,
+      "n": 5,
+      "available": true
+    },
+    {
+      "policy": "threshold_only",
+      "policy_label": "Threshold Only",
+      "mean": 3672.4514,
+      "std": 940.175394,
+      "n": 5,
+      "available": true
+    },
+    {
+      "policy": "samanvay",
+      "policy_label": "Samanvay",
+      "mean": 8132.08989,
+      "std": 3278.097703,
+      "n": 10,
+      "available": true
+    }
+  ],
+  "unavailable_policies": [
+    "fixed_timer"
+  ],
+  "note": "Crossing is ground-truth; response is first confirmed pump start; NO_RESPONSE kept in JSON"
+}

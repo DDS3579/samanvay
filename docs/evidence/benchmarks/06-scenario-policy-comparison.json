@@ -1,0 +1,592 @@
+{
+  "chart": "06-scenario-policy-comparison.png",
+  "experiment_id": "bench-d3e4eb5ff131",
+  "provenance": "SIMULATED",
+  "metric": "mean across seeds with population standard deviation error bars",
+  "panels": [
+    {
+      "metric": "water_used_l",
+      "ylabel": "Water used (L)",
+      "rows": [
+        {
+          "scenario": "normal_week",
+          "policy": "fixed_timer",
+          "mean": 321.12,
+          "std": 3.527265,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "fixed_timer",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "fixed_timer",
+          "mean": 172.8,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "fixed_timer",
+          "mean": 172.8,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "fixed_timer",
+          "mean": 147.6,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "equal_split",
+          "mean": 317.196,
+          "std": 1.409987,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "equal_split",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "equal_split",
+          "mean": 224.304,
+          "std": 1.907434,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "equal_split",
+          "mean": 171.012,
+          "std": 1.80854,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "equal_split",
+          "mean": 161.52,
+          "std": 1.830541,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "threshold_only",
+          "mean": 317.196,
+          "std": 1.409987,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "threshold_only",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "threshold_only",
+          "mean": 224.304,
+          "std": 1.907434,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "threshold_only",
+          "mean": 171.012,
+          "std": 1.80854,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "threshold_only",
+          "mean": 161.52,
+          "std": 1.830541,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "samanvay",
+          "mean": 299.016,
+          "std": 3.435355,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "samanvay",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "samanvay",
+          "mean": 152.904,
+          "std": 1.648243,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "samanvay",
+          "mean": 151.524,
+          "std": 1.482182,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "samanvay",
+          "mean": 142.716,
+          "std": 1.894936,
+          "n": 5
+        }
+      ]
+    },
+    {
+      "metric": "crop_stress_hours",
+      "ylabel": "Crop-stress (farm-hours)",
+      "rows": [
+        {
+          "scenario": "normal_week",
+          "policy": "fixed_timer",
+          "mean": 116.552778,
+          "std": 1.39667,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "fixed_timer",
+          "mean": 132.958333,
+          "std": 0.205773,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "fixed_timer",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "fixed_timer",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "fixed_timer",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "equal_split",
+          "mean": 105.100556,
+          "std": 2.224729,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "equal_split",
+          "mean": 132.958333,
+          "std": 0.205773,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "equal_split",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "equal_split",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "equal_split",
+          "mean": 1.021833,
+          "std": 0.260544,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "threshold_only",
+          "mean": 105.100556,
+          "std": 2.224729,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "threshold_only",
+          "mean": 132.958333,
+          "std": 0.205773,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "threshold_only",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "threshold_only",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "threshold_only",
+          "mean": 1.021833,
+          "std": 0.260544,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "samanvay",
+          "mean": 51.698333,
+          "std": 2.814664,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "samanvay",
+          "mean": 132.958333,
+          "std": 0.205773,
+          "n": 5
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "samanvay",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "samanvay",
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "samanvay",
+          "mean": 1.437778,
+          "std": 0.524253,
+          "n": 5
+        }
+      ]
+    },
+    {
+      "metric": "jain_fairness",
+      "ylabel": "Jain fairness (0-1)",
+      "rows": [
+        {
+          "scenario": "normal_week",
+          "policy": "fixed_timer",
+          "mean": 0.996597,
+          "std": 0.000436,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "fixed_timer",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "fixed_timer",
+          "mean": 0.97185,
+          "std": 0.001451,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "fixed_timer",
+          "mean": 0.944018,
+          "std": 0.003022,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "fixed_timer",
+          "mean": 0.771015,
+          "std": 0.012683,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "equal_split",
+          "mean": 0.997851,
+          "std": 0.000288,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "equal_split",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "equal_split",
+          "mean": 0.998734,
+          "std": 0.001118,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "equal_split",
+          "mean": 0.998225,
+          "std": 0.00231,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "equal_split",
+          "mean": 0.635448,
+          "std": 0.004236,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "threshold_only",
+          "mean": 0.997851,
+          "std": 0.000288,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "threshold_only",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "threshold_only",
+          "mean": 0.998734,
+          "std": 0.001118,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "threshold_only",
+          "mean": 0.998225,
+          "std": 0.00231,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "threshold_only",
+          "mean": 0.635448,
+          "std": 0.004236,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "samanvay",
+          "mean": 0.998778,
+          "std": 0.000643,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "samanvay",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "samanvay",
+          "mean": 0.996013,
+          "std": 0.006009,
+          "n": 5
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "samanvay",
+          "mean": 0.99707,
+          "std": 0.004055,
+          "n": 5
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "samanvay",
+          "mean": 0.76316,
+          "std": 0.015049,
+          "n": 5
+        }
+      ]
+    },
+    {
+      "metric": "response_time_to_critical",
+      "ylabel": "Mean response time (s)",
+      "rows": [
+        {
+          "scenario": "normal_week",
+          "policy": "fixed_timer",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "drought",
+          "policy": "fixed_timer",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "fixed_timer",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "fixed_timer",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "fixed_timer",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "equal_split",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "drought",
+          "policy": "equal_split",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "equal_split",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "equal_split",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "equal_split",
+          "mean": 3672.4514,
+          "std": 940.175394,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "threshold_only",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "drought",
+          "policy": "threshold_only",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "threshold_only",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "threshold_only",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "threshold_only",
+          "mean": 3672.4514,
+          "std": 940.175394,
+          "n": 5
+        },
+        {
+          "scenario": "normal_week",
+          "policy": "samanvay",
+          "mean": 11096.173979,
+          "std": 610.405291,
+          "n": 5
+        },
+        {
+          "scenario": "drought",
+          "policy": "samanvay",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "heatwave",
+          "policy": "samanvay",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "rain_forecast",
+          "policy": "samanvay",
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        {
+          "scenario": "sensor_failure",
+          "policy": "samanvay",
+          "mean": 5168.0058,
+          "std": 1883.524755,
+          "n": 5
+        }
+      ]
+    }
+  ]
+}

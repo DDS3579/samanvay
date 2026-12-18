@@ -1,0 +1,47 @@
+{
+  "chart": "03-jain-fairness-by-policy.png",
+  "title": "Jain fairness index by policy",
+  "ylabel": "Jain index (0-1, higher = more equal service ratios)",
+  "unit_scale": 1.0,
+  "experiment_id": "bench-d3e4eb5ff131",
+  "config_version": "bench-1.0.0",
+  "seed_count": 5,
+  "provenance": "SIMULATED",
+  "error_bars": "population standard deviation across seeds",
+  "rows": [
+    {
+      "policy": "fixed_timer",
+      "policy_label": "Fixed Timer",
+      "mean": 0.92087,
+      "std": 0.088739,
+      "n": 20,
+      "available": true
+    },
+    {
+      "policy": "equal_split",
+      "policy_label": "Equal Split",
+      "mean": 0.907565,
+      "std": 0.157127,
+      "n": 20,
+      "available": true
+    },
+    {
+      "policy": "threshold_only",
+      "policy_label": "Threshold Only",
+      "mean": 0.907565,
+      "std": 0.157127,
+      "n": 20,
+      "available": true
+    },
+    {
+      "policy": "samanvay",
+      "policy_label": "Samanvay",
+      "mean": 0.938755,
+      "std": 0.101729,
+      "n": 20,
+      "available": true
+    }
+  ],
+  "unavailable_policies": [],
+  "note": "Demand-normalized service ratios; undefined runs excluded and reported"
+}

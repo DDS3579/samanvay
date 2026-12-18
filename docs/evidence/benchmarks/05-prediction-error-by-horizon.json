@@ -1,0 +1,31 @@
+{
+  "chart": "05-prediction-error-by-horizon.png",
+  "experiment_id": "bench-d3e4eb5ff131",
+  "provenance": "SIMULATED",
+  "model": "s17_exponential_decay",
+  "version": "s17-benchmark-1.0.0",
+  "metric": "MAE percentage points",
+  "baseline_note": "BASELINE_POLICY_NO_FORECAST_MODEL",
+  "rows": [
+    {
+      "horizon_s": 1800,
+      "label": "30-minute forecast",
+      "mae": 2.677623,
+      "std": 1.335812,
+      "n_seeds": 25,
+      "matched_samples": 2828,
+      "unmatched_samples": 0,
+      "available": true
+    },
+    {
+      "horizon_s": 3600,
+      "label": "60-minute forecast",
+      "mae": 4.60902,
+      "std": 3.054937,
+      "n_seeds": 25,
+      "matched_samples": 2812,
+      "unmatched_samples": 16,
+      "available": true
+    }
+  ]
+}

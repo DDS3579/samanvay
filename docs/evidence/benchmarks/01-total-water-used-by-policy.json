@@ -1,0 +1,47 @@
+{
+  "chart": "01-total-water-used-by-policy.png",
+  "title": "Total water used by policy",
+  "ylabel": "Delivered water (litres)",
+  "unit_scale": 1.0,
+  "experiment_id": "bench-d3e4eb5ff131",
+  "config_version": "bench-1.0.0",
+  "seed_count": 5,
+  "provenance": "SIMULATED",
+  "error_bars": "population standard deviation across seeds",
+  "rows": [
+    {
+      "policy": "fixed_timer",
+      "policy_label": "Fixed Timer",
+      "mean": 162.864,
+      "std": 101.99267,
+      "n": 25,
+      "available": true
+    },
+    {
+      "policy": "equal_split",
+      "policy_label": "Equal Split",
+      "mean": 174.8064,
+      "std": 103.426556,
+      "n": 25,
+      "available": true
+    },
+    {
+      "policy": "threshold_only",
+      "policy_label": "Threshold Only",
+      "mean": 174.8064,
+      "std": 103.426556,
+      "n": 25,
+      "available": true
+    },
+    {
+      "policy": "samanvay",
+      "policy_label": "Samanvay",
+      "mean": 149.232,
+      "std": 94.643476,
+      "n": 25,
+      "available": true
+    }
+  ],
+  "unavailable_policies": [],
+  "note": "Actual delivered farm litres; requested/dispatched totals are in benchmark JSON"
+}

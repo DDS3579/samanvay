@@ -1,0 +1,47 @@
+{
+  "chart": "02-crop-stress-hours-by-policy.png",
+  "title": "Crop-stress hours by policy",
+  "ylabel": "Crop-stress (farm-hours, below critical or wilt)",
+  "unit_scale": 1.0,
+  "experiment_id": "bench-d3e4eb5ff131",
+  "config_version": "bench-1.0.0",
+  "seed_count": 5,
+  "provenance": "SIMULATED",
+  "error_bars": "population standard deviation across seeds",
+  "rows": [
+    {
+      "policy": "fixed_timer",
+      "policy_label": "Fixed Timer",
+      "mean": 49.902222,
+      "std": 61.340529,
+      "n": 25,
+      "available": true
+    },
+    {
+      "policy": "equal_split",
+      "policy_label": "Equal Split",
+      "mean": 47.816144,
+      "std": 58.818757,
+      "n": 25,
+      "available": true
+    },
+    {
+      "policy": "threshold_only",
+      "policy_label": "Threshold Only",
+      "mean": 47.816144,
+      "std": 58.818757,
+      "n": 25,
+      "available": true
+    },
+    {
+      "policy": "samanvay",
+      "policy_label": "Samanvay",
+      "mean": 37.218889,
+      "std": 51.83573,
+      "n": 25,
+      "available": true
+    }
+  ],
+  "unavailable_policies": [],
+  "note": "Time-weighted ground-truth moisture integration"
+}
