@@ -11,10 +11,12 @@ import {
   fetchHealth,
   fetchNodes,
   fetchReadings,
+  fetchReservoirForecast,
   fetchSafetyEvaluations,
   fetchSafetyStatus,
   fetchState,
   fetchUrgency,
+  fetchWeather,
   websocketUrl,
 } from "@/lib/api";
 import { createWorldStream } from "@/lib/realtime";
@@ -25,8 +27,10 @@ import {
   isCommandRecord,
   isNodeStatusEvent,
   isReadingEvent,
+  isReservoirForecast,
   isSafetyEvaluation,
   isUrgencyEvent,
+  isWeatherData,
   isWorldSnapshot,
 } from "@/lib/guards";
 import type {
@@ -37,8 +41,10 @@ import { useAlertsStore } from "@/store/useAlertsStore";
 import { useAllocationStore } from "@/store/useAllocationStore";
 import { useCommandsStore } from "@/store/useCommandsStore";
 import { useControlStore } from "@/store/useControlStore";
+import { useReservoirForecastStore } from "@/store/useReservoirForecastStore";
 import { useSafetyStore } from "@/store/useSafetyStore";
 import { useUrgencyStore } from "@/store/useUrgencyStore";
+import { useWeatherStore } from "@/store/useWeatherStore";
 import { useWorldStore } from "@/store/useWorldStore";
 
 /**
@@ -79,6 +85,14 @@ export function useWorldData() {
       if (controlPhase.phase === "idle") {
         controlPhase.setPhase("loading");
       }
+      const reservoirForecastPhase = useReservoirForecastStore.getState();
+      if (reservoirForecastPhase.phase === "idle") {
+        reservoirForecastPhase.setPhase("loading");
+      }
+      const weatherPhase = useWeatherStore.getState();
+      if (weatherPhase.phase === "idle") {
+        weatherPhase.setPhase("loading");
+      }
 
       try {
         const readingsRequest = fetchReadings({ limit: 100 }, signal).then(
@@ -117,6 +131,14 @@ export function useWorldData() {
           (control) => ({ control }),
           (error: unknown) => ({ error }),
         );
+        const reservoirForecastRequest = fetchReservoirForecast(signal).then(
+          (forecast) => ({ forecast }),
+          (error: unknown) => ({ error }),
+        );
+        const weatherRequest = fetchWeather(signal).then(
+          (weather) => ({ weather }),
+          (error: unknown) => ({ error }),
+        );
         const [
           health,
           state,
@@ -130,6 +152,8 @@ export function useWorldData() {
           safetyStatusResult,
           safetyEvaluationsResult,
           controlResult,
+          reservoirForecastResult,
+          weatherResult,
         ] = await Promise.all([
           fetchHealth(signal) as Promise<HealthResponse>,
           fetchState(signal),
@@ -143,6 +167,8 @@ export function useWorldData() {
           safetyStatusRequest,
           safetyEvaluationsRequest,
           controlRequest,
+          reservoirForecastRequest,
+          weatherRequest,
         ]);
         if (disposed || signal.aborted) {
           return;
@@ -202,6 +228,18 @@ export function useWorldData() {
         } else {
           control.setError("Control state could not be loaded");
         }
+        const reservoirForecast = useReservoirForecastStore.getState();
+        if ("forecast" in reservoirForecastResult) {
+          reservoirForecast.applyForecast(reservoirForecastResult.forecast);
+        } else {
+          reservoirForecast.setError("Reservoir forecast could not be loaded");
+        }
+        const weatherStore = useWeatherStore.getState();
+        if ("weather" in weatherResult) {
+          weatherStore.applyWeather(weatherResult.weather);
+        } else {
+          weatherStore.setError("Weather could not be loaded");
+        }
         if (socketOpen) {
           current.setConnection("live");
           current.setError(null);
@@ -222,6 +260,8 @@ export function useWorldData() {
         useCommandsStore.getState().setError("Command history could not be loaded");
         useSafetyStore.getState().setError("Safety status could not be loaded");
         useControlStore.getState().setError("Control state could not be loaded");
+        useReservoirForecastStore.getState().setError("Reservoir forecast could not be loaded");
+        useWeatherStore.getState().setError("Weather could not be loaded");
       }
     };
 
@@ -315,6 +355,26 @@ export function useWorldData() {
               useSafetyStore.getState().applyEvaluation(envelope.data);
             } else {
               console.debug("[samanvay ws] Ignored malformed safety_result event", envelope);
+            }
+            break;
+          case "reservoir_forecast_update":
+            if (isReservoirForecast(envelope.data)) {
+              useReservoirForecastStore.getState().applyForecast(envelope.data);
+            } else {
+              console.debug(
+                "[samanvay ws] Ignored malformed reservoir_forecast_update event",
+                envelope,
+              );
+            }
+            break;
+          case "weather_update":
+            if (isWeatherData(envelope.data)) {
+              useWeatherStore.getState().applyWeather(envelope.data);
+            } else {
+              console.debug(
+                "[samanvay ws] Ignored malformed weather_update event",
+                envelope,
+              );
             }
             break;
           case "control_mode_changed":

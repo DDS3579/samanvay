@@ -16,7 +16,12 @@ import type {
   ControlHistory,
   ControlManualResponse,
   ControlStatus,
+  ForecastEvaluationResponse,
+  ForecastExportKind,
   ForecastProvenance,
+  ForecastResponse,
+  ForecastSnapshotsResponse,
+  ReservoirForecast,
   SafetyEvaluationQuery,
   CommandsResponse,
   AnalyticsEventsResponse,
@@ -360,6 +365,122 @@ export function fetchForecastProvenance(signal?: AbortSignal) {
   return getJson<ForecastProvenance>("/api/forecast/provenance", signal);
 }
 
+export function fetchForecast(signal?: AbortSignal) {
+  return getJson<ForecastResponse>("/api/forecast", signal);
+}
+
+export function fetchReservoirForecast(signal?: AbortSignal) {
+  return getJson<ReservoirForecast>("/api/forecast/reservoir", signal);
+}
+
+export function fetchWeather(signal?: AbortSignal) {
+  return getJson<import("@/lib/types").WeatherData>("/api/weather", signal);
+}
+
+export interface ForecastEvaluationQuery {
+  farmId?: string;
+  horizonMinutes?: 30 | 60;
+  start?: number;
+  end?: number;
+  limit?: number;
+}
+
+export function fetchForecastSnapshots(
+  query: ForecastEvaluationQuery = {},
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams();
+  if (query.farmId) params.set("farm_id", query.farmId);
+  if (query.horizonMinutes) params.set("horizon_minutes", String(query.horizonMinutes));
+  if (query.start !== undefined) params.set("start", String(Math.round(query.start)));
+  if (query.end !== undefined) params.set("end", String(Math.round(query.end)));
+  params.set("limit", String(query.limit ?? 500));
+  return getJson<ForecastSnapshotsResponse>(
+    `/api/forecast/snapshots?${params.toString()}`,
+    signal,
+  );
+}
+
+export function fetchForecastEvaluation(
+  query: ForecastEvaluationQuery = {},
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams();
+  if (query.farmId) params.set("farm_id", query.farmId);
+  if (query.horizonMinutes) params.set("horizon_minutes", String(query.horizonMinutes));
+  if (query.start !== undefined) params.set("start", String(Math.round(query.start)));
+  if (query.end !== undefined) params.set("end", String(Math.round(query.end)));
+  params.set("limit", String(query.limit ?? 1000));
+  return getJson<ForecastEvaluationResponse>(
+    `/api/forecast/evaluation?${params.toString()}`,
+    signal,
+  );
+}
+
+export interface ForecastExportQuery {
+  kind: ForecastExportKind;
+  farmId: string;
+  horizonMinutes?: 30 | 60;
+  rangeMinutes?: number;
+}
+
+export async function fetchForecastExport(
+  query: ForecastExportQuery,
+  signal?: AbortSignal,
+): Promise<{ blob: Blob; filename: string }> {
+  const base = backendBaseUrl();
+  if (!base) {
+    throw new ApiError(
+      "BACKEND_URL_MISSING",
+      "NEXT_PUBLIC_BACKEND_URL is not set, so the backend cannot be reached.",
+    );
+  }
+  const params = new URLSearchParams({ kind: query.kind, farm_id: query.farmId });
+  if (query.horizonMinutes) params.set("horizon_minutes", String(query.horizonMinutes));
+  if (query.rangeMinutes) params.set("range_minutes", String(query.rangeMinutes));
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  let response: Response;
+  try {
+    response = await fetch(`${base}/api/forecast/export?${params.toString()}`, {
+      signal: combined,
+      cache: "no-store",
+      headers: { Accept: "image/png" },
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Network request failed";
+    throw new ApiError("NETWORK_ERROR", message);
+  }
+  if (!response.ok) {
+    throw await errorFromResponse(response);
+  }
+  const blob = await response.blob();
+  const headerName = response.headers.get("X-Export-Filename");
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename="?([^";]+)"?/);
+  const filename =
+    headerName ?? match?.[1] ?? `s18_${query.kind}_${query.farmId}.png`;
+  return { blob, filename };
+}
+
+export async function downloadForecastExport(query: ForecastExportQuery) {
+  const result = await fetchForecastExport(query);
+  if (
+    typeof window !== "undefined" &&
+    typeof URL.createObjectURL === "function"
+  ) {
+    const url = URL.createObjectURL(result.blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = result.filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return result;
+}
+
 export function fetchControlState(signal?: AbortSignal) {
   return getJson<ControlStatus>("/api/control/state", signal);
 }
@@ -401,6 +522,52 @@ export function deactivateDrought(
   signal?: AbortSignal,
 ) {
   return sendJson<ControlStatus>("POST", "/api/control/drought/deactivate", body, signal);
+}
+
+// =====================================
+// BENCHMARK (S-21)
+// =====================================
+
+export interface BenchResultsQuery {
+  experimentId?: string;
+  scenario?: string;
+  policy?: string;
+  seed?: number;
+}
+
+export function fetchBenchResults(query: BenchResultsQuery = {}, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (query.experimentId) params.set("experiment_id", query.experimentId);
+  if (query.scenario) params.set("scenario", query.scenario);
+  if (query.policy) params.set("policy", query.policy);
+  if (query.seed !== undefined) params.set("seed", String(query.seed));
+  const suffix = params.toString();
+  return getJson<import("@/lib/types").BenchResultsResponse>(
+    `/api/bench/results${suffix ? `?${suffix}` : ""}`,
+    signal,
+  );
+}
+
+export interface BenchRunBody {
+  scenarios?: string[];
+  scenario?: string;
+  policies?: string[];
+  policy?: string;
+  seeds?: number[];
+  seed?: number;
+  duration_s?: number;
+  speed?: number;
+  rerun?: boolean;
+  experiment_id?: string;
+}
+
+export function startBenchRun(body: BenchRunBody, signal?: AbortSignal) {
+  return sendJson<import("@/lib/types").BenchRunStartResponse>(
+    "POST",
+    "/api/bench/run",
+    body,
+    signal,
+  );
 }
 
 export function fetchReadings(query: ReadingsQuery = {}, signal?: AbortSignal) {

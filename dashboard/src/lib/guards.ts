@@ -110,6 +110,72 @@ export function isWorldSnapshot(value: unknown): value is WorldSnapshot {
   );
 }
 
+export function isReservoirForecast(value: unknown): value is import("@/lib/types").ReservoirForecast {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.reservoir_id === "string" &&
+    typeof value.status === "string" &&
+    typeof value.available === "boolean" &&
+    typeof value.method === "string" &&
+    typeof value.data_quality === "string" &&
+    typeof value.confidence === "string" &&
+    typeof value.volume_basis === "string" &&
+    typeof value.last_update === "number" &&
+    (value.current_level_pct === null || typeof value.current_level_pct === "number") &&
+    (value.reserve_floor_pct === null || typeof value.reserve_floor_pct === "number") &&
+    (value.net_depletion_rate_pp_per_hour === null ||
+      typeof value.net_depletion_rate_pp_per_hour === "number") &&
+    (value.time_to_floor_hours === null || typeof value.time_to_floor_hours === "number") &&
+    (value.litres_per_hour === null || typeof value.litres_per_hour === "number")
+  );
+}
+
+function isWeatherHourly(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.timestamp === "number" &&
+    typeof value.time_local === "string" &&
+    (value.temperature_c === null || typeof value.temperature_c === "number") &&
+    (value.precipitation_probability_pct === null ||
+      typeof value.precipitation_probability_pct === "number") &&
+    (value.precipitation_mm === null || typeof value.precipitation_mm === "number")
+  );
+}
+
+export function isWeatherData(value: unknown): value is import("@/lib/types").WeatherData {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (
+    typeof value.provider !== "string" ||
+    typeof value.status !== "string" ||
+    typeof value.timezone !== "string" ||
+    typeof value.coordinates !== "object" ||
+    value.coordinates === null ||
+    typeof value.location !== "object" ||
+    value.location === null ||
+    Array.isArray(value.hourly) === false ||
+    !value.hourly.every(isWeatherHourly) ||
+    typeof value.derived_rain_feature !== "object" ||
+    value.derived_rain_feature === null
+  ) {
+    return false;
+  }
+  const feature = value.derived_rain_feature as Record<string, unknown>;
+  return (
+    typeof feature.available === "boolean" &&
+    (feature.value === null || typeof feature.value === "number") &&
+    typeof feature.unit === "string" &&
+    typeof feature.method === "string" &&
+    Array.isArray(feature.periods) &&
+    feature.periods.every(isWeatherHourly)
+  );
+}
+
 export function isReadingEvent(value: unknown): value is ReadingEventData {
   if (!isRecord(value)) {
     return false;
@@ -306,6 +372,30 @@ export function isSafetyEvaluation(value: unknown): value is SafetyEvaluation {
         typeof rule.rule_id === "string" &&
         typeof rule.status === "string",
     )
+  );
+}
+
+export function isBenchResultsResponse(
+  value: unknown,
+): value is import("@/lib/types").BenchResultsResponse {
+  if (!isRecord(value)) return false;
+  if (value.experiment_id !== null && typeof value.experiment_id !== "string") return false;
+  if (typeof value.status !== "string") return false;
+  if (!Array.isArray(value.runs)) return false;
+  const runsValid = value.runs.every(
+    (run) =>
+      isRecord(run) &&
+      typeof run.scenario === "string" &&
+      typeof run.policy === "string" &&
+      typeof run.seed === "number" &&
+      typeof run.status === "string",
+  );
+  if (!runsValid) return false;
+  if (!isRecord(value.aggregates)) return false;
+  return (
+    Array.isArray(value.aggregates.by_scenario_policy) &&
+    Array.isArray(value.aggregates.overall) &&
+    typeof value.run_count === "number"
   );
 }
 
