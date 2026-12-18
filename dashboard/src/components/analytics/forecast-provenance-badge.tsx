@@ -47,7 +47,7 @@ export function ForecastProvenanceBadge({
   provenance,
   className,
 }: {
-  provenance: ForecastProvenance;
+  provenance: Pick<ForecastProvenance, "badge" | "requires_simulated_badge">;
   className?: string;
 }) {
   const { t } = useT();

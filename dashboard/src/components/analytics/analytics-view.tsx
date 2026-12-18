@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { MoistureForecastSection } from "@/components/analytics/forecast-overlay";
+import { PredictionAccuracySection } from "@/components/analytics/prediction-accuracy";
 import { SeriesChart } from "@/components/analytics/series-chart";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -297,6 +299,22 @@ export function AnalyticsView() {
           </div>
         </CardContent>
       </Card>
+
+      {activeNode && !activeNode.reservoir ? (
+        <>
+          <MoistureForecastSection
+            farmId={resolvedNodeId}
+            farmLabel={nodeLabel}
+            groups={groups}
+            seriesStart={start}
+            seriesEnd={end}
+          />
+          <PredictionAccuracySection
+            farmId={resolvedNodeId}
+            farmLabel={nodeLabel}
+          />
+        </>
+      ) : null}
 
       <Card data-slot="analytics-chart">
         <CardHeader>

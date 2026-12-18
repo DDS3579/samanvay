@@ -81,6 +81,72 @@ function stubFetch(series: SeriesResponse | { status: number }) {
         }
         return jsonResponse(series);
       }
+      if (url.includes("/api/forecast/evaluation")) {
+        return jsonResponse({
+          generated_at: SERIES.end,
+          status: "unavailable",
+          reason: "NO_FORECAST_SNAPSHOTS",
+          counts: { total: 0, matched: 0, awaiting_actual: 0, unmatched: 0 },
+          matching: null,
+          filters: {},
+          groups: [],
+          matches: [],
+          offline_validation: [],
+        });
+      }
+      if (url.includes("/api/forecast")) {
+        return jsonResponse({
+          generated_at: SERIES.end,
+          active_pack: "default",
+          forecast_version: "s17-v1",
+          model_name: "ridge",
+          weather_available: false,
+          rain_probability_available: false,
+          feature_schema: [],
+          rain_feature_schema: [],
+          prediction_bounds: { min: 0, max: 100 },
+          ttc_step_s: 300,
+          ttc_horizon_h: 24,
+          count: 1,
+          farms: [
+            {
+              farm_id: "farm_a",
+              configured: true,
+              deployment_status: "active",
+              status: "insufficient_data",
+              status_reason: "INSUFFICIENT_HISTORY",
+              reasons: ["INSUFFICIENT_HISTORY"],
+              forecast_timestamp: SERIES.end,
+              last_input_timestamp: null,
+              current_moisture: null,
+              current_calibrated_moisture: null,
+              moisture_unit: "%",
+              critical_threshold: null,
+              wilt_threshold: null,
+              m_min: null,
+              target_moisture: null,
+              predicted_moisture_30m: null,
+              predicted_moisture_60m: null,
+              forecast_30m: { value: null, model: "none", status: "unavailable", clipped: false, raw_value: null, bounds: {}, warning: null, reason: "INSUFFICIENT_HISTORY", fallback_reason: null },
+              forecast_60m: { value: null, model: "none", status: "unavailable", clipped: false, raw_value: null, bounds: {}, warning: null, reason: "INSUFFICIENT_HISTORY", fallback_reason: null },
+              ttc_hours: null,
+              ttc_status: "unavailable",
+              ttc_reason: null,
+              ttc_model: null,
+              ttc_source: {},
+              selected_model: {},
+              model_training_timestamp: null,
+              model_version: null,
+              validation_metrics: {},
+              training_provenance: { provenance: "unknown", sources: [], badge: "not_trained", label: "No forecaster trained", trained_on_simulated: false, includes_simulated: false, trained_on_real: false },
+              data_quality: {},
+              prediction_bounds: {},
+              clipping_warning: false,
+              warnings: [],
+            },
+          ],
+        });
+      }
       if (url.includes("/api/analytics/events")) {
         return jsonResponse({
           count: 1,
