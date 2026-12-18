@@ -1,0 +1,1528 @@
+{
+  "aggregate": {
+    "1800": {
+      "best_eligible_model_beats_persistence": true,
+      "horizon_minutes": 30.0,
+      "model": {
+        "mae": 0.7268409078863933,
+        "r2": 0.9365312947544159,
+        "sample_count": 14011
+      },
+      "persistence": {
+        "mae": 0.9282528013703518,
+        "r2": 0.8970567634792317,
+        "sample_count": 14011
+      }
+    },
+    "3600": {
+      "best_eligible_model_beats_persistence": true,
+      "horizon_minutes": 60.0,
+      "model": {
+        "mae": 0.7202250818972267,
+        "r2": 0.9243687831741819,
+        "sample_count": 13879
+      },
+      "persistence": {
+        "mae": 0.9503782693277613,
+        "r2": 0.8687896528175544,
+        "sample_count": 13879
+      }
+    }
+  },
+  "forecast_version": "1.0.0",
+  "limits": [
+    "All evaluation rows come from the S-13 simulator via the S-16 synthetic datasets.",
+    "Synthetic validation is not real-world forecasting accuracy.",
+    "No real H-11 observations were available for a separate real-data evaluation."
+  ],
+  "per_farm_results": [
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_a",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.6901304916329017,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9332233414379993,
+        "r2": -0.08039833735380442,
+        "sample_count": 2879
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.40872572789303196,
+      "sample_count": 2879,
+      "scenario": "drought",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "training_run_id": "synthetic-drought-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.9364583333333333,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9364583333333333,
+            "r2": -1.0789385106122449,
+            "sample_count": 576
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.0789385106122449,
+          "sample_count": 576
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.6665894437036965,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9364583333333333,
+            "r2": -1.0789385106122449,
+            "sample_count": 576
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.07728151130647065,
+          "sample_count": 576
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_a",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.6873575897924269,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9310284920083391,
+        "r2": -0.12382808422648117,
+        "sample_count": 2878
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.3913440628979489,
+      "sample_count": 2878,
+      "scenario": "drought",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "training_run_id": "synthetic-drought-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.9030434782608696,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9030434782608696,
+            "r2": -0.9416885184441428,
+            "sample_count": 575
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.9416885184441428,
+          "sample_count": 575
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.6613623975725211,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9030434782608696,
+            "r2": -0.9416885184441428,
+            "sample_count": 575
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.05973702414907334,
+          "sample_count": 575
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_b",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.6740149909107491,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.906773185133727,
+        "r2": 0.27684903658961124,
+        "sample_count": 2879
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.6017383928378262,
+      "sample_count": 2879,
+      "scenario": "drought",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "training_run_id": "synthetic-drought-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.9633680555555555,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9633680555555555,
+            "r2": -1.17530151210492,
+            "sample_count": 576
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.17530151210492,
+          "sample_count": 576
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.687551491709836,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9633680555555555,
+            "r2": -1.17530151210492,
+            "sample_count": 576
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.11010525995498477,
+          "sample_count": 576
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_b",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.6690938734063318,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9142807505211953,
+        "r2": 0.23462905094365671,
+        "sample_count": 2878
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.5862785250428554,
+      "sample_count": 2878,
+      "scenario": "drought",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "training_run_id": "synthetic-drought-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.8973913043478261,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.8973913043478261,
+            "r2": -1.008140923050628,
+            "sample_count": 575
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.008140923050628,
+          "sample_count": 575
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771372800.0,
+          "mae": 0.6706688935606766,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.8973913043478261,
+            "r2": -1.008140923050628,
+            "sample_count": 575
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.0696523791525614,
+          "sample_count": 575
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_a",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.7475765273225087,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9528514347984017,
+        "r2": 0.9367201569995302,
+        "sample_count": 2753
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.9610252434236793,
+      "sample_count": 2753,
+      "scenario": "heatwave",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "training_run_id": "synthetic-heatwave-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.9415607985480945,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9415607985480945,
+            "r2": -1.0851765648916896,
+            "sample_count": 551
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.0851765648916896,
+          "sample_count": 551
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.7023013724930827,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9415607985480945,
+            "r2": -1.0851765648916896,
+            "sample_count": 551
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.1862767674352861,
+          "sample_count": 551
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_a",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.7337360679455149,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9874169741697417,
+        "r2": 0.9133841010705989,
+        "sample_count": 2710
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.9529322922557569,
+      "sample_count": 2710,
+      "scenario": "heatwave",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "training_run_id": "synthetic-heatwave-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.908,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.908,
+            "r2": -0.9385910794258685,
+            "sample_count": 550
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.9385910794258685,
+          "sample_count": 550
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.6890624918712952,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.908,
+            "r2": -0.9385910794258685,
+            "sample_count": 550
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.128275925526121,
+          "sample_count": 550
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_b",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.72378446344754,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9302215764620414,
+        "r2": 0.9495184086244317,
+        "sample_count": 2753
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.9692413735740676,
+      "sample_count": 2753,
+      "scenario": "heatwave",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "training_run_id": "synthetic-heatwave-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.9577132486388386,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9577132486388386,
+            "r2": -1.1498560823509112,
+            "sample_count": 551
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.1498560823509112,
+          "sample_count": 551
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.7149714887599816,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9577132486388386,
+            "r2": -1.1498560823509112,
+            "sample_count": 551
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.219488437538905,
+          "sample_count": 551
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_b",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.7141468299692254,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9723616236162361,
+        "r2": 0.9311327374729678,
+        "sample_count": 2710
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.9629862807748096,
+      "sample_count": 2710,
+      "scenario": "heatwave",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "training_run_id": "synthetic-heatwave-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.8984545454545455,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.8984545454545455,
+            "r2": -1.0087920504147259,
+            "sample_count": 550
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.0087920504147259,
+          "sample_count": 550
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771417860.0,
+          "mae": 0.693607260709886,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.8984545454545455,
+            "r2": -1.0087920504147259,
+            "sample_count": 550
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.15117662346853034,
+          "sample_count": 550
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_a",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.9423644411656216,
+        "r2": 0.9777089506559844,
+        "sample_count": 2711
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "normal_week",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "training_run_id": "synthetic-normal_week-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771394400.0,
+          "mae": 0.9480662983425413,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9480662983425413,
+            "r2": 0.5103845878882344,
+            "sample_count": 543
+          },
+          "provenance": "SYNTHETIC",
+          "r2": 0.5103845878882344,
+          "sample_count": 543
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771394400.0,
+          "mae": 3.0360513271043352,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9480662983425413,
+            "r2": 0.5103845878882344,
+            "sample_count": 543
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -6.353774906303581,
+          "sample_count": 543
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_a",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.9607196684250189,
+        "r2": 0.9765299103833336,
+        "sample_count": 2654
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "normal_week",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "training_run_id": "synthetic-normal_week-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771394400.0,
+          "mae": 0.9342990654205606,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9342990654205606,
+            "r2": 0.4876294422444828,
+            "sample_count": 535
+          },
+          "provenance": "SYNTHETIC",
+          "r2": 0.4876294422444828,
+          "sample_count": 535
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771394400.0,
+          "mae": 3.1163973467488106,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9342990654205606,
+            "r2": 0.4876294422444828,
+            "sample_count": 535
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -7.338028165607042,
+          "sample_count": 535
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_b",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.8074326816672815,
+        "r2": 0.9708137959339161,
+        "sample_count": 2711
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "normal_week",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "training_run_id": "synthetic-normal_week-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771394400.0,
+          "mae": 0.8218232044198898,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.8218232044198898,
+            "r2": 0.6332255756036385,
+            "sample_count": 543
+          },
+          "provenance": "SYNTHETIC",
+          "r2": 0.6332255756036385,
+          "sample_count": 543
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771394400.0,
+          "mae": 3.1311336157576535,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.8218232044198898,
+            "r2": 0.6332255756036385,
+            "sample_count": 543
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -6.974966688837976,
+          "sample_count": 543
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_b",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.8469668425018839,
+        "r2": 0.9679774846676417,
+        "sample_count": 2654
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "normal_week",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "training_run_id": "synthetic-normal_week-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771394400.0,
+          "mae": 0.7845794392523363,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.7845794392523363,
+            "r2": 0.6144984954235904,
+            "sample_count": 535
+          },
+          "provenance": "SYNTHETIC",
+          "r2": 0.6144984954235904,
+          "sample_count": 535
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771394400.0,
+          "mae": 3.1363249330543894,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.7845794392523363,
+            "r2": 0.6144984954235904,
+            "sample_count": 535
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -7.573193708937351,
+          "sample_count": 535
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_a",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.9592664092664093,
+        "r2": 0.8971540317098758,
+        "sample_count": 2590
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "rain_forecast",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "training_run_id": "synthetic-rain_forecast-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771477200.0,
+          "mae": 0.9444015444015443,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9444015444015443,
+            "r2": -1.0956749496077305,
+            "sample_count": 518
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.0956749496077305,
+          "sample_count": 518
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771477200.0,
+          "mae": 9.11256485321596,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9444015444015443,
+            "r2": -1.0956749496077305,
+            "sample_count": 518
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -154.66326833389164,
+          "sample_count": 518
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_a",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 1.0266546329723225,
+        "r2": 0.8753808903978146,
+        "sample_count": 2493
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "rain_forecast",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "training_run_id": "synthetic-rain_forecast-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771477200.0,
+          "mae": 0.9033849129593811,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9033849129593811,
+            "r2": -0.9309639684399309,
+            "sample_count": 517
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.9309639684399309,
+          "sample_count": 517
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771477200.0,
+          "mae": 8.502805745190239,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9033849129593811,
+            "r2": -0.9309639684399309,
+            "sample_count": 517
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -134.78539689938214,
+          "sample_count": 517
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_b",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.9173920994879298,
+        "r2": 0.8463593644864903,
+        "sample_count": 2734
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "rain_forecast",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "training_run_id": "synthetic-rain_forecast-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771425000.0,
+          "mae": 0.9553930530164534,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9553930530164534,
+            "r2": -1.1630601062371442,
+            "sample_count": 547
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.1630601062371442,
+          "sample_count": 547
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771425000.0,
+          "mae": 9.75928801924734,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9553930530164534,
+            "r2": -1.1630601062371442,
+            "sample_count": 547
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -181.19070378132062,
+          "sample_count": 547
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_b",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.9539478584729981,
+        "r2": 0.825375380552086,
+        "sample_count": 2685
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "rain_forecast",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "training_run_id": "synthetic-rain_forecast-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771425000.0,
+          "mae": 0.8943223443223444,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.8943223443223444,
+            "r2": -1.0055998350308482,
+            "sample_count": 546
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.0055998350308482,
+          "sample_count": 546
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771425000.0,
+          "mae": 9.453465249510275,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.8943223443223444,
+            "r2": -1.0055998350308482,
+            "sample_count": 546
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -169.92409839740012,
+          "sample_count": 546
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_a",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767231000.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.9578655834564255,
+        "r2": 0.6250758594757302,
+        "sample_count": 2708
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "sensor_failure",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "training_run_id": "synthetic-sensor_failure-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771434000.0,
+          "mae": 0.9485239852398525,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9485239852398525,
+            "r2": -1.0857477116646832,
+            "sample_count": 542
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.0857477116646832,
+          "sample_count": 542
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_a",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771434000.0,
+          "mae": 2.572766379324501,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9485239852398525,
+            "r2": -1.0857477116646832,
+            "sample_count": 542
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -11.9217765302267,
+          "sample_count": 542
+        }
+      }
+    },
+    {
+      "beats_persistence": null,
+      "farm_id": "farm_a",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767231000.0,
+      "mae": null,
+      "model_name": "none",
+      "model_version": null,
+      "persistence_baseline": {
+        "mae": 0.9520270270270269,
+        "r2": 0.7683991996854994,
+        "sample_count": 2664
+      },
+      "provenance": "SYNTHETIC",
+      "r2": null,
+      "sample_count": 0,
+      "scenario": "sensor_failure",
+      "selected_by_validation": "none",
+      "selection_reason": "RIDGE_NOT_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "training_run_id": "synthetic-sensor_failure-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771434000.0,
+          "mae": 0.9123844731977819,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9123844731977819,
+            "r2": -0.9377123638317497,
+            "sample_count": 541
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.9377123638317497,
+          "sample_count": 541
+        },
+        "ridge": {
+          "beats_persistence": false,
+          "farm_id": "farm_a",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771434000.0,
+          "mae": 2.66897261347892,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9123844731977819,
+            "r2": -0.9377123638317497,
+            "sample_count": 541
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -12.738950668479317,
+          "sample_count": 541
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_b",
+      "horizon_minutes": 30.0,
+      "horizon_s": 1800,
+      "interval_end": 1772407800.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.802961888810754,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9189297415362214,
+        "r2": 0.8632464281504872,
+        "sample_count": 2747
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.8954363550859165,
+      "sample_count": 2747,
+      "scenario": "sensor_failure",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "training_run_id": "synthetic-sensor_failure-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771419600.0,
+          "mae": 0.9548181818181818,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.9548181818181818,
+            "r2": -1.1346305733090567,
+            "sample_count": 550
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -1.1346305733090567,
+          "sample_count": 550
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_b",
+          "horizon_minutes": 30.0,
+          "horizon_s": 1800,
+          "interval_end": 1772407800.0,
+          "interval_start": 1771419600.0,
+          "mae": 0.8885467150090448,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.9548181818181818,
+            "r2": -1.1346305733090567,
+            "sample_count": 550
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.8246961535117534,
+          "sample_count": 550
+        }
+      }
+    },
+    {
+      "beats_persistence": true,
+      "farm_id": "farm_b",
+      "horizon_minutes": 60.0,
+      "horizon_s": 3600,
+      "interval_end": 1772406000.0,
+      "interval_start": 1767227400.0,
+      "mae": 0.8022101173572459,
+      "model_name": "ridge",
+      "model_version": "eval-v1",
+      "persistence_baseline": {
+        "mae": 0.9502404735479097,
+        "r2": 0.8385190465849803,
+        "sample_count": 2703
+      },
+      "provenance": "SYNTHETIC",
+      "r2": 0.8830279951592949,
+      "sample_count": 2703,
+      "scenario": "sensor_failure",
+      "selected_by_validation": "ridge",
+      "selection_reason": "VALIDATED_BETTER_THAN_PERSISTENCE",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "training_run_id": "synthetic-sensor_failure-seed101-60d-all",
+      "validation_metrics": {
+        "gradient_boosting": null,
+        "persistence": {
+          "beats_persistence": null,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771419600.0,
+          "mae": 0.8960837887067397,
+          "model_name": "persistence",
+          "model_version": "baseline",
+          "persistence_baseline": {
+            "mae": 0.8960837887067397,
+            "r2": -0.9977543507500297,
+            "sample_count": 549
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.9977543507500297,
+          "sample_count": 549
+        },
+        "ridge": {
+          "beats_persistence": true,
+          "farm_id": "farm_b",
+          "horizon_minutes": 60.0,
+          "horizon_s": 3600,
+          "interval_end": 1772406000.0,
+          "interval_start": 1771419600.0,
+          "mae": 0.8775610752979796,
+          "model_name": "ridge",
+          "model_version": "eval-v1",
+          "persistence_baseline": {
+            "mae": 0.8960837887067397,
+            "r2": -0.9977543507500297,
+            "sample_count": 549
+          },
+          "provenance": "SYNTHETIC",
+          "r2": -0.8046591929993463,
+          "sample_count": 549
+        }
+      }
+    }
+  ],
+  "provenance": "SYNTHETIC",
+  "run_pairs": [
+    {
+      "farm_id": "farm_a",
+      "scenario": "drought",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "train_run_id": "synthetic-drought-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_b",
+      "scenario": "drought",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "train_run_id": "synthetic-drought-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_a",
+      "scenario": "heatwave",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "train_run_id": "synthetic-heatwave-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_b",
+      "scenario": "heatwave",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "train_run_id": "synthetic-heatwave-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_a",
+      "scenario": "normal_week",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "train_run_id": "synthetic-normal_week-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_b",
+      "scenario": "normal_week",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "train_run_id": "synthetic-normal_week-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_a",
+      "scenario": "rain_forecast",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "train_run_id": "synthetic-rain_forecast-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_b",
+      "scenario": "rain_forecast",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "train_run_id": "synthetic-rain_forecast-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_a",
+      "scenario": "sensor_failure",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "train_run_id": "synthetic-sensor_failure-seed101-60d-all"
+    },
+    {
+      "farm_id": "farm_b",
+      "scenario": "sensor_failure",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "train_run_id": "synthetic-sensor_failure-seed101-60d-all"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "test_seed": 202,
+  "train_seed": 101,
+  "ttc": [
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 0,
+      "farm_id": "farm_a",
+      "mae_hours": null,
+      "no_crossing_ground_truth": 0,
+      "sample_count": 1,
+      "scenario": "drought",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "unavailable_count": 1
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 1,
+      "farm_id": "farm_b",
+      "mae_hours": 1.083333333333333,
+      "no_crossing_ground_truth": 0,
+      "sample_count": 2,
+      "scenario": "drought",
+      "test_run_id": "synthetic-drought-seed202-60d-all",
+      "unavailable_count": 1
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 5,
+      "farm_id": "farm_a",
+      "mae_hours": 13.066666666666666,
+      "no_crossing_ground_truth": 18,
+      "sample_count": 12,
+      "scenario": "heatwave",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "unavailable_count": 7
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 5,
+      "farm_id": "farm_b",
+      "mae_hours": 17.033333333333335,
+      "no_crossing_ground_truth": 22,
+      "sample_count": 8,
+      "scenario": "heatwave",
+      "test_run_id": "synthetic-heatwave-seed202-60d-all",
+      "unavailable_count": 3
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 8,
+      "farm_id": "farm_a",
+      "mae_hours": 1.3020833333333333,
+      "no_crossing_ground_truth": 158,
+      "sample_count": 23,
+      "scenario": "normal_week",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "unavailable_count": 15
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 13,
+      "farm_id": "farm_b",
+      "mae_hours": 3.1794871794871797,
+      "no_crossing_ground_truth": 139,
+      "sample_count": 28,
+      "scenario": "normal_week",
+      "test_run_id": "synthetic-normal_week-seed202-60d-all",
+      "unavailable_count": 15
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 9,
+      "farm_id": "farm_a",
+      "mae_hours": 0.9444444444444444,
+      "no_crossing_ground_truth": 0,
+      "sample_count": 26,
+      "scenario": "rain_forecast",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "unavailable_count": 17
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 3,
+      "farm_id": "farm_b",
+      "mae_hours": 2.194444444444444,
+      "no_crossing_ground_truth": 0,
+      "sample_count": 6,
+      "scenario": "rain_forecast",
+      "test_run_id": "synthetic-rain_forecast-seed202-60d-all",
+      "unavailable_count": 3
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 0,
+      "farm_id": "farm_a",
+      "mae_hours": null,
+      "no_crossing_ground_truth": 0,
+      "sample_count": 2,
+      "scenario": "sensor_failure",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "unavailable_count": 2
+    },
+    {
+      "beyond_horizon_count": 0,
+      "critical_threshold": 25.0,
+      "evaluated_predictions": 1,
+      "farm_id": "farm_b",
+      "mae_hours": 0.33333333333333304,
+      "no_crossing_ground_truth": 0,
+      "sample_count": 5,
+      "scenario": "sensor_failure",
+      "test_run_id": "synthetic-sensor_failure-seed202-60d-all",
+      "unavailable_count": 4
+    }
+  ]
+}
