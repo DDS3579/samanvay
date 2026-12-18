@@ -85,8 +85,7 @@ def project_ttc(
     marks the model unsupported. Unknown dynamics return ``unavailable``.
     """
     if not all(
-        math.isfinite(item)
-        for item in (current_moisture, critical_threshold, step_s, horizon_h)
+        math.isfinite(item) for item in (current_moisture, critical_threshold, step_s, horizon_h)
     ):
         return TtcResult(
             hours=None,

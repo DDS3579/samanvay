@@ -233,9 +233,7 @@ def predict_exponential(
     hours: float,
 ) -> float | None:
     """Raw exponential prediction. Returns ``None`` for unsupported inputs."""
-    if not all(
-        math.isfinite(item) for item in (current_moisture, m_min, k_per_hour, hours)
-    ):
+    if not all(math.isfinite(item) for item in (current_moisture, m_min, k_per_hour, hours)):
         return None
     if k_per_hour <= 0.0 or hours < 0.0:
         return None

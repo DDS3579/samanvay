@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 
 FEATURE_SCHEMA_VERSION = "1.0.0"
+RAIN_FEATURE_SCHEMA_VERSION = "1.1.0"
 
 BASE_FEATURES: tuple[str, ...] = (
     "smoothed_moisture",
@@ -133,7 +134,7 @@ def _finite(value: object) -> float | None:
         return None
     try:
         number = float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     return number if math.isfinite(number) else None
 
@@ -259,9 +260,7 @@ def minutes_since_watering(
     return elapsed / 60.0 if elapsed >= 0.0 else None
 
 
-def _env_trackers(
-    observation: Observation, state: dict[str, tuple[float, float]]
-) -> None:
+def _env_trackers(observation: Observation, state: dict[str, tuple[float, float]]) -> None:
     for name in ("air_temperature_c", "humidity_pct", "soil_temperature_c"):
         value = _valid_environment(name, getattr(observation, name))
         if value is not None:
@@ -321,18 +320,12 @@ def extract_feature_rows(
             "moisture_slope_60m": timestamp_slope(
                 valid_points, end_ts=ts, window_s=SLOPE_WINDOWS_S["moisture_slope_60m"]
             ),
-            "air_temperature_c": _env_feature(
-                env_state, "air_temperature_c", ts, env_max_age_s
-            ),
+            "air_temperature_c": _env_feature(env_state, "air_temperature_c", ts, env_max_age_s),
             "humidity_pct": _env_feature(env_state, "humidity_pct", ts, env_max_age_s),
-            "soil_temperature_c": _env_feature(
-                env_state, "soil_temperature_c", ts, env_max_age_s
-            ),
+            "soil_temperature_c": _env_feature(env_state, "soil_temperature_c", ts, env_max_age_s),
             "hour_sin": sin_value,
             "hour_cos": cos_value,
-            "minutes_since_watering": minutes_since_watering(
-                ts, watering_completed_timestamps
-            ),
+            "minutes_since_watering": minutes_since_watering(ts, watering_completed_timestamps),
         }
         if include_rain:
             rain = observation.rain_probability_pct
@@ -416,9 +409,7 @@ def extract_prediction_features(
         "air_temperature_c": _env_feature(
             env_state, "air_temperature_c", prediction_ts, env_max_age_s
         ),
-        "humidity_pct": _env_feature(
-            env_state, "humidity_pct", prediction_ts, env_max_age_s
-        ),
+        "humidity_pct": _env_feature(env_state, "humidity_pct", prediction_ts, env_max_age_s),
         "soil_temperature_c": _env_feature(
             env_state, "soil_temperature_c", prediction_ts, env_max_age_s
         ),
@@ -477,9 +468,7 @@ class FeaturePreprocessor:
         self.medians = {}
         self.means = {}
         self.stds = {}
-        self.indicator_names = tuple(
-            f"{name}__missing" for name in self.feature_names
-        )
+        self.indicator_names = tuple(f"{name}__missing" for name in self.feature_names)
         matrix = _raw_matrix(rows, self.feature_names)
         for column, name in enumerate(self.feature_names):
             values = matrix[:, column]
@@ -505,9 +494,8 @@ class FeaturePreprocessor:
             indicators[:, column] = missing_mask.astype(float)
             median = self.medians[name]
             filled[:, column] = (
-                (np.where(missing_mask, median, values) - self.means[name])
-                / self.stds[name]
-            )
+                np.where(missing_mask, median, values) - self.means[name]
+            ) / self.stds[name]
         return np.hstack([filled, indicators])
 
     def transform_dict(self, features: Mapping[str, float | None]) -> np.ndarray:
@@ -535,16 +523,12 @@ class FeaturePreprocessor:
             medians={k: float(v) for k, v in dict(payload.get("medians", {})).items()},
             means={k: float(v) for k, v in dict(payload.get("means", {})).items()},
             stds={k: float(v) for k, v in dict(payload.get("stds", {})).items()},
-            indicator_names=tuple(
-                str(item) for item in payload.get("indicator_names", [])
-            )
+            indicator_names=tuple(str(item) for item in payload.get("indicator_names", []))
             or tuple(f"{name}__missing" for name in names),
         )
 
 
-def _raw_matrix(
-    rows: Sequence[Mapping[str, float | None]], names: Sequence[str]
-) -> np.ndarray:
+def _raw_matrix(rows: Sequence[Mapping[str, float | None]], names: Sequence[str]) -> np.ndarray:
     matrix = np.full((len(rows), len(names)), np.nan, dtype=float)
     for row_index, row in enumerate(rows):
         for column, name in enumerate(names):

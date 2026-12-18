@@ -65,7 +65,7 @@ def _number(value: object, *, low: float = 0.0, high: float = 100.0) -> float | 
         return None
     try:
         number = float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     if not math.isfinite(number) or not low <= number <= high:
         return None
@@ -123,9 +123,7 @@ def load_forecast_policy(pack: str) -> ForecastPolicy:
     data, error = _read_pack(active)
     if data is None:
         return ForecastPolicy(pack=active, error=error)
-    policy = load_forecast_policy_data(
-        data, pack=active, source=f"packs/{active}.yaml"
-    )
+    policy = load_forecast_policy_data(data, pack=active, source=f"packs/{active}.yaml")
     if policy.error:
         LOG.warning("Forecast policy is unavailable: %s", policy.error)
     return policy
