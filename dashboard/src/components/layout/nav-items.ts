@@ -34,7 +34,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 
 export const SECONDARY_NAV: readonly NavItem[] = [
   { key: "nav.analytics", icon: ChartLine, href: "/analytics" },
-  { key: "nav.benchmark", icon: Gauge },
+  { key: "nav.benchmark", icon: Gauge, href: "/benchmark" },
   { key: "nav.settings", icon: Settings },
 ];
 
