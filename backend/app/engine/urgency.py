@@ -33,6 +33,7 @@ DEFAULT_WINDOW_S = 30 * 60.0
 DEFAULT_HORIZON_H = 12.0
 DEFAULT_MIN_SAMPLES = 3
 DEFAULT_MIN_SPAN_S = 5 * 60.0
+METHOD_FORECAST_TTC = "forecast_ttc"
 
 WEIGHT_KEYS = ("gap", "ttc", "sens", "wait")
 WEIGHT_TOLERANCE = 1e-6
@@ -578,6 +579,26 @@ class RainObservation:
 
 
 @dataclass(frozen=True)
+class ForecastTtcInput:
+    """Result of the S-17 forecasting service for one farm.
+
+    The urgency engine consumes only a fresh, valid forecast TTC. An
+    unavailable forecast is kept explicit and never becomes zero.
+    """
+
+    available: bool
+    ttc_hours: float | None = None
+    model: str | None = None
+    status: str | None = None
+    reason: str | None = None
+    source: str = "forecast_service"
+    generated_at: float | None = None
+    valid: bool = True
+    stale: bool = False
+    sample_count: int = 0
+
+
+@dataclass(frozen=True)
 class Component:
     value: float | None
     weight: float | None
@@ -605,6 +626,10 @@ class TrendResult:
     ttc_hours: float | None
     reason: str | None
     ttc_reason: str | None
+    method: str = METHOD_LINEAR_30M
+    source: str | None = None
+    model: str | None = None
+    forecast_generated_at: float | None = None
 
     @property
     def available(self) -> bool:
@@ -612,7 +637,7 @@ class TrendResult:
 
     def as_dict(self) -> dict[str, Any]:
         return {
-            "method": METHOD_LINEAR_30M,
+            "method": self.method,
             "window_s": DEFAULT_WINDOW_S,
             "available": self.available,
             "reason": self.reason if not self.available else None,
@@ -631,6 +656,13 @@ class TrendResult:
             ),
             "slope_unit": SLOPE_UNIT,
             "ttc_hours": None if self.ttc_hours is None else round(self.ttc_hours, 6),
+            "source": self.source,
+            "model": self.model,
+            "forecast_generated_at": (
+                None
+                if self.forecast_generated_at is None
+                else int(self.forecast_generated_at)
+            ),
         }
 
 
@@ -644,12 +676,14 @@ class RainResult:
     probability_met: bool | None
     moisture_met: bool | None
     reason: str | None
+    unavailable_reason: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "available": self.rain is not None and self.policy is not None,
             "applied": self.adjusted,
             "reason": self.reason,
+            "unavailable_reason": self.unavailable_reason,
             "probability_pct": (
                 None if self.rain is None else round(self.rain.probability_pct, 2)
             ),
@@ -768,7 +802,11 @@ def _unavailable_result(
     )
 
 
-def _empty_rain(policy: UrgencyPolicy, observation: RainObservation | None) -> RainResult:
+def _empty_rain(
+    policy: UrgencyPolicy,
+    observation: RainObservation | None,
+    unavailable_reason: str | None = None,
+) -> RainResult:
     return RainResult(
         policy=policy.rain,
         rain=observation,
@@ -778,6 +816,7 @@ def _empty_rain(policy: UrgencyPolicy, observation: RainObservation | None) -> R
         probability_met=None,
         moisture_met=None,
         reason=RAIN_PROBABILITY_UNAVAILABLE if observation is None else None,
+        unavailable_reason=unavailable_reason,
     )
 
 
@@ -793,9 +832,11 @@ def evaluate_urgency(
     rain: RainObservation | None = None,
     policy: UrgencyPolicy,
     provenance: str = "unknown",
+    forecast: ForecastTtcInput | None = None,
+    rain_unavailable_reason: str | None = None,
 ) -> UrgencyResult:
     """Calculate one farm's urgency from explicit, already-fetched inputs."""
-    empty_rain = _empty_rain(policy, rain)
+    empty_rain = _empty_rain(policy, rain, rain_unavailable_reason)
     consumer = policy.consumer(node_id)
 
     if deployment_status == "reserved":
@@ -949,6 +990,63 @@ def evaluate_urgency(
             ttc_reason="already_critical",
         )
         components["ttc"] = Component(ttc_component(0.0, policy.horizon_h), weights.ttc)
+    elif forecast is not None:
+        # S-17 forecasting service is authoritative when it is available.
+        # An unavailable forecast follows the existing insufficient-data path;
+        # it is never converted to zero and never replaced by another estimate.
+        if (
+            forecast.available
+            and forecast.valid
+            and not forecast.stale
+            and forecast.ttc_hours is not None
+            and math.isfinite(forecast.ttc_hours)
+            and forecast.ttc_hours >= 0.0
+        ):
+            ttc = float(forecast.ttc_hours)
+            trend = TrendResult(
+                sample_count=forecast.sample_count,
+                observation_start=None,
+                observation_end=None,
+                slope_pct_per_hour=None,
+                ttc_hours=ttc,
+                reason=None,
+                ttc_reason=forecast.reason,
+                method=METHOD_FORECAST_TTC,
+                source=forecast.source,
+                model=forecast.model,
+                forecast_generated_at=forecast.generated_at,
+            )
+            components["ttc"] = Component(
+                ttc_component(ttc, policy.horizon_h), weights.ttc
+            )
+        else:
+            reason_code = forecast.reason or TTC_UNAVAILABLE
+            if forecast.stale and forecast.reason is None:
+                reason_code = "FORECAST_STALE"
+            trend = TrendResult(
+                sample_count=forecast.sample_count,
+                observation_start=None,
+                observation_end=None,
+                slope_pct_per_hour=None,
+                ttc_hours=None,
+                reason=reason_code,
+                ttc_reason=reason_code,
+                method=METHOD_FORECAST_TTC,
+                source=forecast.source,
+                model=forecast.model,
+                forecast_generated_at=forecast.generated_at,
+            )
+            reasons.append(TTC_UNAVAILABLE)
+            if reason_code in (
+                "INSUFFICIENT_DRYING_HISTORY",
+                "OBSERVATIONS_TOO_CLOSE_TO_M_MIN",
+                "INSUFFICIENT_DATA",
+                "NO_MOISTURE_OBSERVATIONS",
+                "INSUFFICIENT_TREND_HISTORY",
+            ):
+                reasons.append(INSUFFICIENT_TREND_HISTORY)
+            if reason_code != TTC_UNAVAILABLE:
+                reasons.append(reason_code)
     else:
         fit = fit_slope(samples, window_end=now)
         if fit.slope_pct_per_hour is None:
@@ -1016,6 +1114,9 @@ def evaluate_urgency(
         probability_met=None,
         moisture_met=None,
         reason=RAIN_PROBABILITY_UNAVAILABLE if rain is None else None,
+        unavailable_reason=(
+            rain_unavailable_reason if rain is None else None
+        ),
     )
     score = score_before
     if rain is not None and policy.rain is not None and value is not None:

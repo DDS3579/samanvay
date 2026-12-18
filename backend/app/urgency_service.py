@@ -19,10 +19,13 @@ from sqlalchemy import select
 from backend.app.calibration import FRESHNESS_THRESHOLD_S, QUALITY_STALE, QUALITY_VALID
 from backend.app.db import Database
 from backend.app.engine.urgency import (
+    METHOD_FORECAST_TTC,
     METHOD_LINEAR_30M,
     STATUS_SCORED,
+    ForecastTtcInput,
     MoistureObservation,
     MoistureSample,
+    RainObservation,
     UrgencyPolicy,
     UrgencyResult,
     WateringEvent,
@@ -67,12 +70,16 @@ class UrgencyService:
         clock=utcnow,  # noqa: ANN001 - Callable[[], datetime]
         events: EventSink | None = None,
         hardware: str = "unknown",
+        forecast: Any | None = None,
+        weather: Any | None = None,
     ) -> None:
         self.database = database
         self.state = state
         self.clock = clock
         self.events = events
         self.hardware = hardware
+        self.forecast = forecast
+        self.weather = weather
         self._lock = threading.RLock()
         self._latest: dict[str, Any] = self._empty_payload(self._now())
         self._signature: str | None = None
@@ -101,19 +108,77 @@ class UrgencyService:
     # ------------------------------------------------------------------
     # Evaluation
     # ------------------------------------------------------------------
+    def _forecast_map(self, now: float) -> dict[str, Any]:
+        if self.forecast is None:
+            return {}
+        try:
+            payload = self.forecast.forecast_all(now=now)
+        except Exception:  # noqa: BLE001 - keep urgency deterministic and available
+            LOG.exception("Forecast service failed during urgency evaluation")
+            return {}
+        farms = payload.get("farms", []) if isinstance(payload, dict) else []
+        return {
+            str(item.get("farm_id")): item
+            for item in farms
+            if isinstance(item, dict) and item.get("farm_id")
+        }
+
+    @staticmethod
+    def _forecast_input(
+        payload: dict[str, Any] | None, now: float
+    ) -> ForecastTtcInput:
+        if payload is None:
+            return ForecastTtcInput(
+                available=False,
+                status="forecast_unavailable",
+                reason="FORECAST_UNAVAILABLE",
+                generated_at=now,
+                valid=False,
+            )
+        status = str(payload.get("status") or "")
+        ttc_status = str(payload.get("ttc_status") or "")
+        ttc_hours = payload.get("ttc_hours")
+        stale = status == "stale_input"
+        valid = status in ("valid", "out_of_range") and not stale
+        available = (
+            valid
+            and ttc_status in ("available", "already_critical")
+            and ttc_hours is not None
+        )
+        reason = None if available else (
+            payload.get("ttc_reason") or payload.get("status_reason") or "TTC_UNAVAILABLE"
+        )
+        return ForecastTtcInput(
+            available=available,
+            ttc_hours=float(ttc_hours) if available and ttc_hours is not None else None,
+            model=payload.get("ttc_model"),
+            status=status,
+            reason=reason,
+            generated_at=payload.get("forecast_timestamp"),
+            valid=valid,
+            stale=stale,
+        )
+
     def evaluate_all(self, now: float | None = None) -> dict[str, Any]:
         evaluated_at = self._now() if now is None else now
         policy = self.policy()
         snapshot = self.state.snapshot()
+        forecast_map = self._forecast_map(evaluated_at)
         nodes: list[dict[str, Any]] = []
         for farm in snapshot.farms:
-            result = self._evaluate_farm(farm, policy, evaluated_at)
+            forecast_payload = (
+                forecast_map.get(farm.node_id) if self.forecast is not None else None
+            )
+            result = self._evaluate_farm(farm, policy, evaluated_at, forecast_payload)
             nodes.append(result.as_dict())
 
+        method = (
+            METHOD_FORECAST_TTC if self.forecast is not None else METHOD_LINEAR_30M
+        )
         return {
             "generated_at": int(evaluated_at),
             "active_pack": self.state.pack,
-            "method": METHOD_LINEAR_30M,
+            "method": method,
             "provenance": self.provenance,
             "policy": policy.as_dict(),
             "count": len(nodes),
@@ -157,7 +222,48 @@ class UrgencyService:
     # ------------------------------------------------------------------
     # Input preparation
     # ------------------------------------------------------------------
-    def _evaluate_farm(self, farm, policy: UrgencyPolicy, now: float) -> UrgencyResult:  # noqa: ANN001
+    def _rain_input(
+        self, now: float
+    ) -> tuple[RainObservation | None, str | None]:
+        """Only fresh, available six-hour weather feeds the S-10 rain discount."""
+        if self.weather is None:
+            return None, None
+        try:
+            feature = self.weather.feature(now)
+        except Exception:  # noqa: BLE001 - weather never breaks urgency
+            LOG.exception("Weather feature read failed during urgency evaluation")
+            return None, "WEATHER_READ_FAILED"
+        if not isinstance(feature, Mapping):
+            return None, "WEATHER_FEATURE_INVALID"
+        value = feature.get("value")
+        if feature.get("available") and value is not None:
+            try:
+                probability = float(value)
+            except (TypeError, ValueError):
+                probability = -1.0
+            if 0.0 <= probability <= 100.0:
+                observed_at = feature.get("forecast_created_at")
+                return (
+                    RainObservation(
+                        probability_pct=probability,
+                        source=(
+                            f"{feature.get('provider') or 'open-meteo'}:6h_max"
+                            f" ({feature.get('source') or 'Open-Meteo'})"
+                        ),
+                        observed_at=float(observed_at if observed_at is not None else now),
+                    ),
+                    None,
+                )
+            return None, "RAIN_FEATURE_INVALID"
+        return None, str(feature.get("reason") or "WEATHER_UNAVAILABLE")
+
+    def _evaluate_farm(
+        self,
+        farm,  # noqa: ANN001
+        policy: UrgencyPolicy,
+        now: float,
+        forecast_payload: dict[str, Any] | None = None,
+    ) -> UrgencyResult:
         node_id = farm.node_id
         if farm.deployment_status == "reserved":
             return evaluate_urgency(
@@ -173,6 +279,12 @@ class UrgencyService:
         moisture = self._moisture(farm)
         samples = self._samples(node_id, now)
         watering = self._watering(node_id)
+        rain_observation, rain_unavailable_reason = self._rain_input(now)
+        forecast_input = (
+            self._forecast_input(forecast_payload, now)
+            if self.forecast is not None
+            else None
+        )
         return evaluate_urgency(
             node_id=node_id,
             deployment_status="active",
@@ -181,9 +293,12 @@ class UrgencyService:
             moisture=moisture,
             samples=samples,
             watering=watering.event,
-            rain=None,  # No trustworthy rain-probability source exists yet (S-19).
+            # S-19: only a fresh live/cached six-hour max probability is used.
+            rain=rain_observation,
+            rain_unavailable_reason=rain_unavailable_reason,
             policy=policy,
             provenance=self.provenance,
+            forecast=forecast_input,
         )
 
     @staticmethod

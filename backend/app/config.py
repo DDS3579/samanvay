@@ -52,6 +52,19 @@ class Settings:
     db_path: Path = REPO_ROOT / DEFAULT_DB_PATH
     log_level: str = "INFO"
 
+    # S-19 Open-Meteo weather integration. Coordinates default to the project
+    # plan site and are overridable with LATITUDE / LONGITUDE.
+    weather_enabled: bool = True
+    weather_latitude: float = 27.7172
+    weather_longitude: float = 85.3240
+    weather_location_name: str = "Project site"
+    weather_cache_ttl_s: float = 1800.0
+    weather_stale_after_s: float = 7200.0
+    weather_timeout_s: float = 5.0
+    weather_retries: int = 2
+    weather_cache_path: Path = REPO_ROOT / "data/weather_cache.json"
+    weather_monitor_poll_s: float = 60.0
+
     farm_capacity: int = FARM_CAPACITY
     active_farm_ids: tuple[str, ...] = DEFAULT_ACTIVE_FARM_IDS
     reservoir_node_id: str = RESERVOIR_NODE_ID
@@ -100,6 +113,22 @@ class Settings:
             raise ConfigurationError("WS_QUEUE_SIZE must be at least 1.")
         if float(self.alert_evaluation_interval_s) <= 0:
             raise ConfigurationError("ALERT_EVALUATION_INTERVAL_S must be greater than zero.")
+        if not (-90.0 <= float(self.weather_latitude) <= 90.0):
+            raise ConfigurationError(
+                f"LATITUDE must be between -90 and 90, got {self.weather_latitude!r}."
+            )
+        if not (-180.0 <= float(self.weather_longitude) <= 180.0):
+            raise ConfigurationError(
+                f"LONGITUDE must be between -180 and 180, got {self.weather_longitude!r}."
+            )
+        if float(self.weather_cache_ttl_s) <= 0:
+            raise ConfigurationError("WEATHER_CACHE_TTL_S must be greater than zero.")
+        if float(self.weather_stale_after_s) < float(self.weather_cache_ttl_s):
+            raise ConfigurationError("WEATHER_STALE_AFTER_S must be >= WEATHER_CACHE_TTL_S.")
+        if float(self.weather_timeout_s) <= 0:
+            raise ConfigurationError("WEATHER_TIMEOUT_S must be greater than zero.")
+        if not 0 <= int(self.weather_retries) <= 3:
+            raise ConfigurationError("WEATHER_RETRIES must be between 0 and 3.")
         if self.simulation_mode:
             self._validate_simulation_mode()
 
@@ -227,6 +256,24 @@ class Settings:
             sim_user=(env.get("MQTT_SIM_USER") or "sim").strip(),
             sim_password=(env.get("MQTT_SIM_PASSWORD") or "").strip(),
             sim_max_speed=_env_float(env, "SIM_MAX_SPEED", 60.0),
+            weather_enabled=_env_bool(env, "WEATHER_ENABLED", True),
+            weather_latitude=_env_float(
+                env, "LATITUDE", _env_float(env, "WEATHER_LATITUDE", 27.7172)
+            ),
+            weather_longitude=_env_float(
+                env, "LONGITUDE", _env_float(env, "WEATHER_LONGITUDE", 85.3240)
+            ),
+            weather_location_name=(
+                env.get("WEATHER_LOCATION_NAME") or "Project site"
+            ).strip(),
+            weather_cache_ttl_s=_env_float(env, "WEATHER_CACHE_TTL_S", 1800.0),
+            weather_stale_after_s=_env_float(env, "WEATHER_STALE_AFTER_S", 7200.0),
+            weather_timeout_s=_env_float(env, "WEATHER_TIMEOUT_S", 5.0),
+            weather_retries=_env_int(env, "WEATHER_RETRIES", 2),
+            weather_cache_path=resolve_db_path(
+                env.get("WEATHER_CACHE_PATH") or "data/weather_cache.json"
+            ),
+            weather_monitor_poll_s=_env_float(env, "WEATHER_MONITOR_POLL_S", 60.0),
         )
 
 
