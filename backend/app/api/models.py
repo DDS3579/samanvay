@@ -280,6 +280,9 @@ class UrgencyTrendResponse(ApiModel):
     slope: float | None = None
     slope_unit: str
     ttc_hours: float | None = None
+    source: str | None = None
+    model: str | None = None
+    forecast_generated_at: int | None = None
 
 
 class UrgencyWateringResponse(ApiModel):
@@ -509,6 +512,19 @@ class SimStartRequest(ApiModel):
 
 class SimSpeedRequest(ApiModel):
     speed: float
+
+
+class BenchRunRequest(ApiModel):
+    scenarios: list[str] | None = None
+    scenario: str | None = None
+    policies: list[str] | None = None
+    policy: str | None = None
+    seeds: list[int] | None = None
+    seed: int | None = None
+    duration_s: float | None = None
+    speed: float | None = None
+    rerun: bool = False
+    experiment_id: str | None = Field(default=None, min_length=1, max_length=80)
 
 
 class SimStatusResponse(ApiModel):
@@ -851,6 +867,70 @@ class ControlHistoryResponse(ApiModel):
 # =====================================
 
 
+class ForecastOutputResponse(ApiModel):
+    value: float | None = None
+    model: str = "none"
+    status: str = "unavailable"
+    clipped: bool = False
+    raw_value: float | None = None
+    bounds: dict[str, float] = Field(default_factory=dict)
+    warning: str | None = None
+    reason: str | None = None
+    fallback_reason: str | None = None
+
+
+class ForecastFarmResponse(ApiModel):
+    farm_id: str
+    configured: bool = True
+    deployment_status: str
+    status: str
+    status_reason: str | None = None
+    reasons: list[str] = Field(default_factory=list)
+    forecast_timestamp: int
+    last_input_timestamp: int | None = None
+    current_moisture: float | None = None
+    current_calibrated_moisture: float | None = None
+    moisture_unit: str = "%"
+    critical_threshold: float | None = None
+    wilt_threshold: float | None = None
+    m_min: float | None = None
+    target_moisture: float | None = None
+    predicted_moisture_30m: float | None = None
+    predicted_moisture_60m: float | None = None
+    forecast_30m: dict[str, Any] = Field(default_factory=dict)
+    forecast_60m: dict[str, Any] = Field(default_factory=dict)
+    ttc_hours: float | None = None
+    ttc_status: str = "unavailable"
+    ttc_reason: str | None = None
+    ttc_model: str | None = None
+    ttc_source: dict[str, Any] = Field(default_factory=dict)
+    selected_model: dict[str, str] = Field(default_factory=dict)
+    model_training_timestamp: int | None = None
+    model_version: str | None = None
+    validation_metrics: dict[str, Any] = Field(default_factory=dict)
+    training_provenance: dict[str, Any] = Field(default_factory=dict)
+    data_quality: dict[str, Any] = Field(default_factory=dict)
+    prediction_bounds: dict[str, float] = Field(default_factory=dict)
+    clipping_warning: bool = False
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ForecastResponse(ApiModel):
+    generated_at: int
+    active_pack: str
+    forecast_version: str
+    model_name: str
+    weather_available: bool = False
+    rain_probability_available: bool = False
+    feature_schema: list[str] = Field(default_factory=list)
+    rain_feature_schema: list[str] = Field(default_factory=list)
+    prediction_bounds: dict[str, float] = Field(default_factory=dict)
+    ttc_step_s: float = 300.0
+    ttc_horizon_h: float = 48.0
+    count: int = 0
+    farms: list[ForecastFarmResponse] = Field(default_factory=list)
+
+
 class ForecastProvenanceResponse(ApiModel):
     schema_version: str
     forecaster_implemented: bool = False
@@ -871,3 +951,182 @@ class ForecastProvenanceResponse(ApiModel):
     source: str
     model_name: str | None = None
     trained_at: str | None = None
+
+
+# =====================================
+# FORECAST EVALUATION AND EXPORT (S-18)
+# =====================================
+
+
+class ForecastSnapshotResponse(ApiModel):
+    id: str
+    farm_id: str
+    forecast_timestamp: int | None = None
+    target_timestamp: int | None = None
+    horizon_s: int
+    horizon_minutes: float
+    predicted_moisture: float
+    model_name: str
+    model_version: str | None = None
+    training_provenance: str
+    source_reading_timestamp: int | None = None
+    forecast_status: str
+    quality_status: str
+    source: str
+    actual_moisture: float | None = None
+    actual_timestamp: int | None = None
+    match_status: str
+    match_reason: str | None = None
+    match_distance_s: float | None = None
+    matched_at: int | None = None
+    created_at: int | None = None
+
+
+class ForecastSnapshotsResponse(ApiModel):
+    generated_at: int
+    count: int
+    counts: dict[str, int] = Field(default_factory=dict)
+    filters: dict[str, Any] = Field(default_factory=dict)
+    status: str
+    reason: str | None = None
+    snapshots: list[ForecastSnapshotResponse] = Field(default_factory=list)
+
+
+class ForecastEvaluationGroupResponse(ApiModel):
+    farm_id: str
+    horizon_s: int
+    horizon_minutes: float
+    training_provenance: str
+    source: str
+    model_name: str
+    model_version: str | None = None
+    sample_count: int = 0
+    mae: float | None = None
+    r2: float | None = None
+    interval_start: int | None = None
+    interval_end: int | None = None
+    status: str = "unavailable"
+    reason: str | None = None
+
+
+class ForecastOfflineValidationResponse(ApiModel):
+    farm_id: str
+    horizon_s: int
+    horizon_minutes: float
+    model_name: str
+    model_version: str | None = None
+    training_provenance: str
+    evaluation_source: str
+    sample_count: int = 0
+    mae: float | None = None
+    r2: float | None = None
+    interval_start: int | None = None
+    interval_end: int | None = None
+    persistence_baseline: dict[str, Any] | None = None
+    trained_at: str | None = None
+    status: str = "available"
+
+
+class WeatherResponse(ApiModel):
+    provider: str
+    enabled: bool = True
+    location: dict[str, Any] = Field(default_factory=dict)
+    coordinates: dict[str, Any] = Field(default_factory=dict)
+    latitude: float | None = None
+    longitude: float | None = None
+    timezone: str
+    timezone_abbreviation: str | None = None
+    utc_offset_seconds: int | None = None
+    provider_status: str
+    status: str
+    cache_age_s: float | None = None
+    cache_ttl_s: float
+    stale_after_s: float
+    last_successful_fetch: int | None = None
+    last_successful_fetch_iso: str | None = None
+    last_attempted_fetch: int | None = None
+    last_attempted_fetch_iso: str | None = None
+    error_reason: str | None = None
+    error_category: str | None = None
+    error_message: str | None = None
+    hourly: list[dict[str, Any]] = Field(default_factory=list)
+    current: dict[str, Any] | None = None
+    derived_rain_feature: dict[str, Any] = Field(default_factory=dict)
+    feature: dict[str, Any] = Field(default_factory=dict)
+    attribution: str
+    source: str
+    simulated: bool = False
+    generated_at: int
+
+
+class ReservoirForecastResponse(ApiModel):
+    version: str
+    method: str
+    reservoir_id: str
+    generated_at: int
+    generated_at_iso: str | None = None
+    last_update: int
+    last_update_iso: str | None = None
+    status: str
+    available: bool
+    trustworthy: bool
+    reason: str | None = None
+    reason_code: str | None = None
+    reason_detail: str | None = None
+    configuration_error: str | None = None
+    reserve_floor_pct: float | None = None
+    reserve_floor_source: str | None = None
+    reserve_floor: dict[str, Any] = Field(default_factory=dict)
+    horizon_h: float
+    window_minutes: float
+    current_level_pct: float | None = None
+    current_level_timestamp: int | None = None
+    current_level_iso: str | None = None
+    input_timestamp: int | None = None
+    input_age_s: float | None = None
+    input_timestamps: list[int] = Field(default_factory=list)
+    data_quality: str
+    stale: bool
+    sample_count: int
+    observation_window_s: float
+    observation_span_s: float
+    rate_unit: str
+    depletion_rate_pp_per_hour: float | None = None
+    net_depletion_rate_pp_per_hour: float | None = None
+    net_depletion_rate_unit: str
+    depletion_rate: float | None = None
+    litres_per_hour: float | None = None
+    volume_basis: str
+    volume_mapping: dict[str, Any] = Field(default_factory=dict)
+    time_to_floor_hours: float | None = None
+    estimated_hours_to_reserve_floor: float | None = None
+    crossing_timestamp: int | None = None
+    crossing_timestamp_iso: str | None = None
+    crossing_iso: str | None = None
+    horizon_exceeded: bool = False
+    confidence: str
+    residual_mad_pp: float | None = None
+    trend_unstable: bool = False
+    predicts_reserve_breach: bool = False
+    predicts_reserve_floor_breach: bool = False
+    predicts_reserve_breach_before_refill: bool = False
+    drought_decision: bool = False
+    decision_reason: str | None = None
+    no_known_refill: bool = False
+    drought: dict[str, Any] | None = None
+    expected_refill: dict[str, Any] = Field(default_factory=dict)
+    replenishment: dict[str, Any] = Field(default_factory=dict)
+    pump: dict[str, Any] = Field(default_factory=dict)
+    sampling: dict[str, Any] = Field(default_factory=dict)
+
+
+class ForecastEvaluationResponse(ApiModel):
+    generated_at: int
+    status: str
+    reason: str | None = None
+    counts: dict[str, int] = Field(default_factory=dict)
+    matching: dict[str, Any] | None = None
+    filters: dict[str, Any] = Field(default_factory=dict)
+    groups: list[ForecastEvaluationGroupResponse] = Field(default_factory=list)
+    matches: list[ForecastSnapshotResponse] = Field(default_factory=list)
+    offline_validation: list[ForecastOfflineValidationResponse] = Field(default_factory=list)

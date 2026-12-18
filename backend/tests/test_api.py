@@ -118,7 +118,15 @@ def test_routers_are_registered_once(settings, db):
         "/api/control/kill-switch/release",
         "/api/control/drought/deactivate",
         "/api/control/history",
+        "/api/forecast/reservoir",
+        "/api/forecast",
         "/api/forecast/provenance",
+        "/api/forecast/snapshots",
+        "/api/forecast/evaluation",
+        "/api/forecast/export",
+        "/api/weather",
+        "/api/bench/run",
+        "/api/bench/results",
         "/api/sim/status",
         "/api/sim/scenarios",
         "/api/sim/start",
@@ -279,9 +287,9 @@ def test_state_reports_unimplemented_intelligence(settings, db):
         body = client.get("/api/state").json()
 
     unavailable = {"available": False, "reason": "not_implemented"}
-    assert body["intelligence"]["forecast"] == unavailable
-    # S-10 added the urgency engine, so only its flag is now available.
+    # S-10 and S-17 added the urgency engine and forecaster.
     assert body["intelligence"]["urgency"] == {"available": True, "reason": None}
+    assert body["intelligence"]["forecast"] == {"available": True, "reason": None}
     assert body["intelligence"]["decision"] == unavailable
     assert body["intelligence"]["alerts"] == unavailable
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -18,6 +19,7 @@ from backend.app.api.models import MqttSnapshot
 from backend.app.api.routes_alerts import router as alerts_router
 from backend.app.api.routes_allocation import router as allocation_router
 from backend.app.api.routes_analytics import router as analytics_router
+from backend.app.api.routes_bench import router as bench_router
 from backend.app.api.routes_calibrations import router as calibrations_router
 from backend.app.api.routes_commands import router as commands_router
 from backend.app.api.routes_control import router as control_router
@@ -26,6 +28,7 @@ from backend.app.api.routes_safety import router as safety_router
 from backend.app.api.routes_sim import router as sim_router
 from backend.app.api.routes_state import router as state_router
 from backend.app.api.routes_urgency import router as urgency_router
+from backend.app.api.routes_weather import router as weather_router
 from backend.app.api.ws import router as ws_router
 from backend.app.calibration_service import CalibrationService
 from backend.app.config import (
@@ -37,6 +40,11 @@ from backend.app.config import (
 from backend.app.control_service import ControlService, PersistentSafetyStateProvider
 from backend.app.db import Database
 from backend.app.event_bus import EventManager
+from backend.app.forecast.reservoir import (
+    ReservoirForecastMonitor,
+    ReservoirForecastService,
+)
+from backend.app.forecast.service import ForecastRetrainMonitor, ForecastService
 from backend.app.ingest import IngestService
 from backend.app.logging_setup import configure_logging
 from backend.app.mqtt_bridge import MqttBridge
@@ -44,6 +52,8 @@ from backend.app.safety_service import SafetyService, provenance_from_hardware
 from backend.app.simulation_service import SimulationService
 from backend.app.state import WorldState
 from backend.app.urgency_service import UrgencyService
+from backend.app.weather.open_meteo import OpenMeteoProvider
+from backend.app.weather.service import WeatherService
 
 LOG = logging.getLogger("samanvay.app")
 
@@ -81,6 +91,12 @@ def create_app(
         app.state.actuation = None
         app.state.command_monitor = None
         app.state.simulation = None
+        app.state.forecast = None
+        app.state.forecast_monitor = None
+        app.state.weather = None
+        app.state.weather_task = None
+        app.state.reservoir_forecast = None
+        app.state.reservoir_forecast_monitor = None
         app.state.forecast_provenance = None
 
         try:
@@ -136,12 +152,70 @@ def create_app(
         app.state.event_manager = manager
         await manager.start()
 
+        # S-19: live Open-Meteo weather is an external provider, separate from
+        # the simulator. Tests never call the network or load the runtime cache.
+        weather_provider = None
+        weather_disabled_reason = None
+        if not active_settings.weather_enabled:
+            weather_disabled_reason = "WEATHER_DISABLED"
+        elif active_settings.app_env == "test":
+            weather_disabled_reason = "WEATHER_DISABLED_IN_TEST"
+        else:
+            weather_provider = OpenMeteoProvider(
+                latitude=active_settings.weather_latitude,
+                longitude=active_settings.weather_longitude,
+                timeout_s=active_settings.weather_timeout_s,
+            )
+        weather = WeatherService(
+            latitude=active_settings.weather_latitude,
+            longitude=active_settings.weather_longitude,
+            location_name=active_settings.weather_location_name,
+            provider=weather_provider,
+            events=manager,
+            cache_path=(
+                active_settings.weather_cache_path
+                if active_settings.app_env != "test"
+                else None
+            ),
+            cache_ttl_s=active_settings.weather_cache_ttl_s,
+            stale_after_s=active_settings.weather_stale_after_s,
+            retries=active_settings.weather_retries,
+            monitor_poll_s=active_settings.weather_monitor_poll_s,
+            disabled_reason=weather_disabled_reason,
+        )
+        app.state.weather = weather
+
+        # S-17: forecaster predicts only. Its model artifacts live on disk and
+        # retraining runs in a background monitor, never on page load.
+        forecast = ForecastService(
+            db,
+            state,
+            events=manager,
+            hardware=active_settings.hardware,
+            weather=weather,
+        )
+        app.state.forecast = forecast
+        app.state.forecast_provenance = forecast.provenance
+        state.set_forecast_available(True)
+
+        # S-20: reservoir forecast reads calibrated telemetry and command history.
+        # It predicts only and never issues pump commands.
+        reservoir_forecast = ReservoirForecastService(
+            db,
+            state,
+            events=manager,
+            hardware=active_settings.hardware,
+        )
+        app.state.reservoir_forecast = reservoir_forecast
+
         # S-10: the engine is deterministic and reads existing S-08/S-09 data.
         urgency = UrgencyService(
             db,
             state,
             events=manager,
             hardware=active_settings.hardware,
+            forecast=forecast,
+            weather=weather,
         )
         app.state.urgency = urgency
         state.set_urgency_available(True)
@@ -227,8 +301,10 @@ def create_app(
             initialize_safe_defaults=active_settings.simulation_mode,
             initial_mode=active_settings.mode,
             provenance=provenance_from_hardware(active_settings.hardware),
+            forecast=reservoir_forecast,
         )
         app.state.control = control
+        reservoir_forecast.set_control(control)
         actuation.set_control_gate(control)
         allocation.set_control(control)
 
@@ -259,6 +335,19 @@ def create_app(
             )
             monitor.start()
             app.state.alert_monitor = monitor
+            if active_settings.app_env != "test":
+                weather_task = asyncio.create_task(weather.run_monitor())
+                app.state.weather_task = weather_task
+                forecast_monitor = ForecastRetrainMonitor(forecast)
+                forecast_monitor.start()
+                app.state.forecast_monitor = forecast_monitor
+                reservoir_forecast_monitor = ReservoirForecastMonitor(
+                    reservoir_forecast,
+                    interval_s=5.0,
+                    on_tick=lambda: (control.evaluate_drought(), allocation.refresh()),
+                )
+                reservoir_forecast_monitor.start()
+                app.state.reservoir_forecast_monitor = reservoir_forecast_monitor
 
         factory: BridgeFactory = bridge_factory or (lambda s, i: MqttBridge(s, i))
         try:
@@ -279,6 +368,20 @@ def create_app(
             command_monitor = app.state.command_monitor
             if command_monitor is not None:
                 command_monitor.stop()
+            weather_task = app.state.weather_task
+            if weather_task is not None:
+                await app.state.weather.stop_monitor()
+                weather_task.cancel()
+                try:
+                    await weather_task
+                except (asyncio.CancelledError, Exception):
+                    pass
+            forecast_monitor = app.state.forecast_monitor
+            if forecast_monitor is not None:
+                forecast_monitor.stop()
+            reservoir_forecast_monitor = app.state.reservoir_forecast_monitor
+            if reservoir_forecast_monitor is not None:
+                reservoir_forecast_monitor.stop()
             monitor = app.state.alert_monitor
             if monitor is not None:
                 monitor.stop()
@@ -320,6 +423,8 @@ def create_app(
     app.include_router(safety_router)
     app.include_router(control_router)
     app.include_router(forecast_router)
+    app.include_router(weather_router)
+    app.include_router(bench_router)
     app.include_router(sim_router)
     app.include_router(ws_router)
     return app
