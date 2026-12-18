@@ -585,7 +585,18 @@ def test_seed_streams_are_stable_and_independent():
 def test_all_five_scenarios_load_and_define_provenance():
     scenarios = list_scenarios()
     ids = {item["id"] for item in scenarios}
-    assert ids == {"normal_week", "drought", "heatwave", "rain_forecast", "sensor_failure"}
+    assert ids == {
+        "normal_week",
+        "drought",
+        "heatwave",
+        "rain_forecast",
+        "sensor_failure",
+        "reservoir_depletion",
+        "reservoir_drought",
+        "reservoir_refill",
+        "reservoir_no_consumption",
+        "reservoir_sensor_failure",
+    }
     for item in scenarios:
         assert item["provenance"] == "SIMULATED"
         assert item["active_farms"] == ["farm_a", "farm_b"]

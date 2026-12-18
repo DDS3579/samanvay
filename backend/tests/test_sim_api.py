@@ -113,7 +113,7 @@ def test_simulation_service_controls_and_validates(tmp_path):
     events = Events()
     service = make_service(tmp_path, events)
     try:
-        assert len(service.scenarios()) == 5
+        assert len(service.scenarios()) == 10
         with pytest.raises(SimulationError) as excinfo:
             service.start("does_not_exist")
         assert excinfo.value.code == "INVALID_SCENARIO"
@@ -300,13 +300,18 @@ def test_simulation_api_full_lifecycle_uses_isolated_database(tmp_path):
             scenarios = client.get("/api/sim/scenarios")
             assert scenarios.status_code == 200
             body = scenarios.json()
-            assert body["count"] == 5
+            assert body["count"] == 10
             assert {item["id"] for item in body["scenarios"]} == {
                 "normal_week",
                 "drought",
                 "heatwave",
                 "rain_forecast",
                 "sensor_failure",
+                "reservoir_depletion",
+                "reservoir_drought",
+                "reservoir_refill",
+                "reservoir_no_consumption",
+                "reservoir_sensor_failure",
             }
             assert all(item["provenance"] == "SIMULATED" for item in body["scenarios"])
 

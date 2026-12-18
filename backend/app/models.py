@@ -375,3 +375,63 @@ class SafetyEvaluation(Base):
         Index("ix_safety_evaluations_node_outcome", "node_id", "outcome"),
         Index("ix_safety_evaluations_evaluated", "evaluated_at"),
     )
+
+
+class ForecastSnapshot(Base):
+    """Immutable forecast prediction captured from a forecasting cycle (S-18).
+
+    A snapshot is one farm/horizon prediction. Original prediction columns are
+    never rewritten; matching only attaches actual observation columns later.
+    Deterministic IDs and unique constraints stop dashboard refreshes from
+    creating duplicate records.
+    """
+
+    __tablename__ = "forecast_snapshots"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    farm_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    forecast_created_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, index=True
+    )
+    target_timestamp: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, index=True
+    )
+    horizon_s: Mapped[int] = mapped_column(Integer, nullable=False)
+    predicted_moisture: Mapped[float] = mapped_column(Float, nullable=False)
+    model_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    model_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    training_provenance: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="UNKNOWN"
+    )
+    source_reading_timestamp: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
+    )
+    forecast_status: Mapped[str] = mapped_column(String(24), nullable=False)
+    quality_status: Mapped[str] = mapped_column(String(24), nullable=False)
+    source: Mapped[str] = mapped_column(String(24), nullable=False, default="unknown")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, default=utcnow
+    )
+
+    # Matching evidence is attached later; predicted columns never change.
+    actual_moisture: Mapped[float | None] = mapped_column(Float, nullable=True)
+    actual_timestamp: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    match_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="AWAITING_ACTUAL"
+    )
+    match_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    match_distance_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    matched_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "farm_id", "horizon_s", "target_timestamp",
+            name="uq_forecast_snapshot_target",
+        ),
+        UniqueConstraint(
+            "farm_id", "horizon_s", "actual_timestamp",
+            name="uq_forecast_snapshot_actual",
+        ),
+        Index("ix_forecast_snapshots_farm_created", "farm_id", "forecast_created_at"),
+        Index("ix_forecast_snapshots_match", "match_status", "target_timestamp"),
+    )

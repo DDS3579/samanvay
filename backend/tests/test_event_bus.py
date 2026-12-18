@@ -193,6 +193,8 @@ def test_event_type_count_is_exact():
         "safety_alert",
         "control_mode_changed",
         "drought_mode_changed",
+        "reservoir_forecast_update",
+        "weather_update",
         "kill_switch_activated",
         "kill_switch_released",
         "kill_switch_stop_update",

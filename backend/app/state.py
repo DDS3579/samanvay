@@ -135,6 +135,7 @@ class WorldState:
         self._nodes: dict[str, _Node] = self._build_registry()
         self._database_available = True
         self._urgency_available = False
+        self._forecast_available = False
 
     @classmethod
     def from_settings(cls, settings) -> WorldState:  # noqa: ANN001 - duck-typed settings
@@ -296,6 +297,11 @@ class WorldState:
         with self._lock:
             self._urgency_available = available
 
+    def set_forecast_available(self, available: bool) -> None:
+        """Advertise the S-17 forecaster. Results stay on /api/forecast."""
+        with self._lock:
+            self._forecast_available = available
+
     # ------------------------------------------------------------------
     # Snapshots
     # ------------------------------------------------------------------
@@ -337,7 +343,9 @@ class WorldState:
                     **_node_snapshot(reservoir_node, now).model_dump(),
                     metrics=_measurements(reservoir_node, now),
                 ),
-                intelligence=_intelligence(self._urgency_available),
+                intelligence=_intelligence(
+                    self._urgency_available, self._forecast_available
+                ),
             )
 
 
@@ -393,16 +401,23 @@ def _farm_snapshot(node: _Node, now: datetime) -> FarmSnapshot:
     )
 
 
-def _intelligence(urgency_available: bool = False) -> IntelligenceSnapshot:
+def _intelligence(
+    urgency_available: bool = False, forecast_available: bool = False
+) -> IntelligenceSnapshot:
     unavailable = FeatureAvailability(available=False, reason="not_implemented")
     urgency = (
         FeatureAvailability(available=True, reason=None)
         if urgency_available
         else unavailable
     )
+    forecast = (
+        FeatureAvailability(available=True, reason=None)
+        if forecast_available
+        else unavailable
+    )
     return IntelligenceSnapshot(
         decision=unavailable,
-        forecast=unavailable,
+        forecast=forecast,
         urgency=urgency,
         alerts=unavailable,
     )

@@ -32,6 +32,8 @@ consumers:
     target: 60
     critical: 25
     wilt: 25
+    # Soil drying asymptote (simulator/pack definition, not the wilt threshold).
+    m_min: 15.0
     sensitivity: 0.5
     pct_per_litre: 2.0
   - id: farm_b
@@ -39,6 +41,8 @@ consumers:
     target: 60
     critical: 25
     wilt: 25
+    # Soil drying asymptote (simulator/pack definition, not the wilt threshold).
+    m_min: 15.0
     sensitivity: 0.5
     pct_per_litre: 2.0
 

@@ -148,6 +148,7 @@ class SimulationRuntime:
         self.reservoir._publish = self._publish
         self._next_heartbeat_at = float(self.scenario.heartbeat_interval_s)
         self._reservoir_next_at = 0.0
+        self._reservoir_offline = False
         self._farm_next_at = {node_id: 0.0 for node_id in self.farms}
 
     def _reset_world(self) -> None:
@@ -338,6 +339,17 @@ class SimulationRuntime:
             }
             self._fault_events.append(entry)
             self._emit("sim_fault", entry)
+            fault = entry.get("fault") or {}
+            if (
+                fault.get("node_id") == "reservoir"
+                and fault.get("type") == "DROPPED_NODE"
+            ):
+                if entry.get("transition") == "injected":
+                    self._reservoir_offline = True
+                    self._publish_status("reservoir", "offline")
+                elif entry.get("transition") == "recovered":
+                    self._reservoir_offline = False
+                    self._publish_status("reservoir", "online")
 
         weather = self.weather_model.sample(elapsed, start_epoch_s=self.start_epoch_s)
         self.last_weather = weather
@@ -419,15 +431,16 @@ class SimulationRuntime:
         if elapsed + 1e-9 >= self._reservoir_next_at:
             while self._reservoir_next_at <= elapsed + 1e-9:
                 self._reservoir_next_at += self.scenario.reservoir_interval_s
-            payload, ok = self.reservoir.next_telemetry(
-                elapsed_s=elapsed, weather=weather, weather_model=self.weather_model
-            )
-            if ok and payload is not None:
-                self._publish(
-                    topics.telemetry_topic("reservoir"),
-                    payload,
-                    qos=topics.QOS_TELEMETRY,
+            if not self._reservoir_offline:
+                payload, ok = self.reservoir.next_telemetry(
+                    elapsed_s=elapsed, weather=weather, weather_model=self.weather_model
                 )
+                if ok and payload is not None:
+                    self._publish(
+                        topics.telemetry_topic("reservoir"),
+                        payload,
+                        qos=topics.QOS_TELEMETRY,
+                    )
 
     # ------------------------------------------------------------------
     # Introspection

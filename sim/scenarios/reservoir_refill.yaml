@@ -1,0 +1,73 @@
+# Samanvay S-20 simulation scenario (Scenario C: refill). SIMULATED.
+id: reservoir_refill
+name: Reservoir scheduled refill
+description: >-
+  SIMULATED reservoir drains then receives a configured scheduled refill.
+  The measured net trend changes and the forecast is recalculated.
+provenance: SIMULATED
+simulation_config_version: "1.0.0"
+duration_s: 28800
+seed: 2003
+default_speed: 60
+start_epoch_s: 1767225600
+active_farms: [farm_a, farm_b]
+farm_interval_s: 10
+reservoir_interval_s: 5
+heartbeat_interval_s: 5
+heartbeat_timeout_s: 60
+weather:
+  min_temp_c: 21.0
+  max_temp_c: 34.0
+  min_hour: 5.0
+  humidity_min_pct: 25.0
+  humidity_max_pct: 60.0
+  daily_variation_c: 0.5
+  heatwaves: []
+  rain_events: []
+  forecasts: []
+reservoir:
+  capacity_l: 500.0
+  initial_volume_l: 200.0
+  constant_refill_lps: 0.0
+  refill_events:
+    - start_s: 3600
+      duration_s: 3600
+      rate_lps: 0.10
+      source: configured_schedule
+  rain_litres_per_mm: 0.0
+  sensor:
+    empty_distance_cm: 200.0
+    full_distance_cm: 20.0
+    noise_sigma_cm: 0.3
+farms:
+  farm_a:
+    initial_moisture_pct: 28.0
+    initial_soil_temp_c: 26.0
+    soil:
+      k_per_hour: 0.11
+      m_min: 15.0
+      pct_per_litre: 2.0
+      rain_gain_pct_per_hour_per_mm: 0.0
+    sensor:
+      dry_reference_raw: 3200
+      wet_reference_raw: 1200
+      noise_sigma_pct: 0.5
+    actuator:
+      flow_lps: 0.10
+      max_run_s: 60
+  farm_b:
+    initial_moisture_pct: 30.0
+    initial_soil_temp_c: 26.0
+    soil:
+      k_per_hour: 0.10
+      m_min: 15.0
+      pct_per_litre: 2.0
+      rain_gain_pct_per_hour_per_mm: 0.0
+    sensor:
+      dry_reference_raw: 3250
+      wet_reference_raw: 1250
+      noise_sigma_pct: 0.5
+    actuator:
+      flow_lps: 0.10
+      max_run_s: 60
+faults: []

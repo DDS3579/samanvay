@@ -13,7 +13,7 @@ import threading
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
 import yaml
@@ -422,11 +422,27 @@ class ControlService:
             "configured_drought_reserve_floor_l": row.configured_drought_reserve_floor_l,
             "critical_only": bool(row.active),
             "forecast_status": row.forecast_status,
+            "forecast_reason": (row.evidence or {}).get("forecast_reason"),
+            "forecast_decision_reason": (row.evidence or {}).get("forecast_decision_reason"),
             "operator_suppressed": bool(row.operator_suppressed),
             "deactivated_at": _epoch(row.deactivated_at),
             "deactivation_reason": row.deactivation_reason,
             "deactivation_actor": row.deactivation_actor,
         }
+
+    @staticmethod
+    def _with_forecast_context(
+        evidence: Any,
+        *,
+        status: str,
+        reason: Any,
+        decision_reason: Any,
+    ) -> dict[str, Any]:
+        updated = dict(evidence or {}) if isinstance(evidence, Mapping) else {}
+        updated["forecast_status"] = status
+        updated["forecast_reason"] = reason
+        updated["forecast_decision_reason"] = decision_reason
+        return updated
 
     def _kill_payload(
         self, row: KillSwitchState | None, stops: list[KillSwitchStopRequest]
@@ -689,8 +705,39 @@ class ControlService:
                         }
                     if not self._forecast_valid(forecast_payload):
                         row.forecast_status = "UNKNOWN"
+                        row.evidence = self._with_forecast_context(
+                            row.evidence,
+                            status="UNKNOWN",
+                            reason=forecast_payload.get("reason")
+                            or forecast_payload.get("reason_code")
+                            or "FORECAST_UNAVAILABLE",
+                            decision_reason="FORECAST_UNAVAILABLE",
+                        )
                         return self._drought_payload(row)
                     row.forecast_status = "AVAILABLE"
+                    row.evidence = self._with_forecast_context(
+                        row.evidence,
+                        status="AVAILABLE",
+                        reason=None,
+                        decision_reason=forecast_payload.get("decision_reason"),
+                    )
+                    if row.operator_suppressed:
+                        if reservoir.get("available") and reservoir.get("value") is not None:
+                            recovered = float(reservoir["value"]) >= float(threshold)
+                            fresh_after_release = False
+                            age = reservoir.get("age_seconds")
+                            if recovered and age is not None and row.deactivated_at is not None:
+                                sample_at = now - timedelta(seconds=float(age))
+                                fresh_after_release = sample_at > row.deactivated_at
+                            if recovered and fresh_after_release:
+                                row.operator_suppressed = False
+                                row.deactivation_reason = (
+                                    "Reservoir recovered to or above the activation threshold; "
+                                    "operator suppression cleared."
+                                )
+                                return self._drought_payload(row)
+                            return self._drought_payload(row)
+                        return self._drought_payload(row)
                     if not forecast_payload.get("predicts_reserve_breach_before_refill"):
                         return self._drought_payload(row)
                     if not reservoir.get("available"):
