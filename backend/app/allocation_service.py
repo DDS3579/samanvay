@@ -87,8 +87,28 @@ class AllocationService:
         urgency_payload = self.urgency.snapshot()
         if not urgency_payload.get("count"):
             urgency_payload = self.urgency.refresh()
+        return self.build_plan(urgency_payload=urgency_payload)
 
-        policy = load_allocation_policy(self.state.pack)
+    def build_plan(
+        self,
+        *,
+        urgency_payload: Mapping[str, Any],
+        now: float | None = None,
+        resource: ResourceState | None = None,
+        policy_override: Any | None = None,
+    ) -> dict[str, Any]:
+        """Run the real S-11 allocator for one explicit urgency input.
+
+        The graph arbiter uses this method with the frozen decision-cycle
+        snapshot, forecast and resource observation. ``preview()`` uses the same
+        method with the live resource-unavailable default, so there is only one
+        allocation implementation and one plan format.
+        """
+        policy = (
+            policy_override
+            if policy_override is not None
+            else load_allocation_policy(self.state.pack)
+        )
         drought_policy: dict[str, Any] | None = None
         if self.control is not None:
             drought_policy = self.control.drought_policy()
@@ -105,9 +125,9 @@ class AllocationService:
                 )
         consumers = self._consumers(urgency_payload)
         plan = allocate(
-            now=self._now(),
+            now=self._now() if now is None else now,
             policy=policy,
-            resource=self._resource_state(),
+            resource=resource if resource is not None else self._resource_state(),
             consumers=consumers,
         )
         payload = plan.as_dict()

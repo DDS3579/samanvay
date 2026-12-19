@@ -107,6 +107,7 @@ class WeatherService:
         retries: int = 2,
         monitor_poll_s: float = 60.0,
         disabled_reason: str | None = None,
+        intelligence_config: Any | None = None,
     ) -> None:
         if provider is None and disabled_reason is None:
             provider = OpenMeteoProvider(
@@ -133,6 +134,7 @@ class WeatherService:
         self.retries = max(0, int(retries))
         self.monitor_poll_s = max(0.05, float(monitor_poll_s))
         self.disabled_reason = disabled_reason
+        self.intelligence_config = intelligence_config
         self.forecast: WeatherForecastData | None = None
         self._source = "cache" if self._load_cache() else None
         self._last_success_at: float | None = (
@@ -304,7 +306,7 @@ class WeatherService:
         }
         hourly = [item.as_dict() for item in forecast.hourly] if forecast else []
         nearest = self._nearest_hourly(forecast, now_s) if forecast else None
-        return {
+        payload = {
             "provider": self.provider_name,
             "enabled": self.disabled_reason is None,
             "location": {
@@ -356,6 +358,18 @@ class WeatherService:
             "simulated": False,
             "generated_at": int(now_s),
         }
+        # S-22A: derive structured insights from the same normalized S-19 payload.
+        # No second provider is created and the S-19 feature above is unchanged.
+        from backend.app.weather.intelligence import analyze_weather_payload
+
+        intelligence = analyze_weather_payload(
+            payload,
+            now=now_s,
+            config=self.intelligence_config,
+        )
+        payload["weather_intelligence"] = intelligence
+        payload["insights"] = intelligence.get("insights", [])
+        return payload
 
     @staticmethod
     def _nearest_hourly(forecast: WeatherForecastData, now: float) -> dict[str, Any] | None:
