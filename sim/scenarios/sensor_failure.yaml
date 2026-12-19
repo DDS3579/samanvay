@@ -26,6 +26,14 @@ weather:
   heatwaves: []
   rain_events: []
   forecasts: []
+  # S-22A simulated stale and unavailable forecast states.
+  forecast_states:
+    - start_s: 36000
+      duration_s: 3600
+      status: STALE
+    - start_s: 108000
+      duration_s: 1800
+      status: UNAVAILABLE
 reservoir:
   capacity_l: 500.0
   initial_volume_l: 300.0

@@ -28,7 +28,12 @@ weather:
     - start_s: 259200
       duration_s: 1800
       intensity_mm_per_hour: 2.0
-  forecasts: []
+  # Approaching low-probability forecast before the actual event at 259200 s.
+  forecasts:
+    - start_s: 252000
+      duration_s: 7200
+      probability_pct: 65.0
+      expected_mm_per_hour: 1.2
 reservoir:
   capacity_l: 500.0
   initial_volume_l: 350.0

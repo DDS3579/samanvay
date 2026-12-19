@@ -18,7 +18,7 @@ from sim.engine.reservoir import ReservoirConfig
 from sim.engine.sensor import ReservoirSensorConfig, SoilSensorConfig
 from sim.engine.soil import SoilModel
 from sim.engine.tank import RefillEvent
-from sim.engine.weather import Heatwave, RainEvent, RainForecast, WeatherConfig
+from sim.engine.weather import ForecastState, Heatwave, RainEvent, RainForecast, WeatherConfig
 
 SCENARIO_DIR = Path(__file__).resolve().parent / "scenarios"
 SIMULATION_CONFIG_VERSION = "1.0.0"
@@ -101,6 +101,13 @@ class RainForecastSettings(_Strict):
     start_s: float = Field(ge=0.0)
     duration_s: float = Field(gt=0.0)
     probability_pct: float = Field(ge=0.0, le=100.0)
+    expected_mm_per_hour: float = Field(default=0.0, ge=0.0)
+
+
+class ForecastStateSettings(_Strict):
+    start_s: float = Field(ge=0.0)
+    duration_s: float = Field(gt=0.0)
+    status: Literal["STALE", "UNAVAILABLE"]
 
 
 class WeatherSettings(_Strict):
@@ -113,6 +120,8 @@ class WeatherSettings(_Strict):
     heatwaves: list[HeatwaveSettings] = Field(default_factory=list)
     rain_events: list[RainEventSettings] = Field(default_factory=list)
     forecasts: list[RainForecastSettings] = Field(default_factory=list)
+    forecast_states: list[ForecastStateSettings] = Field(default_factory=list)
+    forecast_hours: int = Field(default=48, ge=6, le=240)
 
 
 class FaultSettings(_Strict):
@@ -221,9 +230,19 @@ class Scenario:
                     start_s=item.start_s,
                     duration_s=item.duration_s,
                     probability_pct=item.probability_pct,
+                    expected_mm_per_hour=item.expected_mm_per_hour,
                 )
                 for item in settings.weather.forecasts
             ),
+            forecast_states=tuple(
+                ForecastState(
+                    start_s=item.start_s,
+                    duration_s=item.duration_s,
+                    status=item.status,
+                )
+                for item in settings.weather.forecast_states
+            ),
+            forecast_hours=settings.weather.forecast_hours,
             provenance="simulated",
         )
         reservoir = settings.reservoir

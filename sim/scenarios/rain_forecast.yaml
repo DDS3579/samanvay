@@ -29,10 +29,22 @@ weather:
     - start_s: 86400
       duration_s: 3600
       intensity_mm_per_hour: 6.0
+  # S-22A synthetic hourly forecast windows (separate from actual rain at 86400 s).
+  # 0-6 h: high probability with expected amount. 18-21 h: approaching window.
+  # Forecast changes over simulation time and is never treated as actual rain.
   forecasts:
     - start_s: 0
-      duration_s: 3600
+      duration_s: 21600
       probability_pct: 80.0
+      expected_mm_per_hour: 2.5
+    - start_s: 64800
+      duration_s: 10800
+      probability_pct: 75.0
+      expected_mm_per_hour: 3.0
+    - start_s: 86400
+      duration_s: 3600
+      probability_pct: 10.0
+      expected_mm_per_hour: 0.0
 reservoir:
   capacity_l: 500.0
   initial_volume_l: 320.0

@@ -462,6 +462,20 @@ class SimulationRuntime:
             for node_id, farm in self.farms.items()
         }
         weather = self.last_weather
+        forecast = self.weather_model.forecast_payload(
+            elapsed_s=self.clock.elapsed,
+            now_epoch=self.clock.now,
+            start_epoch_s=self.start_epoch_s,
+            scenario_id=self.scenario.id,
+        )
+        weather_payload = {
+            **forecast,
+            "air_temp_c": weather.air_temp_c,
+            "humidity_pct": weather.humidity_pct,
+            "rain_mm_per_hour": weather.rain_mm_per_hour,
+            "heatwave": weather.heatwave,
+            "forecast_probability_pct": weather.forecast_probability_pct,
+        }
         return {
             "provenance": PROVENANCE,
             "simulation_only": True,
@@ -486,13 +500,7 @@ class SimulationRuntime:
                 "level_pct": round(self.reservoir.tank.level_pct, 3),
                 "geometry": self.scenario.reservoir.sensor.geometry,
             },
-            "weather": {
-                "air_temp_c": weather.air_temp_c,
-                "humidity_pct": weather.humidity_pct,
-                "rain_mm_per_hour": weather.rain_mm_per_hour,
-                "heatwave": weather.heatwave,
-                "forecast_probability_pct": weather.forecast_probability_pct,
-            },
+            "weather": weather_payload,
             "simulation_config_version": self.scenario.settings.simulation_config_version,
         }
 
