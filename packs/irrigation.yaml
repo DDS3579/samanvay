@@ -78,6 +78,38 @@ policy:
     high: 0.9
   # Allocation policy (S-11). Illustrative values, not a hardware calibration.
   min_dose_l: 1.0
+  # S-22A weather-intelligence thresholds (configurable; not crop-specific).
+
+  weather_intelligence:
+
+    rainfall_probability_pct: 60
+
+    high_rainfall_probability_pct: 80
+
+    meaningful_precipitation_mm_6h: 1.0
+
+    high_precipitation_mm_6h: 8.0
+
+    low_rainfall_probability_pct: 25
+
+    low_rainfall_mm_24h: 0.5
+
+    temperature_rise_c: 4.0
+
+    temperature_drop_c: 4.0
+
+    heat_temperature_c: 35.0
+
+    severe_heat_temperature_c: 40.0
+
+    trend_window_hours: 6
+
+    heat_window_hours: 12
+
+    insight_validity_hours: 6
+
+    rain_probability_change_pct: 20.0
+
   safety:
     soak_min: 20
     max_concurrent: 2

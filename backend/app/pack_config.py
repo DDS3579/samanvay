@@ -35,7 +35,7 @@ class ResourcePolicy:
 def _safe_float(value: object) -> float | None:
     try:
         number = float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     return number if 0.0 <= number <= 100.0 else None
 
@@ -96,9 +96,7 @@ def load_urgency_policy(pack: str) -> UrgencyPolicy:
             error=error,
             source=f"packs/{pack}.yaml" if pack else None,
         )
-    policy = load_urgency_policy_data(
-        data, pack=(pack or "").strip(), source=f"packs/{pack}.yaml"
-    )
+    policy = load_urgency_policy_data(data, pack=(pack or "").strip(), source=f"packs/{pack}.yaml")
     if policy.error:
         LOG.warning("Urgency policy is unavailable: %s", policy.error)
     return policy
@@ -143,7 +141,7 @@ def load_command_policy(pack: str) -> CommandPolicy:
     raw = safety.get("max_command_duration_s") if isinstance(safety, dict) else None
     try:
         value = float(raw)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return CommandPolicy(
             pack=(pack or "").strip(),
             error="Pack has no policy.safety.max_command_duration_s.",
@@ -160,11 +158,31 @@ def load_command_policy(pack: str) -> CommandPolicy:
     )
 
 
+@lru_cache(maxsize=8)
+def load_weather_intelligence_config(pack: str):
+    """Load S-22A weather-intelligence thresholds from `policy.weather_intelligence`."""
+    from backend.app.weather.intelligence import config_from_mapping
+
+    active = (pack or "").strip()
+    data, error = _read_pack(active)
+    if data is None:
+        return config_from_mapping(None, pack=active, source="defaults", error=error)
+    policy = data.get("policy") if isinstance(data, dict) else None
+    section = policy.get("weather_intelligence") if isinstance(policy, dict) else None
+    config = config_from_mapping(
+        section, pack=active, source=f"packs/{active}.yaml:policy.weather_intelligence"
+    )
+    if config.error:
+        LOG.warning("Weather-intelligence configuration issue: %s", config.error)
+    return config
+
+
 def clear_cache() -> None:
     load_resource_policy.cache_clear()
     load_urgency_policy.cache_clear()
     load_allocation_policy.cache_clear()
     load_command_policy.cache_clear()
+    load_weather_intelligence_config.cache_clear()
 
 
 def pack_path(pack: str) -> Path:
