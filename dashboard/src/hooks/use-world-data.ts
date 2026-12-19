@@ -22,6 +22,8 @@ import {
 import { createWorldStream } from "@/lib/realtime";
 import {
   isAckEvent,
+  isAgentAdviceEvent,
+  isAgentDecisionEvent,
   isAlertEvent,
   isAllocationPreview,
   isCommandRecord,
@@ -37,6 +39,7 @@ import type {
   HealthResponse,
   NodeListResponse,
 } from "@/lib/types";
+import { useAgentsStore } from "@/store/useAgentsStore";
 import { useAlertsStore } from "@/store/useAlertsStore";
 import { useAllocationStore } from "@/store/useAllocationStore";
 import { useCommandsStore } from "@/store/useCommandsStore";
@@ -95,6 +98,7 @@ export function useWorldData() {
       }
 
       try {
+        const agentsRequest = useAgentsStore.getState().load();
         const readingsRequest = fetchReadings({ limit: 100 }, signal).then(
           (readings) => ({ readings }),
           (error: unknown) => ({ error }),
@@ -170,6 +174,7 @@ export function useWorldData() {
           reservoirForecastRequest,
           weatherRequest,
         ]);
+        await agentsRequest;
         if (disposed || signal.aborted) {
           return;
         }
@@ -262,6 +267,7 @@ export function useWorldData() {
         useControlStore.getState().setError("Control state could not be loaded");
         useReservoirForecastStore.getState().setError("Reservoir forecast could not be loaded");
         useWeatherStore.getState().setError("Weather could not be loaded");
+        useAgentsStore.getState().setError("Agent graph status could not be loaded");
       }
     };
 
@@ -375,6 +381,20 @@ export function useWorldData() {
                 "[samanvay ws] Ignored malformed weather_update event",
                 envelope,
               );
+            }
+            break;
+          case "decision":
+            if (isAgentDecisionEvent(envelope.data)) {
+              useAgentsStore.getState().applyDecisionEvent(envelope.data);
+            } else {
+              console.debug("[samanvay ws] Ignored malformed decision event", envelope);
+            }
+            break;
+          case "advice_new":
+            if (isAgentAdviceEvent(envelope.data)) {
+              useAgentsStore.getState().applyAdviceEvent(envelope.data);
+            } else {
+              console.debug("[samanvay ws] Ignored malformed advice_new event", envelope);
             }
             break;
           case "control_mode_changed":

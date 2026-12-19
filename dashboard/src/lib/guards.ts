@@ -1,5 +1,7 @@
 import type {
   AckEventData,
+  AgentAdviceEventData,
+  AgentDecisionEventData,
   AlertEventData,
   AllocationEventData,
   CommandEventData,
@@ -412,4 +414,31 @@ export function isAckEvent(value: unknown): value is AckEventData {
     typeof value.pump_on === "boolean" &&
     (value.reason === undefined || typeof value.reason === "string" || value.reason === null)
   );
+}
+
+export function isAgentDecisionEvent(value: unknown): value is AgentDecisionEventData {
+  if (!isRecord(value)) return false;
+  if (typeof value.cycle_id !== "string" || value.cycle_id.length === 0) return false;
+  if (typeof value.status !== "string") return false;
+  if (!["running", "completed", "partial", "failed", "busy"].includes(value.status)) {
+    return false;
+  }
+  if (value.status === "running") {
+    return (
+      value.active_node === undefined ||
+      value.active_node === null ||
+      typeof value.active_node === "string"
+    );
+  }
+  if (value.world !== undefined && value.world !== null && !isRecord(value.world)) {
+    return false;
+  }
+  return true;
+}
+
+export function isAgentAdviceEvent(value: unknown): value is AgentAdviceEventData {
+  if (!isRecord(value)) return false;
+  if (typeof value.cycle_id !== "string" || value.cycle_id.length === 0) return false;
+  if (!isRecord(value.advice)) return false;
+  return Array.isArray(value.advice.items);
 }

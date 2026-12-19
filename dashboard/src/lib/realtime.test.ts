@@ -121,7 +121,7 @@ describe("createWorldStream", () => {
     expect(onEvent).toHaveBeenCalledTimes(1);
 
     // Unknown and malformed events are dropped, not thrown.
-    FakeSocket.instances[1].message(JSON.stringify({ event_id: 3, event: "decision", timestamp: 1, data: {} }));
+    FakeSocket.instances[1].message(JSON.stringify({ event_id: 3, event: "unknown_event", timestamp: 1, data: {} }));
     FakeSocket.instances[1].message("{broken");
     expect(onEvent).toHaveBeenCalledTimes(1);
 

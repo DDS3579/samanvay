@@ -570,6 +570,50 @@ export function startBenchRun(body: BenchRunBody, signal?: AbortSignal) {
   );
 }
 
+// =====================================
+// AGENT GRAPH (S-22)
+// =====================================
+
+export function fetchAgentStatus(signal?: AbortSignal) {
+  return getJson<import("@/lib/types").AgentGraphStatus>("/api/agents/status", signal);
+}
+
+export interface AgentDecisionsQuery {
+  limit?: number;
+  status?: string;
+  mode?: string;
+}
+
+export function fetchAgentDecisions(query: AgentDecisionsQuery = {}, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  params.set("limit", String(query.limit ?? 50));
+  if (query.status) params.set("status", query.status);
+  if (query.mode) params.set("mode", query.mode);
+  return getJson<import("@/lib/types").AgentDecisionListResponse>(
+    `/api/agents/decisions?${params.toString()}`,
+    signal,
+  );
+}
+
+export function fetchAgentDecision(cycleId: string, signal?: AbortSignal) {
+  return getJson<import("@/lib/types").AgentDecisionRecord>(
+    `/api/agents/decisions/${encodeURIComponent(cycleId)}`,
+    signal,
+  );
+}
+
+export function runAgentCycle(
+  body: { trigger?: string; cycle_id?: string } = {},
+  signal?: AbortSignal,
+) {
+  return sendJson<import("@/lib/types").AgentDecisionRecord>(
+    "POST",
+    "/api/agents/run",
+    body,
+    signal,
+  );
+}
+
 export function fetchReadings(query: ReadingsQuery = {}, signal?: AbortSignal) {
   const params = new URLSearchParams();
   if (query.nodeId) {

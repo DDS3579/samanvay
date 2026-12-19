@@ -157,6 +157,8 @@ export const IMPLEMENTED_EVENTS = [
   "kill_switch_activated",
   "kill_switch_released",
   "kill_switch_stop_update",
+  "decision",
+  "advice_new",
 ] as const;
 
 export type ImplementedEventName = (typeof IMPLEMENTED_EVENTS)[number];
@@ -1070,6 +1072,103 @@ export interface WeatherRainFeature {
   note?: string;
 }
 
+export interface WeatherInsight {
+  id: string;
+  type: string;
+  severity: string;
+  created_at: number;
+  valid_from: number;
+  valid_until: number;
+  expires_at: number;
+  location: Record<string, unknown>;
+  supporting_timestamps: number[];
+  evidence: Record<string, unknown>;
+  units: Record<string, string>;
+  source: string;
+  provider: string;
+  provenance: string;
+  simulated: boolean;
+  freshness: Record<string, unknown>;
+  confidence: Record<string, unknown>;
+  evidence_quality: string;
+  summary: string;
+  reason_codes: string[];
+  status: string;
+}
+
+export interface WeatherProviderIssue {
+  type: string;
+  category: string;
+  severity: string;
+  summary: string;
+  provider: string;
+  provider_status: string;
+  reason: string;
+  is_weather_risk: boolean;
+}
+
+export interface WeatherRainfallIntelligence {
+  available: boolean;
+  outlook: string;
+  reason: string | null;
+  max_probability_6h_pct: number | null;
+  expected_precipitation_6h_mm: number | null;
+  expected_precipitation_12h_mm: number | null;
+  expected_precipitation_24h_mm: number | null;
+  max_probability_24h_pct?: number | null;
+  highest_probability_hours?: Array<{ timestamp: number; probability_pct: number }>;
+  rainfall_window?: {
+    available?: boolean;
+    start?: number;
+    start_iso?: string;
+    end?: number;
+    end_iso?: string;
+    duration_hours?: number;
+    max_probability_pct?: number | null;
+    expected_precipitation_mm?: number | null;
+    reason?: string;
+  };
+  low_rainfall_outlook?: boolean;
+  [key: string]: unknown;
+}
+
+export interface WeatherTemperatureIntelligence {
+  available: boolean;
+  current_c: number | null;
+  expected_6h_c: number | null;
+  expected_12h_c: number | null;
+  daily_min_c: number | null;
+  daily_max_c: number | null;
+  trend_6h_c: number | null;
+  trend_direction: string;
+  heat_conditions: boolean;
+  heat_threshold_c: number | null;
+  heat_window_max_c: number | null;
+  [key: string]: unknown;
+}
+
+export interface WeatherIntelligenceData {
+  schema_version?: string;
+  available: boolean;
+  status: string;
+  reason: string | null;
+  evaluated_at?: number;
+  location?: Record<string, unknown>;
+  provider?: string;
+  source?: string;
+  simulated?: boolean;
+  provenance?: string;
+  freshness?: Record<string, unknown>;
+  provider_issue?: WeatherProviderIssue | null;
+  thresholds?: Record<string, unknown>;
+  rainfall?: WeatherRainfallIntelligence;
+  temperature?: WeatherTemperatureIntelligence;
+  trends?: Array<Record<string, unknown>>;
+  insights?: WeatherInsight[];
+  evidence_quality?: string;
+  [key: string]: unknown;
+}
+
 export interface WeatherData {
   provider: string;
   enabled: boolean;
@@ -1105,6 +1204,8 @@ export interface WeatherData {
   source: string;
   simulated: boolean;
   generated_at: number;
+  weather_intelligence?: WeatherIntelligenceData;
+  insights?: WeatherInsight[];
 }
 
 export interface ReservoirForecast {
@@ -1420,4 +1521,255 @@ export interface BenchResultsResponse {
 export interface BenchRunStartResponse extends BenchExperimentSummary {
   non_blocking?: boolean;
   resource?: string;
+}
+
+// =====================================
+// AGENT GRAPH (S-22)
+// =====================================
+
+export type AgentProposalStatus = "valid" | "unavailable" | "rejected" | "error";
+
+export interface AgentProposalValues {
+  request_l?: number | null;
+  urgency?: number | null;
+  band?: string | null;
+  moisture_pct?: number | null;
+  air_temperature_c?: number | null;
+  humidity_pct?: number | null;
+  rain_probability_pct?: number | null;
+  [key: string]: unknown;
+}
+
+export interface AgentProposalRecord {
+  agent: string;
+  target_type: string;
+  target_id: string;
+  proposal_type: string;
+  proposed_values: AgentProposalValues;
+  reason_codes: string[];
+  evidence: Record<string, unknown>;
+  forecast_refs: Record<string, unknown>;
+  evidence_quality: string;
+  provenance: string;
+  timestamp: number;
+  status: AgentProposalStatus | string;
+  recommendation?: string | null;
+  validation_errors: string[];
+}
+
+export interface AgentNodeResult {
+  node: string;
+  status: string;
+  started_at: number;
+  duration_ms: number;
+  summary: Record<string, unknown>;
+  error?: string | null;
+}
+
+export interface AgentGraphError {
+  node: string;
+  code: string;
+  message: string;
+}
+
+export interface AgentPlanConsumer {
+  node_id: string;
+  allocated?: boolean;
+  eligible?: boolean;
+  reason?: string | null;
+  detail?: string | null;
+  limiting_constraint?: string | null;
+  allocated_litres?: number | null;
+  requested_litres?: number | null;
+  proposed_runtime_s?: number | null;
+  urgency_score?: number | null;
+  urgency_status?: string | null;
+  priority_rank?: number | null;
+  [key: string]: unknown;
+}
+
+export interface AgentPlanRecord {
+  plan_id?: string | null;
+  status?: string | null;
+  execution_status?: string | null;
+  allocator_version?: string | null;
+  pack?: string | null;
+  generated_at?: number | null;
+  constraints?: string[];
+  consumers?: AgentPlanConsumer[];
+  summary?: Record<string, number | null>;
+  budget?: Record<string, unknown> | null;
+  resource?: Record<string, unknown> | null;
+  [key: string]: unknown;
+}
+
+export interface AgentSafetyEvaluation {
+  cmd_id: string;
+  node_id: string;
+  requested_duration_s?: number | null;
+  approved_duration_s?: number | null;
+  safety_outcome: string;
+  failed_rule_ids?: string[];
+  reason_codes?: string[];
+  warnings?: string[];
+  evaluation_id?: string | null;
+  control_allowed?: boolean;
+  control_code?: string | null;
+  control_detail?: string | null;
+  dispatch_eligible?: boolean;
+  rule_results?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
+}
+
+export interface AgentSafetyResult {
+  status: string;
+  plan_id?: string | null;
+  reason?: string | null;
+  gateway?: string;
+  evaluations?: AgentSafetyEvaluation[];
+  counts?: Record<string, number>;
+  off_semantics?: string;
+  [key: string]: unknown;
+}
+
+export interface AgentCommandOutcome {
+  cmd_id: string;
+  node_id: string;
+  actuator?: string;
+  command?: string;
+  duration_s?: number | null;
+  lifecycle_status: string;
+  dispatched: boolean;
+  confirmed_complete: boolean;
+  acknowledged?: boolean;
+  last_ack_state?: string | null;
+  retry_count?: number;
+  dispatch_attempts?: number;
+  simulation_only?: boolean;
+  execution_status?: string;
+  safety_outcome?: string | null;
+  safety_evaluation_id?: string | null;
+  failure_reason?: string | null;
+  blocked_class?: string | null;
+  control_code?: string | null;
+  source?: string;
+  [key: string]: unknown;
+}
+
+export interface AgentExplanation {
+  source: string;
+  llm_enabled?: boolean;
+  system: string;
+  farms?: Array<Record<string, unknown>>;
+  safety?: Array<Record<string, unknown>>;
+  context?: Record<string, unknown>;
+}
+
+export interface AgentAdvicePayload {
+  source?: string;
+  items: Array<Record<string, unknown>>;
+  note?: string;
+}
+
+export interface AgentDecisionRecord {
+  cycle_id: string;
+  trigger: string;
+  status: string;
+  started_at: number;
+  observed_at?: number | null;
+  executed_at?: number | null;
+  finished_at?: number | null;
+  duration_ms?: number | null;
+  active_node?: string | null;
+  mode?: string | null;
+  provenance?: string;
+  snapshot_ref?: string | null;
+  world?: WorldSnapshot | null;
+  resource?: Record<string, unknown>;
+  forecast?: Record<string, unknown>;
+  weather_intelligence?: Record<string, unknown>;
+  weather_insights?: Array<Record<string, unknown>>;
+  weather_adjustment?: Record<string, unknown>;
+  policy?: Record<string, unknown>;
+  urgency?: Record<string, unknown>;
+  proposals?: AgentProposalRecord[];
+  plan?: AgentPlanRecord | null;
+  safety?: AgentSafetyResult | null;
+  commands?: AgentCommandOutcome[];
+  explanation?: AgentExplanation | null;
+  advice?: AgentAdvicePayload | null;
+  node_results?: AgentNodeResult[];
+  errors?: AgentGraphError[];
+  already_recorded?: boolean;
+}
+
+export interface AgentDecisionSummary {
+  cycle_id: string | null;
+  status: string | null;
+  mode?: string | null;
+  trigger?: string | null;
+  provenance?: string | null;
+  duration_ms?: number | null;
+  observed_at?: number | null;
+  started_at?: number | null;
+  finished_at?: number | null;
+  snapshot_ref?: string | null;
+  plan_status?: string | null;
+  plan_id?: string | null;
+  allocated_count?: number;
+  proposal_count?: number;
+  unavailable_proposals?: number;
+  safety_status?: string | null;
+  safety_counts?: Record<string, number>;
+  command_count?: number;
+  system_explanation?: string | null;
+  error_count?: number;
+  created_at?: number | null;
+}
+
+export interface AgentDecisionListResponse {
+  count: number;
+  total: number;
+  decisions: AgentDecisionSummary[];
+}
+
+export interface AgentGraphExecution {
+  status: string;
+  active_cycle_id: string | null;
+  active_node: string | null;
+}
+
+export interface AgentGraphStatus {
+  available: boolean;
+  engine: string;
+  graph_version: string;
+  llm_enabled: boolean;
+  nodes: string[];
+  state_schema: string;
+  execution: AgentGraphExecution;
+  latest: AgentDecisionSummary | null;
+  latest_record?: AgentDecisionSummary | null;
+  counts: Record<string, number>;
+  total: number;
+  history_available: boolean;
+  event: string;
+  isolation: Record<string, unknown>;
+}
+
+export interface AgentDecisionEventData {
+  cycle_id: string;
+  status: string;
+  active_node?: string | null;
+  timestamp?: number;
+  node?: string;
+  node_status?: string;
+  node_result?: AgentNodeResult;
+  summary?: AgentDecisionSummary;
+  [key: string]: unknown;
+}
+
+export interface AgentAdviceEventData {
+  cycle_id: string;
+  advice: AgentAdvicePayload;
+  status?: string;
 }
