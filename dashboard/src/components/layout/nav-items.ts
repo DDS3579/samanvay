@@ -1,6 +1,7 @@
 import {
   ChartLine,
   Gauge,
+  Network,
   LayoutDashboard,
   Lightbulb,
   ListChecks,
@@ -33,6 +34,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 ];
 
 export const SECONDARY_NAV: readonly NavItem[] = [
+  { key: "nav.agents", icon: Network, href: "/agents" },
   { key: "nav.analytics", icon: ChartLine, href: "/analytics" },
   { key: "nav.benchmark", icon: Gauge, href: "/benchmark" },
   { key: "nav.settings", icon: Settings },
