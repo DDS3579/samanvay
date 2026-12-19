@@ -53,9 +53,7 @@ class Reading(Base):
     calibration_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     quality_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
-    __table_args__ = (
-        Index("ix_readings_node_metric_ts", "node_id", "metric", "ts"),
-    )
+    __table_args__ = (Index("ix_readings_node_metric_ts", "node_id", "metric", "ts"),)
 
 
 class Calibration(Base):
@@ -179,12 +177,8 @@ class CommandRecord(Base):
     # S-12 command lifecycle. Additive only: `state` keeps the last MQTT
     # acknowledgement state for existing readers. Local lifecycle is separate.
     allocation_plan_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    dispatch_mode: Mapped[str] = mapped_column(
-        String(16), nullable=False, default="simulation"
-    )
-    lifecycle_status: Mapped[str] = mapped_column(
-        String(24), nullable=False, default="CREATED"
-    )
+    dispatch_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="simulation")
+    lifecycle_status: Mapped[str] = mapped_column(String(24), nullable=False, default="CREATED")
     dispatch_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_dispatch_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -252,9 +246,7 @@ class DroughtState(Base):
     configuration_complete: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     normal_reserve_floor_l: Mapped[float | None] = mapped_column(Float, nullable=True)
     effective_reserve_floor_l: Mapped[float | None] = mapped_column(Float, nullable=True)
-    configured_drought_reserve_floor_l: Mapped[float | None] = mapped_column(
-        Float, nullable=True
-    )
+    configured_drought_reserve_floor_l: Mapped[float | None] = mapped_column(Float, nullable=True)
     forecast_status: Mapped[str] = mapped_column(
         String(32), nullable=False, default="NOT_IMPLEMENTED"
     )
@@ -390,48 +382,61 @@ class ForecastSnapshot(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     farm_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
-    forecast_created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, index=True
-    )
-    target_timestamp: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, index=True
-    )
+    forecast_created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
+    target_timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
     horizon_s: Mapped[int] = mapped_column(Integer, nullable=False)
     predicted_moisture: Mapped[float] = mapped_column(Float, nullable=False)
     model_name: Mapped[str] = mapped_column(String(64), nullable=False)
     model_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    training_provenance: Mapped[str] = mapped_column(
-        String(32), nullable=False, default="UNKNOWN"
-    )
-    source_reading_timestamp: Mapped[datetime | None] = mapped_column(
-        DateTime, nullable=True
-    )
+    training_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="UNKNOWN")
+    source_reading_timestamp: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     forecast_status: Mapped[str] = mapped_column(String(24), nullable=False)
     quality_status: Mapped[str] = mapped_column(String(24), nullable=False)
     source: Mapped[str] = mapped_column(String(24), nullable=False, default="unknown")
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, default=utcnow
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
 
     # Matching evidence is attached later; predicted columns never change.
     actual_moisture: Mapped[float | None] = mapped_column(Float, nullable=True)
     actual_timestamp: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    match_status: Mapped[str] = mapped_column(
-        String(24), nullable=False, default="AWAITING_ACTUAL"
-    )
+    match_status: Mapped[str] = mapped_column(String(24), nullable=False, default="AWAITING_ACTUAL")
     match_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
     match_distance_s: Mapped[float | None] = mapped_column(Float, nullable=True)
     matched_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     __table_args__ = (
         UniqueConstraint(
-            "farm_id", "horizon_s", "target_timestamp",
+            "farm_id",
+            "horizon_s",
+            "target_timestamp",
             name="uq_forecast_snapshot_target",
         ),
         UniqueConstraint(
-            "farm_id", "horizon_s", "actual_timestamp",
+            "farm_id",
+            "horizon_s",
+            "actual_timestamp",
             name="uq_forecast_snapshot_actual",
         ),
         Index("ix_forecast_snapshots_farm_created", "farm_id", "forecast_created_at"),
         Index("ix_forecast_snapshots_match", "match_status", "target_timestamp"),
     )
+
+
+class DecisionCycleRecord(Base):
+    """Immutable audit record for one S-22 agent-graph decision cycle."""
+
+    __tablename__ = "decision_cycles"
+
+    cycle_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, index=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
+    mode: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    trigger: Mapped[str] = mapped_column(String(32), nullable=False)
+    provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="UNKNOWN")
+    duration_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
+    world_timestamp: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    snapshot_ref: Mapped[str | None] = mapped_column(String(96), nullable=True)
+    final_decision_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+
+    __table_args__ = (Index("ix_decision_cycles_status_ts", "status", "ts"),)
