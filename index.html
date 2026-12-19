@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Samanvay — a local, multi-agent coordination engine that shares limited water fairly. REVA Science Exhibition deck by Team Digira, NSS Kathmandu." />
+  <meta name="theme-color" content="#061319" />
+  <title>Samanvay — Shared water, fair decisions · Team Digira</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="viewport">
+    <main class="stage" id="stage" data-accent="teal" aria-label="Samanvay presentation stage">
+
+      <!-- Progress -->
+      <div class="progress" aria-hidden="true">
+        <div class="progress__fill" id="progressFill"></div>
+      </div>
+
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 5 L6 26 M16 5 L26 26 M9 26 L23 26" stroke="rgba(55,226,195,0.35)" stroke-width="1.2" fill="none" />
+            <circle cx="16" cy="5" r="3" fill="#37e2c3" />
+            <circle cx="6" cy="26" r="2.8" fill="none" stroke="#37e2c3" stroke-width="1.5" />
+            <circle cx="26" cy="26" r="2.8" fill="none" stroke="#37e2c3" stroke-width="1.5" />
+          </svg>
+          <div class="brand__text">
+            <span class="brand__name">SAMANVAY</span>
+            <span class="brand__sub">TEAM DIGIRA</span>
+          </div>
+          <div class="section-pill" id="sectionPill">Opening</div>
+        </div>
+
+        <div class="topbar__right">
+          <div class="slide-counter" id="slideCounter" aria-live="polite"><b>01</b> / 24</div>
+          <button type="button" class="ctl" id="timerBtn" aria-pressed="false" title="Presenter timer (T)">Timer <span class="ctl__key">T</span></button>
+          <button type="button" class="ctl" id="notesBtn" aria-pressed="false" title="Speaker notes (N)">Notes <span class="ctl__key">N</span></button>
+          <button type="button" class="ctl" id="overviewBtn" aria-pressed="false" title="All slides (O)">Overview <span class="ctl__key">O</span></button>
+          <button type="button" class="ctl" id="fullscreenBtn" aria-pressed="false" title="Fullscreen (F)">Full <span class="ctl__key">F</span></button>
+        </div>
+      </header>
+
+      <!-- Slides -->
+      <div class="slides" id="slides" role="region" aria-roledescription="slide deck" aria-label="Samanvay presentation slides"><!-- =================================================================
+             01 · TITLE
+             ================================================================= -->
+        <section class="slide s-hero is-active" data-section="Opening" data-title="Samanvay — shared water, fair decisions" data-accent="teal" data-num="01">
+          <span class="slide__num" aria-hidden="true">01</span>
+
+          <div class="hero">
+            <div class="hero__left">
+              <div class="hero__eyebrow r" style="--d:.05s">
+                <span class="dot-live"></span> REVA Science Exhibition · NSS Kathmandu
+              </div>
+
+              <h1 class="hero__name r" style="--d:.12s">Samanvay</h1>
+              <div class="hero__deva r" style="--d:.18s">समन्वय — coordination</div>
+
+              <p class="hero__tag r" style="--d:.26s">
+                One limited source. Many farms. <b>A fair decision — explained.</b>
+                An autonomous farm manager that shares water by need, not by clock.
+              </p>
+
+              <div class="hero__meta r" style="--d:.34s">
+                <span class="chip chip--acc"><span class="chip__dot"></span>Team Digira</span>
+                <span class="chip">Divya · Prabin · Ushika</span>
+                <span class="chip">Grades 11–12</span>
+                <span class="chip">100% local · no cloud</span>
+              </div>
+
+              <div class="hero__foot r" style="--d:.42s">
+                <span>Press → to begin</span>
+                <span class="sep"></span>
+                <span>24 slides · 10:00</span>
+              </div>
+            </div>
+
+            <div class="hero__right r" style="--d:.22s">
+              <div class="field-card">
+                <div class="field-card__head">
+                  <span><span class="dot-live"></span> Live field view</span>
+                  <span>MODE · AUTO</span>
+                </div>
+
+                <div class="field-card__body">
+                  <div class="gauge-wrap">
+                    <svg viewBox="0 0 286 286" role="img" aria-label="Reservoir at 62 percent">
+                      <defs>
+                        <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#2fe0c1" />
+                          <stop offset="1" stop-color="#0b7f96" />
+                        </linearGradient>
+                        <clipPath id="gaugeClip">
+                          <circle cx="143" cy="143" r="110" />
+                        </clipPath>
+                      </defs>
+
+                      <circle cx="143" cy="143" r="126" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="8" />
+                      <circle cx="143" cy="143" r="126" fill="none" stroke="var(--teal)" stroke-width="8"
+                              stroke-linecap="round" stroke-dasharray="791.7" stroke-dashoffset="300.8"
+                              transform="rotate(-90 143 143)" class="ring-progress" />
+
+                      <g clip-path="url(#gaugeClip)">
+                        <rect x="33" y="116" width="220" height="140" fill="rgba(4,20,24,0.55)" />
+                        <path class="wave-a" fill="url(#waterGrad)" opacity="0.85"
+                              d="M-70 116 Q -40 108 -10 116 T 50 116 T 110 116 T 170 116 T 230 116 T 290 116 T 350 116 V 300 H -70 Z" />
+                        <path class="wave-b" fill="#2fe0c1" opacity="0.16"
+                              d="M-70 124 Q -40 132 -10 124 T 50 124 T 110 124 T 170 124 T 230 124 T 290 124 T 350 124 V 300 H -70 Z" />
+                      </g>
+                      <circle cx="143" cy="143" r="110" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+                    </svg>
+                    <div class="gauge-txt">
+                      <b>62<span style="font-size:22px">%</span></b>
+                      <span>Reservoir<br />31.0 / 50 L</span>
+                    </div>
+                  </div>
+
+                  <div class="farm-list">
+                    <div class="farm-row">
+                      <span class="farm-row__dot" style="background:var(--amber)"></span>
+                      <span class="farm-row__name">Farm A</span>
+                      <span class="farm-row__val">38%</span>
+                      <span class="farm-row__bar"><i style="width:38%;background:var(--amber)"></i></span>
+                      <span class="farm-row__sub">Urgency 0.55 · high</span>
+                    </div>
+                    <div class="farm-row">
+                      <span class="farm-row__dot" style="background:var(--teal)"></span>
+                      <span class="farm-row__name">Farm B</span>
+                      <span class="farm-row__val">47%</span>
+                      <span class="farm-row__bar"><i style="width:47%;background:var(--teal)"></i></span>
+                      <span class="farm-row__sub">Urgency 0.45 · moderate</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-card__foot">
+                  <span>NEXT DECISION <b id="heroCountdown">4 s</b></span>
+                  <span>2 NODES · 1 TANK</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="0:00 – 0:15">Open with the tank, not the tech. “Four farms, one tank, and a dry week. Who gets water first?” Pause. “We are Team Digira, and this is Samanvay — coordination.” Keep this slide under 15 seconds; the deck moves.</aside>
+        </section>
+
+        <!-- =================================================================
+             02 · ROUTE
+             ================================================================= -->
+        <section class="slide" data-section="Opening" data-title="The 10-minute route" data-accent="teal" data-num="02">
+          <span class="slide__num" aria-hidden="true">02</span>
+
+          <div class="head r">
+            <div class="kicker">The route <span>· 10:00 total</span></div>
+            <h2 class="title">Four sections. One argument.</h2>
+            <p class="lede">The official order, and the time each section gets. Click any card to jump there.</p>
+          </div>
+
+          <div class="route-grid">
+            <button type="button" class="route-card r" style="--d:.06s" data-goto="3">
+              <div class="route-card__n">Section 01</div>
+              <div class="route-card__time">2:00</div>
+              <h3>Introduction</h3>
+              <p>The problem, the niche, the device.</p>
+              <ul>
+                <li>One source, many claims</li>
+                <li>Who exactly suffers</li>
+                <li>Meet the rig</li>
+              </ul>
+            </button>
+
+            <button type="button" class="route-card r" style="--d:.12s" data-goto="7">
+              <div class="route-card__n">Section 02</div>
+              <div class="route-card__time">4:00</div>
+              <h3>Device information</h3>
+              <p>Circuit, specs, working loop and safety.</p>
+              <ul>
+                <li>Architecture &amp; wiring</li>
+                <li>Specification table</li>
+                <li>Live safety console</li>
+              </ul>
+            </button>
+
+            <button type="button" class="route-card r" style="--d:.18s" data-goto="14">
+              <div class="route-card__n">Section 03</div>
+              <div class="route-card__time">2:00</div>
+              <h3>Main tech</h3>
+              <p>The science, the math, the evidence.</p>
+              <ul>
+                <li>Capacitive sensing</li>
+                <li>Urgency + allocation demos</li>
+                <li>100-run benchmark</li>
+              </ul>
+            </button>
+
+            <button type="button" class="route-card r" style="--d:.24s" data-goto="19">
+              <div class="route-card__n">Section 04</div>
+              <div class="route-card__time">2:00</div>
+              <h3>Future</h3>
+              <p>Six upgrades, a roadmap, honest limits.</p>
+              <ul>
+                <li>Four buildable before the fair</li>
+                <li>V1 → V8 path</li>
+                <li>What we do not claim</li>
+              </ul>
+            </button>
+          </div>
+
+          <div class="route-scale r" style="--d:.3s">
+            <span class="route-scale__seg" style="flex:20"></span>
+            <span class="route-scale__seg" style="flex:40"></span>
+            <span class="route-scale__seg" style="flex:20"></span>
+            <span class="route-scale__seg" style="flex:20"></span>
+            <span>20% · 40% · 20% · 20%</span>
+          </div>
+
+          <aside class="notes-src" data-time="0:15 – 0:30">Frame the talk in one line: “Two minutes of problem, four of hardware, two of science, two of what comes next.” Point at the demo markers if asked — the safety console and the allocator are live, not screenshots.</aside>
+        </section>
+
+        <!-- =================================================================
+             03 · PROBLEM
+             ================================================================= -->
+        <section class="slide" data-section="01 · Introduction" data-title="The problem: one source, many claims" data-accent="teal" data-num="03">
+          <span class="slide__num" aria-hidden="true">03</span>
+
+          <div class="head r">
+            <div class="kicker">01 · Introduction <span>· 0:30</span></div>
+            <h2 class="title">When the tank runs low, everyone is told to wait.</h2>
+            <p class="lede">Many farms draw from one river, canal or tank. In the dry weeks, someone has to decide who gets water first — and the usual tools are a calendar and a guess.</p>
+          </div>
+
+          <div class="problem">
+            <div class="problem__left">
+              <div class="fail r" style="--d:.08s">
+                <span class="fail__n">01</span>
+                <div>
+                  <h4>A fixed rotation follows the calendar, not the soil.</h4>
+                  <p>Farm A is watered while already wet. Farm B waits while its seedlings wilt.</p>
+                </div>
+              </div>
+              <div class="fail r" style="--d:.14s">
+                <span class="fail__n">02</span>
+                <div>
+                  <h4>A guess ignores the tank and the rain.</h4>
+                  <p>Nobody weighs how much water is left, or whether rain arrives in six hours.</p>
+                </div>
+              </div>
+              <div class="fail r" style="--d:.2s">
+                <span class="fail__n">03</span>
+                <div>
+                  <h4>Nobody can explain the choice.</h4>
+                  <p>When two farms are thirsty and one gets water, “it was their turn” is not a reason.</p>
+                </div>
+              </div>
+
+              <div class="callout r" style="--d:.26s">
+                <span><b>The real shortage is a decision.</b> The water is limited — so the rule that divides it has to be visible, testable and safe.</span>
+              </div>
+            </div>
+
+            <div class="diagram r" style="--d:.12s">
+              <svg viewBox="0 0 780 500" role="img" aria-label="One reservoir feeding four farms with different moisture levels">
+                <defs>
+                  <linearGradient id="probWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2fe0c1" stop-opacity=".55" />
+                    <stop offset="1" stop-color="#0b7f96" stop-opacity=".25" />
+                  </linearGradient>
+                  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 1 L10 5 L0 9 z" fill="rgba(163,214,211,.55)" />
+                  </marker>
+                </defs>
+
+                <!-- tank -->
+                <rect x="270" y="34" width="240" height="220" rx="16" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.35)" stroke-width="2" />
+                <rect x="272" y="150" width="236" height="102" rx="0" fill="url(#probWater)" />
+                <line x1="272" y1="228" x2="508" y2="228" stroke="#f6b74c" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8" />
+                <text x="390" y="70" text-anchor="middle" fill="#eef8f6" font-size="20" font-weight="700" font-family="ui-sans-serif, system-ui">ONE SOURCE · 50 L</text>
+                <text x="390" y="96" text-anchor="middle" fill="#8aaba8" font-size="14" font-family="ui-monospace, monospace">level 24% · reserve floor 15%</text>
+                <text x="390" y="205" text-anchor="middle" fill="#c2d8d5" font-size="15" font-family="ui-monospace, monospace">12 L left</text>
+                <text x="516" y="232" fill="#f6b74c" font-size="12" font-family="ui-monospace, monospace">15% floor</text>
+
+                <!-- sensor -->
+                <rect x="360" y="18" width="60" height="16" rx="4" fill="#0a1e25" stroke="rgba(163,214,211,.4)" />
+                <path d="M372 34 q -8 12 0 24 M390 34 q -8 12 0 24 M408 34 q -8 12 0 24" stroke="rgba(79,198,246,.55)" stroke-width="1.5" fill="none" />
+
+                <!-- distribution lines -->
+                <path d="M390 254 V 320 H 100 V 372" stroke="rgba(163,214,211,.4)" stroke-width="2" fill="none" marker-end="url(#ar)" />
+                <path d="M390 254 V 320 H 290 V 372" stroke="rgba(163,214,211,.4)" stroke-width="2" fill="none" marker-end="url(#ar)" />
+                <path d="M390 254 V 320 H 480 V 372" stroke="rgba(163,214,211,.4)" stroke-width="2" fill="none" marker-end="url(#ar)" />
+                <path d="M390 254 V 320 H 670 V 372" stroke="rgba(163,214,211,.4)" stroke-width="2" fill="none" marker-end="url(#ar)" />
+                <circle cx="390" cy="320" r="4" fill="#37e2c3" />
+
+                <!-- farm boxes -->
+                <g>
+                  <rect x="24" y="378" width="152" height="84" rx="10" fill="rgba(255,116,136,.08)" stroke="rgba(255,116,136,.45)" />
+                  <text x="100" y="407" text-anchor="middle" fill="#eef8f6" font-size="17" font-weight="700" font-family="ui-sans-serif, system-ui">Farm A</text>
+                  <text x="100" y="430" text-anchor="middle" fill="#ff7488" font-size="14" font-family="ui-monospace, monospace">38% · dry</text>
+                  <text x="100" y="449" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">urgency 0.55</text>
+                </g>
+                <g>
+                  <rect x="214" y="378" width="152" height="84" rx="10" fill="rgba(246,183,76,.07)" stroke="rgba(246,183,76,.4)" />
+                  <text x="290" y="407" text-anchor="middle" fill="#eef8f6" font-size="17" font-weight="700" font-family="ui-sans-serif, system-ui">Farm B</text>
+                  <text x="290" y="430" text-anchor="middle" fill="#f6b74c" font-size="14" font-family="ui-monospace, monospace">47% · ok</text>
+                  <text x="290" y="449" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">urgency 0.45</text>
+                </g>
+                <g>
+                  <rect x="404" y="378" width="152" height="84" rx="10" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.2)" />
+                  <text x="480" y="407" text-anchor="middle" fill="#c2d8d5" font-size="17" font-weight="700" font-family="ui-sans-serif, system-ui">Farm C</text>
+                  <text x="480" y="430" text-anchor="middle" fill="#8aaba8" font-size="14" font-family="ui-monospace, monospace">waiting</text>
+                  <text x="480" y="449" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">no data today</text>
+                </g>
+                <g>
+                  <rect x="594" y="378" width="152" height="84" rx="10" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.2)" />
+                  <text x="670" y="407" text-anchor="middle" fill="#c2d8d5" font-size="17" font-weight="700" font-family="ui-sans-serif, system-ui">Farm D</text>
+                  <text x="670" y="430" text-anchor="middle" fill="#8aaba8" font-size="14" font-family="ui-monospace, monospace">waiting</text>
+                  <text x="670" y="449" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">no data today</text>
+                </g>
+
+                <text x="390" y="492" text-anchor="middle" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">FOUR CLAIMS · ONE LEVEL · NO SHARED RULE</text>
+              </svg>
+              <span class="cap">The exhibit rig reproduces this exact situation at table scale: one tank, two soil trays, two pumps.</span>
+            </div>
+          </div>
+
+          <div class="problem-quote r" style="--d:.3s">
+            <p>“Who gets water first — and can you show me why?”</p>
+          </div>
+
+          <aside class="notes-src" data-time="0:30 – 1:00">Ask the judges the question on the slide. Let it sit for two seconds. Then: “A timer answers ‘it is Tuesday’. It does not answer ‘which soil is closest to wilting’.” This is the hook — do not rush it.</aside>
+        </section>
+
+        <!-- =================================================================
+             04 · NICHE
+             ================================================================= -->
+        <section class="slide" data-section="01 · Introduction" data-title="The niche: a shared source, not 'farmers'" data-accent="teal" data-num="04">
+          <span class="slide__num" aria-hidden="true">04</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">01 · Introduction <span>· niche</span></div>
+            <h2 class="title">The niche is not “farmers”. It is a <em>shared source</em>.</h2>
+            <p class="lede">Two to four small farms or kitchen gardens drawing from one canal, tank or borewell — where one farm's watering decides another farm's wait.</p>
+          </div>
+
+          <div class="grid r" style="grid-template-columns:1.02fr .98fr; gap:32px; --d:.08s">
+            <div class="personas">
+              <div class="persona">
+                <div class="persona__tag">Farm A · upstream, Tuesday</div>
+                <p>“It is my day, so I water.” The soil is already wet. <b>The water runs straight through</b> — and the pump still runs for a full hour.</p>
+              </div>
+              <div class="persona">
+                <div class="persona__tag">Farm B · downstream, Friday</div>
+                <p>“My turn is Friday.” It has been dry since Monday. <b>The seedlings are already stressed</b> by the time the calendar says yes.</p>
+              </div>
+              <div class="callout">
+                <span>The unit of the problem is not the farm. It is <b>the source and everyone who shares it</b>.</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="eyebrow">Same pattern, other domains</div>
+              <div class="domain-grid">
+                <div class="domain"><svg viewBox="0 0 24 24" fill="none" stroke="#37e2c3" stroke-width="1.6"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/></svg> Building water tank</div>
+                <div class="domain"><svg viewBox="0 0 24 24" fill="none" stroke="#37e2c3" stroke-width="1.6"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Load-shedding budget</div>
+                <div class="domain"><svg viewBox="0 0 24 24" fill="none" stroke="#37e2c3" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg> Lab / server cooling</div>
+                <div class="domain"><svg viewBox="0 0 24 24" fill="none" stroke="#37e2c3" stroke-width="1.6"><path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0M8.5 16a3.5 3.5 0 0 1 7 0"/></svg> Campus Wi-Fi</div>
+              </div>
+              <div class="callout" style="margin-top:12px">
+                <span><b>We built for the valley. We designed for the pattern.</b> The engine never says “farm” — only resource, consumer, actuator, policy.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="1:00 – 1:25">Make the niche concrete: two farms, one source, one calendar. Then widen it: “This is not only irrigation. Any time a limited pool is shared, the same question appears.” That sentence buys the domain-swap slide later.</aside>
+        </section>
+
+        <!-- =================================================================
+             05 · FOUR IDEAS
+             ================================================================= -->
+        <section class="slide" data-section="01 · Introduction" data-title="Four ideas make the engine portable" data-accent="teal" data-num="05">
+          <span class="slide__num" aria-hidden="true">05</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">01 · Introduction <span>· the device</span></div>
+            <h2 class="title">Four ideas make the engine portable.</h2>
+            <p class="lede">Samanvay is a coordination engine. The farm is the first <em>scenario pack</em> — not the definition.</p>
+          </div>
+
+          <div class="grid g4">
+            <div class="idea-card r" style="--d:.06s">
+              <div class="idea-card__k">Concept 01</div>
+              <h3>Resource</h3>
+              <p>A limited pool with a level and a refill or drain rate.</p>
+              <div class="idea-card__map"><b>In the farm demo</b>The reservoir · 50 L · 5 L reserve floor</div>
+            </div>
+            <div class="idea-card r" style="--d:.12s">
+              <div class="idea-card__k">Concept 02</div>
+              <h3>Consumers</h3>
+              <p>Entities that request from the pool, each with a need.</p>
+              <div class="idea-card__map"><b>In the farm demo</b>Farms A and B today · capacity for four</div>
+            </div>
+            <div class="idea-card r" style="--d:.18s">
+              <div class="idea-card__k">Concept 03</div>
+              <h3>Actuators</h3>
+              <p>How an allocation is physically executed.</p>
+              <div class="idea-card__map"><b>In the farm demo</b>Opto-isolated relays · 5 V pumps</div>
+            </div>
+            <div class="idea-card r" style="--d:.24s">
+              <div class="idea-card__k">Concept 04</div>
+              <h3>Policy</h3>
+              <p>Rules and objectives: who wins when there is not enough.</p>
+              <div class="idea-card__map"><b>In the farm demo</b>Survival thresholds · fairness · water saved</div>
+            </div>
+          </div>
+
+          <div class="callout r" style="--d:.3s; margin-top:18px">
+            <span><b>Load a different pack and the same engine runs a different world.</b> Irrigation today; a building tank, a power budget or lab cooling tomorrow.</span>
+          </div>
+
+          <div class="chips r" style="--d:.34s; margin-top:12px">
+            <span class="chip chip--acc">PACK · irrigation (active)</span>
+            <span class="chip">building tank</span>
+            <span class="chip">power budget</span>
+            <span class="chip">lab cooling</span>
+            <span class="chip">campus Wi-Fi (simulated)</span>
+          </div>
+
+          <aside class="notes-src" data-time="1:25 – 1:40">Do not read all four. Say: “Resource, consumers, actuators, policy. The word ‘farm’ never enters the engine — the farm is a config file.” That is the reusability claim in one breath.</aside>
+        </section>
+
+        <!-- =================================================================
+             06 · RIG
+             ================================================================= -->
+        <section class="slide" data-section="01 · Introduction" data-title="The exhibition rig: tank, trays, one laptop" data-accent="teal" data-num="06">
+          <span class="slide__num" aria-hidden="true">06</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">01 · Introduction <span>· the device &amp; parts</span></div>
+            <h2 class="title">The rig: a tank, two soil trays, one laptop.</h2>
+            <p class="lede">The hardware senses and obeys. The laptop decides and explains.</p>
+          </div>
+
+          <div class="rig">
+            <div class="diagram r" style="--d:.08s">
+              <svg viewBox="0 0 1100 560" role="img" aria-label="Exhibition rig: reservoir, two soil trays with ESP32 nodes, and one laptop">
+                <defs>
+                  <linearGradient id="rigWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2fe0c1" stop-opacity=".5" />
+                    <stop offset="1" stop-color="#0b7f96" stop-opacity=".2" />
+                  </linearGradient>
+                  <marker id="rigArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 1 L10 5 L0 9 z" fill="rgba(163,214,211,.5)" />
+                  </marker>
+                </defs>
+
+                <text x="40" y="34" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace" letter-spacing="1.5">FIELD · SENSES + OBEYS</text>
+                <text x="836" y="34" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace" letter-spacing="1.5">ONE LAPTOP · DECIDES</text>
+
+                <!-- tank -->
+                <rect x="40" y="128" width="210" height="250" rx="14" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.35)" stroke-width="2" />
+                <rect x="42" y="232" width="206" height="144" rx="0" fill="url(#rigWater)" />
+                <text x="145" y="168" text-anchor="middle" fill="#eef8f6" font-size="17" font-weight="700" font-family="ui-sans-serif, system-ui">RESERVOIR</text>
+                <text x="145" y="190" text-anchor="middle" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">50 L tank</text>
+                <text x="145" y="300" text-anchor="middle" fill="#c2d8d5" font-size="26" font-family="ui-monospace, monospace">62%</text>
+                <rect x="100" y="112" width="90" height="14" rx="4" fill="#0a1e25" stroke="rgba(79,198,246,.5)" />
+                <path d="M116 112 q -8 10 0 20 M132 112 q -8 10 0 20 M148 112 q -8 10 0 20 M164 112 q -8 10 0 20" stroke="rgba(79,198,246,.4)" stroke-width="1.2" fill="none" />
+                <text x="145" y="402" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">JSN-SR04T level</text>
+
+                <!-- trays -->
+                <rect x="310" y="120" width="290" height="150" rx="12" fill="rgba(246,183,76,.05)" stroke="rgba(246,183,76,.3)" />
+                <rect x="312" y="196" width="286" height="72" rx="0" fill="rgba(140,98,47,.22)" />
+                <text x="326" y="146" fill="#eef8f6" font-size="15" font-weight="700" font-family="ui-sans-serif, system-ui">TRAY A · farm_a</text>
+                <text x="326" y="165" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">soil 38% · pump A</text>
+                <path d="M380 196 v-36 M400 196 v-44 M420 196 v-30" stroke="#67e39c" stroke-width="2.5" />
+                <circle cx="380" cy="158" r="4" fill="#67e39c" /><circle cx="400" cy="150" r="4" fill="#67e39c" /><circle cx="420" cy="164" r="4" fill="#67e39c" />
+                <rect x="500" y="150" width="12" height="70" rx="3" fill="none" stroke="#4fc6f6" stroke-width="2" />
+                <rect x="526" y="150" width="12" height="70" rx="3" fill="none" stroke="#4fc6f6" stroke-width="2" />
+
+                <rect x="310" y="330" width="290" height="150" rx="12" fill="rgba(55,226,195,.04)" stroke="rgba(55,226,195,.25)" />
+                <rect x="312" y="406" width="286" height="72" rx="0" fill="rgba(140,98,47,.18)" />
+                <text x="326" y="356" fill="#eef8f6" font-size="15" font-weight="700" font-family="ui-sans-serif, system-ui">TRAY B · farm_b</text>
+                <text x="326" y="375" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">soil 47% · pump B</text>
+                <path d="M380 406 v-34 M400 406 v-42 M420 406 v-28" stroke="#67e39c" stroke-width="2.5" />
+                <circle cx="380" cy="370" r="4" fill="#67e39c" /><circle cx="400" cy="362" r="4" fill="#67e39c" /><circle cx="420" cy="376" r="4" fill="#67e39c" />
+                <rect x="500" y="360" width="12" height="70" rx="3" fill="none" stroke="#4fc6f6" stroke-width="2" />
+                <rect x="526" y="360" width="12" height="70" rx="3" fill="none" stroke="#4fc6f6" stroke-width="2" />
+
+                <!-- water lines tank to trays -->
+                <path d="M250 300 H 280 V 260 H 310" stroke="rgba(79,198,246,.45)" stroke-width="2" fill="none" marker-end="url(#rigArrow)" />
+                <path d="M250 300 H 280 V 430 H 310" stroke="rgba(79,198,246,.3)" stroke-width="2" fill="none" marker-end="url(#rigArrow)" />
+                <text x="258" y="290" fill="#8aaba8" font-size="10" font-family="ui-monospace, monospace">pump</text>
+
+                <!-- ESP nodes -->
+                <rect x="640" y="150" width="130" height="84" rx="8" fill="#0a1e25" stroke="rgba(55,226,195,.5)" stroke-width="1.5" />
+                <text x="705" y="177" text-anchor="middle" fill="#37e2c3" font-size="13" font-weight="700" font-family="ui-monospace, monospace">ESP32 · A</text>
+                <text x="705" y="197" text-anchor="middle" fill="#8aaba8" font-size="10" font-family="ui-monospace, monospace">moisture · temp</text>
+                <text x="705" y="214" text-anchor="middle" fill="#8aaba8" font-size="10" font-family="ui-monospace, monospace">relay · Wi-Fi</text>
+                <path d="M600 195 H 640" stroke="rgba(79,198,246,.4)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <path d="M600 405 H 620 V 210 H 640" stroke="rgba(79,198,246,.28)" stroke-width="1.5" stroke-dasharray="4 3" fill="none" />
+                <rect x="640" y="360" width="130" height="84" rx="8" fill="#0a1e25" stroke="rgba(55,226,195,.35)" stroke-width="1.5" />
+                <text x="705" y="387" text-anchor="middle" fill="#37e2c3" font-size="13" font-weight="700" font-family="ui-monospace, monospace">ESP32 · B</text>
+                <text x="705" y="407" text-anchor="middle" fill="#8aaba8" font-size="10" font-family="ui-monospace, monospace">moisture · temp</text>
+                <text x="705" y="424" text-anchor="middle" fill="#8aaba8" font-size="10" font-family="ui-monospace, monospace">relay · Wi-Fi</text>
+
+                <!-- wifi -->
+                <path d="M775 190 q 18 -14 36 0 M775 202 q 18 -14 36 0 M775 214 q 18 -14 36 0" stroke="rgba(55,226,195,.45)" stroke-width="1.5" fill="none" />
+                <text x="794" y="140" text-anchor="middle" fill="#8aaba8" font-size="9" font-family="ui-monospace, monospace">2.4 GHz</text>
+
+                <!-- laptop -->
+                <rect x="836" y="128" width="228" height="150" rx="10" fill="#071a20" stroke="rgba(163,214,211,.4)" stroke-width="2" />
+                <rect x="848" y="140" width="204" height="112" rx="4" fill="rgba(55,226,195,.05)" stroke="rgba(55,226,195,.18)" />
+                <rect x="860" y="154" width="56" height="8" rx="2" fill="rgba(55,226,195,.5)" />
+                <rect x="860" y="172" width="120" height="4" rx="2" fill="rgba(255,255,255,.16)" />
+                <rect x="860" y="182" width="96" height="4" rx="2" fill="rgba(255,255,255,.1)" />
+                <rect x="860" y="198" width="84" height="40" rx="4" fill="rgba(55,226,195,.14)" stroke="rgba(55,226,195,.25)" />
+                <rect x="952" y="198" width="88" height="18" rx="3" fill="rgba(255,255,255,.06)" />
+                <rect x="952" y="222" width="66" height="16" rx="3" fill="rgba(255,255,255,.04)" />
+                <path d="M820 296 H 1086 L 1070 314 H 836 Z" fill="rgba(255,255,255,.08)" stroke="rgba(163,214,211,.25)" />
+                <text x="950" y="360" text-anchor="middle" fill="#eef8f6" font-size="14" font-weight="700" font-family="ui-sans-serif, system-ui">ONE LAPTOP</text>
+                <text x="950" y="379" text-anchor="middle" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace">Mosquitto · FastAPI · SQLite · dashboard</text>
+                <text x="950" y="396" text-anchor="middle" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace">runs fully offline · no cloud</text>
+                <path d="M794 230 V 270 H 836" stroke="rgba(55,226,195,.3)" stroke-width="1.5" stroke-dasharray="4 3" fill="none" />
+
+                <text x="550" y="530" text-anchor="middle" fill="#8aaba8" font-size="11.5" font-family="ui-monospace, monospace">TANK → TRAYS → ESP32 → MQTT → LAPTOP → TIMED PUMP COMMAND → ACK</text>
+              </svg>
+              <span class="cap">A scaled model — explicitly a table-top demo, not a field deployment.</span>
+            </div>
+
+            <div class="r" style="--d:.14s">
+              <div class="rig-list">
+                <div class="rig-row">
+                  <span class="rig-row__k">Reservoir</span>
+                  <div><h4>Level, rain, light</h4><p>Ultrasonic level, BH1750 lux, rain sensor.</p></div>
+                </div>
+                <div class="rig-row">
+                  <span class="rig-row__k">Farms</span>
+                  <div><h4>Two active nodes, capacity for four</h4><p>Capacitive moisture, DS18B20 soil temp, DHT22 air.</p></div>
+                </div>
+                <div class="rig-row">
+                  <span class="rig-row__k">Actuation</span>
+                  <div><h4>Opto-isolated relay → 5 V pump</h4><p>0.06 L/s, timed doses, physical kill switch.</p></div>
+                </div>
+                <div class="rig-row">
+                  <span class="rig-row__k">Laptop</span>
+                  <div><h4>Broker, brain, dashboard</h4><p>Everything local; the phone is only a viewer.</p></div>
+                </div>
+              </div>
+
+              <div class="callout" style="margin-top:14px">
+                <span><b>Build cost:</b> from NPR 6,750 for two farms + reservoir · NPR 13,000 for the four-farm version. <span style="color:var(--muted)">Rough estimates, check current prices.</span></span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="1:40 – 2:00">Point to the three parts in order: tank, trays, laptop. “The hardware only senses and obeys. Every decision happens here, on one laptop, offline.” Mention two node capacity today vs four supported — honesty up front.</aside>
+        </section><!-- =================================================================
+             07 · ARCHITECTURE
+             ================================================================= -->
+        <section class="slide" data-section="02 · Device Information" data-title="Architecture: sense at the edge, decide on the laptop" data-accent="blue" data-num="07">
+          <span class="slide__num" aria-hidden="true">07</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">02 · Device information <span>· 2:00</span></div>
+            <h2 class="title">Sense at the edge. Decide on the laptop.</h2>
+            <p class="lede">Four layers, one versioned contract, no cloud. The ESP32 nodes never decide anything on their own.</p>
+          </div>
+
+          <div class="arch r" style="--d:.08s">
+            <div class="arch__col">
+              <div class="arch__label">Field layer</div>
+              <div class="node"><b>Farm A node</b><span>moisture · soil T · air T/RH · relay</span></div>
+              <div class="node"><b>Farm B node</b><span>moisture · soil T · air T/RH · relay</span></div>
+              <div class="node"><b>Reservoir node</b><span>level · rain · light</span></div>
+              <div class="node"><b>Pumps &amp; valves</b><span>timed 5 V relay channels</span></div>
+            </div>
+
+            <div class="arch__conn"><i></i></div>
+
+            <div class="arch__col">
+              <div class="arch__label">Messaging</div>
+              <div class="node node--acc"><b>Mosquitto</b><span>MQTT 3.1.1 · QoS 0/1</span></div>
+              <div class="node"><b>Simulator</b><span>same contract, no hardware</span></div>
+              <div class="node"><b>Heartbeat</b><span>every 5 s · 60 s failsafe</span></div>
+            </div>
+
+            <div class="arch__conn"><i></i></div>
+
+            <div class="arch__col">
+              <div class="arch__label">Samanvay core · FastAPI</div>
+              <div class="node"><b>Ingest &amp; clean</b><span>calibrate · smooth · flag</span></div>
+              <div class="node"><b>SQLite state store</b><span>readings · decisions · audit</span></div>
+              <div class="node"><b>Forecaster</b><span>30 / 60 min · time to critical</span></div>
+              <div class="node node--acc"><b>Arbiter</b><span>deterministic allocator</span></div>
+              <div class="node"><b>Safety layer</b><span>S1–S8 on every command</span></div>
+              <div class="node"><b>Agents + explainer</b><span>advice · grounded “why”</span></div>
+            </div>
+
+            <div class="arch__conn"><i></i></div>
+
+            <div class="arch__col">
+              <div class="arch__label">Dashboard</div>
+              <div class="node"><b>Next.js PWA</b><span>phone · laptop · smart board</span></div>
+              <div class="node"><b>Home</b><span>tank · farms · next action</span></div>
+              <div class="node"><b>Agents &amp; advice</b><span>approve or reject</span></div>
+              <div class="node"><b>Control</b><span>auto · manual · observe</span></div>
+              <div class="node"><b>Benchmark</b><span>4 policies · 5 scenarios</span></div>
+            </div>
+          </div>
+
+          <div class="arch-stats r" style="--d:.16s">
+            <div class="arch-stat"><b>10 s</b><span>farm telemetry</span></div>
+            <div class="arch-stat"><b>5 s</b><span>reservoir telemetry</span></div>
+            <div class="arch-stat"><b>60 s</b><span>heartbeat failsafe</span></div>
+            <div class="arch-stat"><b>0</b><span>cloud dependencies</span></div>
+          </div>
+
+          <aside class="notes-src" data-time="2:00 – 2:30">Trace one reading left to right with a finger: sensor → MQTT → core → dashboard. Then reverse it: command → safety → MQTT → relay, and the node turns itself off. “The laptop is the brain; the node is a hand.”</aside>
+        </section>
+
+        <!-- =================================================================
+             08 · CIRCUIT
+             ================================================================= -->
+        <section class="slide" data-section="02 · Device Information" data-title="Circuit: farm node and reservoir node" data-accent="blue" data-num="08">
+          <span class="slide__num" aria-hidden="true">08</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">02 · Device information <span>· circuit</span></div>
+            <h2 class="title">The circuit, in two halves.</h2>
+            <p class="lede">A farm node that senses and switches; a reservoir node that measures level. Every pin below is in the planned map — verify it against your board.</p>
+          </div>
+
+          <div class="circuit">
+            <div class="diagram r" style="--d:.06s">
+              <svg viewBox="0 0 1000 540" role="img" aria-label="Farm node wiring: ESP32 with soil moisture, soil temperature, air sensor and relay-driven pump">
+                <defs>
+                  <marker id="sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M0 1 L10 5 L0 9 z" fill="rgba(79,198,246,.7)" />
+                  </marker>
+                </defs>
+
+                <text x="30" y="26" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace" letter-spacing="1.4">FARM NODE · SENSORS + ONE RELAY</text>
+
+                <!-- ESP32 -->
+                <rect x="380" y="140" width="240" height="250" rx="12" fill="#081d24" stroke="rgba(55,226,195,.55)" stroke-width="2" />
+                <text x="500" y="174" text-anchor="middle" fill="#37e2c3" font-size="20" font-weight="700" font-family="ui-monospace, monospace">ESP32 DevKit</text>
+                <text x="500" y="198" text-anchor="middle" fill="#c2d8d5" font-size="14" font-family="ui-monospace, monospace">240 MHz · 3.3 V logic</text>
+                <text x="500" y="218" text-anchor="middle" fill="#8aaba8" font-size="14" font-family="ui-monospace, monospace">Wi-Fi 2.4 GHz only</text>
+                <rect x="408" y="238" width="184" height="1" fill="rgba(163,214,211,.2)" />
+                <text x="500" y="264" text-anchor="middle" fill="#8aaba8" font-size="12.5" font-family="ui-monospace, monospace">ADC1 · I2C · 1-Wire</text>
+                <text x="500" y="286" text-anchor="middle" fill="#8aaba8" font-size="12.5" font-family="ui-monospace, monospace">relay driver · watchdog</text>
+                <text x="500" y="330" text-anchor="middle" fill="#f6b74c" font-size="12.5" font-family="ui-monospace, monospace">relays OFF at boot,</text>
+                <text x="500" y="348" text-anchor="middle" fill="#f6b74c" font-size="12.5" font-family="ui-monospace, monospace">Wi-Fi loss and reset</text>
+
+                <!-- soil moisture -->
+                <rect x="30" y="150" width="270" height="64" rx="9" fill="rgba(255,255,255,.025)" stroke="rgba(79,198,246,.4)" />
+                <text x="46" y="177" fill="#eef8f6" font-size="17" font-weight="650" font-family="ui-sans-serif, system-ui">Capacitive soil probe</text>
+                <text x="46" y="198" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">3.3–5 V analog · calibrated %</text>
+                <line x1="300" y1="182" x2="380" y2="182" stroke="rgba(79,198,246,.65)" stroke-width="1.6" marker-end="url(#sig)" />
+                <text x="314" y="174" fill="#4fc6f6" font-size="12" font-family="ui-monospace, monospace">GPIO34 · ADC1</text>
+
+                <!-- soil temp -->
+                <rect x="30" y="240" width="270" height="64" rx="9" fill="rgba(255,255,255,.025)" stroke="rgba(79,198,246,.3)" />
+                <text x="46" y="267" fill="#eef8f6" font-size="17" font-weight="650" font-family="ui-sans-serif, system-ui">DS18B20 soil probe</text>
+                <text x="46" y="288" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">1-Wire · ±0.5 °C · waterproof</text>
+                <line x1="300" y1="272" x2="380" y2="272" stroke="rgba(79,198,246,.55)" stroke-width="1.6" marker-end="url(#sig)" />
+                <text x="322" y="264" fill="#4fc6f6" font-size="12" font-family="ui-monospace, monospace">GPIO4</text>
+
+                <!-- DHT22 -->
+                <rect x="30" y="330" width="270" height="64" rx="9" fill="rgba(255,255,255,.025)" stroke="rgba(79,198,246,.3)" />
+                <text x="46" y="357" fill="#eef8f6" font-size="17" font-weight="650" font-family="ui-sans-serif, system-ui">DHT22 air sensor</text>
+                <text x="46" y="378" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">±0.5 °C · ±2% RH · drying context</text>
+                <line x1="300" y1="362" x2="380" y2="362" stroke="rgba(79,198,246,.55)" stroke-width="1.6" marker-end="url(#sig)" />
+                <text x="322" y="354" fill="#4fc6f6" font-size="12" font-family="ui-monospace, monospace">GPIO15</text>
+
+                <!-- relay + pump -->
+                <rect x="700" y="150" width="270" height="86" rx="9" fill="rgba(255,255,255,.025)" stroke="rgba(246,183,76,.45)" />
+                <text x="716" y="178" fill="#eef8f6" font-size="17" font-weight="650" font-family="ui-sans-serif, system-ui">Opto-isolated relay</text>
+                <text x="716" y="199" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">IN ← GPIO26 · 5 V coil</text>
+                <text x="716" y="219" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">NO contact → pump +</text>
+                <line x1="620" y1="193" x2="700" y2="193" stroke="rgba(246,183,76,.65)" stroke-width="1.6" marker-end="url(#sig)" />
+                <text x="628" y="185" fill="#f6b74c" font-size="12" font-family="ui-monospace, monospace">GPIO26</text>
+
+                <rect x="700" y="268" width="270" height="96" rx="9" fill="rgba(255,255,255,.025)" stroke="rgba(246,183,76,.35)" />
+                <text x="716" y="296" fill="#eef8f6" font-size="17" font-weight="650" font-family="ui-sans-serif, system-ui">5 V pump</text>
+                <text x="716" y="317" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">0.06 L/s · max 60 s per ON</text>
+                <text x="716" y="337" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">flyback diode fitted</text>
+                <text x="716" y="356" fill="#8aaba8" font-size="13" font-family="ui-monospace, monospace">never powered from a GPIO</text>
+                <line x1="835" y1="236" x2="835" y2="268" stroke="rgba(246,183,76,.5)" stroke-width="1.8" />
+                <text x="846" y="258" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">switched 5 V</text>
+
+                <!-- kill switch -->
+                <rect x="700" y="392" width="270" height="52" rx="8" fill="rgba(255,116,136,.06)" stroke="rgba(255,116,136,.45)" stroke-dasharray="5 3" />
+                <text x="716" y="416" fill="#ff7488" font-size="15" font-weight="650" font-family="ui-sans-serif, system-ui">Physical kill switch</text>
+                <text x="716" y="434" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">cuts the pump supply, not the logic</text>
+                <line x1="835" y1="364" x2="835" y2="392" stroke="rgba(255,116,136,.45)" stroke-width="1.6" />
+
+                <!-- power -->
+                <rect x="380" y="430" width="240" height="58" rx="8" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.3)" />
+                <text x="500" y="453" text-anchor="middle" fill="#c2d8d5" font-size="14" font-family="ui-monospace, monospace">5 V USB · logic</text>
+                <text x="500" y="472" text-anchor="middle" fill="#8aaba8" font-size="11.5" font-family="ui-monospace, monospace">shared ground</text>
+                <line x1="500" y1="390" x2="500" y2="430" stroke="rgba(246,183,76,.4)" stroke-width="1.6" />
+
+                <rect x="700" y="466" width="270" height="48" rx="8" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.3)" />
+                <text x="716" y="488" fill="#c2d8d5" font-size="13.5" font-family="ui-monospace, monospace">Separate 5 V pump rail</text>
+                <text x="716" y="505" fill="#8aaba8" font-size="11.5" font-family="ui-monospace, monospace">opto-isolation + shared GND</text>
+                <line x1="835" y1="444" x2="835" y2="466" stroke="rgba(246,183,76,.4)" stroke-width="1.6" />
+                <line x1="620" y1="474" x2="700" y2="490" stroke="rgba(163,214,211,.28)" stroke-width="1.2" stroke-dasharray="4 3" />
+
+                <text x="30" y="532" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">COLOR · signal (blue) · switched power (amber) · safety (rose)</text>
+              </svg>
+              <span class="cap">Farm node: three sensors in, one relay out. Pins are the planned map from the repo; confirm against your devkit.</span>
+            </div>
+
+            <div class="circuit__right">
+              <div class="diagram r" style="--d:.12s">
+                <svg viewBox="0 0 640 290" role="img" aria-label="Reservoir node wiring with ultrasonic level, light and rain sensors">
+                  <text x="24" y="22" fill="#8aaba8" font-size="11.5" font-family="ui-monospace, monospace" letter-spacing="1.2">RESERVOIR NODE</text>
+
+                  <rect x="30" y="60" width="180" height="180" rx="10" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.3)" />
+                  <rect x="32" y="150" width="176" height="88" rx="0" fill="rgba(55,226,195,.18)" />
+                  <text x="120" y="118" text-anchor="middle" fill="#c2d8d5" font-size="14" font-family="ui-monospace, monospace">50 L tank</text>
+                  <text x="120" y="212" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">62%</text>
+                  <rect x="78" y="46" width="84" height="12" rx="3" fill="#0a1e25" stroke="rgba(79,198,246,.5)" />
+                  <path d="M92 58 q -7 9 0 18 M108 58 q -7 9 0 18 M124 58 q -7 9 0 18 M140 58 q -7 9 0 18" stroke="rgba(79,198,246,.4)" stroke-width="1.1" fill="none" />
+                  <text x="120" y="40" text-anchor="middle" fill="#4fc6f6" font-size="10.5" font-family="ui-monospace, monospace">JSN-SR04T</text>
+
+                  <rect x="360" y="70" width="240" height="170" rx="10" fill="#081d24" stroke="rgba(55,226,195,.5)" stroke-width="1.6" />
+                  <text x="480" y="100" text-anchor="middle" fill="#37e2c3" font-size="16" font-weight="700" font-family="ui-monospace, monospace">ESP32 · reservoir</text>
+                  <text x="480" y="124" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">no actuator</text>
+                  <text x="480" y="146" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">publishes every 5 s</text>
+
+                  <line x1="210" y1="78" x2="360" y2="100" stroke="rgba(79,198,246,.5)" stroke-width="1.4" />
+                  <text x="222" y="74" fill="#4fc6f6" font-size="10" font-family="ui-monospace, monospace">TRIG GPIO5</text>
+                  <line x1="210" y1="94" x2="300" y2="94" stroke="rgba(79,198,246,.5)" stroke-width="1.4" />
+                  <rect x="300" y="86" width="34" height="16" rx="3" fill="rgba(255,116,136,.12)" stroke="rgba(255,116,136,.5)" />
+                  <text x="317" y="80" text-anchor="middle" fill="#ff7488" font-size="9" font-family="ui-monospace, monospace">÷2</text>
+                  <text x="222" y="112" fill="#4fc6f6" font-size="10" font-family="ui-monospace, monospace">ECHO GPIO18 · 5V→3.3V divider</text>
+
+                  <rect x="360" y="256" width="240" height="26" rx="5" fill="rgba(255,255,255,.02)" stroke="rgba(163,214,211,.22)" />
+                  <text x="480" y="274" text-anchor="middle" fill="#8aaba8" font-size="10" font-family="ui-monospace, monospace">BH1750 light · I2C 21/22 · rain GPIO27</text>
+                  <line x1="480" y1="240" x2="480" y2="256" stroke="rgba(163,214,211,.35)" stroke-width="1.2" />
+                </svg>
+                <span class="cap">Reservoir node: level, light, rain. No actuators on this node.</span>
+              </div>
+
+              <div class="wire-rule r" style="--d:.18s">
+                <span class="wire-rule__i">01</span>
+                <span><b>ADC1 only.</b> Analog sensors go on GPIO32–39. ADC2 misbehaves while Wi-Fi is on.</span>
+              </div>
+              <div class="wire-rule r" style="--d:.22s">
+                <span class="wire-rule__i">02</span>
+                <span><b>The echo pin outputs 5 V.</b> A divider protects the 3.3 V ESP32 input.</span>
+              </div>
+              <div class="wire-rule r" style="--d:.26s">
+                <span class="wire-rule__i">03</span>
+                <span><b>Pumps get their own 5 V rail</b> through an opto-isolated relay, with a flyback diode and a shared ground.</span>
+              </div>
+              <div class="wire-rule r" style="--d:.3s">
+                <span class="wire-rule__i">04</span>
+                <span><b>A physical kill switch</b> sits in the pump supply. Software cannot override it.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="2:30 – 3:15">Do not read the schematic. Point at three things: “three sensors in, one relay out”; “the echo line needs a divider because it is 5 volts”; “the pump has its own supply and a physical kill switch.” Those are the questions judges ask.</aside>
+        </section>
+
+        <!-- =================================================================
+             09 · SPECS
+             ================================================================= -->
+        <section class="slide" data-section="02 · Device Information" data-title="Specifications and cost" data-accent="blue" data-num="09">
+          <span class="slide__num" aria-hidden="true">09</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">02 · Device information <span>· specification table</span></div>
+            <h2 class="title">Every part, and why it is there.</h2>
+            <p class="lede">Raw values only, calibrated in software. The node never sends a percentage it invented.</p>
+          </div>
+
+          <div class="specs">
+            <div class="r" style="--d:.06s">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Part</th><th>Specification</th><th>Purpose</th><th>Interface</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Controller</td><td>ESP32 DevKit · 240 MHz · 3.3 V logic · Wi-Fi 2.4 GHz</td><td>Sense, switch, publish</td><td class="mono">—</td></tr>
+                  <tr><td>Soil moisture</td><td>Capacitive probe · 3.3–5 V analog · 1.5–3.0 V dry band</td><td>Moisture %, after calibration</td><td class="mono">GPIO34</td></tr>
+                  <tr><td>Soil temperature</td><td>DS18B20 · 1-Wire · −10 to +85 °C · ±0.5 °C</td><td>Root-zone drying context</td><td class="mono">GPIO4</td></tr>
+                  <tr><td>Air temperature</td><td>DHT22 · ±0.5 °C · ±2 % RH</td><td>Evaporation pressure</td><td class="mono">GPIO15</td></tr>
+                  <tr><td>Tank level</td><td>JSN-SR04T · ultrasonic · 20–600 cm · 5 V echo</td><td>Litres in the tank</td><td class="mono">GPIO5 / 18</td></tr>
+                  <tr><td>Light &amp; rain</td><td>BH1750 · I2C · 1–65 535 lux + rain sensor</td><td>Evaporation + “is it raining now”</td><td class="mono">I2C / GPIO27</td></tr>
+                  <tr><td>Actuation</td><td>Opto-isolated relay · 5 V pump · 0.06 L/s</td><td>Timed 60 s doses</td><td class="mono">GPIO26</td></tr>
+                  <tr><td>Power</td><td>5 V USB logic · separate 5 V pump rail · kill switch</td><td>Safe, isolated operation</td><td class="mono">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="r" style="--d:.12s">
+              <div class="sheet" style="margin-bottom:12px">
+                <div class="eyebrow">Build cost · rough NPR</div>
+                <div class="cost-row"><span>Option C · 2 farms + tank</span><b class="is-pick">6,750</b></div>
+                <div class="cost-row"><span>Option B · 4 farms, no plants</span><b>12,300</b></div>
+                <div class="cost-row"><span>Option A · 4 farms, real plants</span><b>13,000</b></div>
+                <div class="cost-row"><span>Per extra farm node</span><b>≈ 2,000</b></div>
+              </div>
+
+              <div class="sheet">
+                <div class="eyebrow">Power &amp; wiring rules</div>
+                <ul class="list list--tight">
+                  <li>ADC1 pins only for analog.</li>
+                  <li>Divider on the 5 V echo line.</li>
+                  <li>Relays default OFF at boot, Wi-Fi loss and watchdog reset.</li>
+                  <li>2.4 GHz router only — ESP32 cannot see 5 GHz.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="3:15 – 3:55">Pick three rows only: moisture, tank level, relay. “Everything else is context.” If asked about cost, say the two-farm build is NPR 6,750 and the four-farm rig is 13,000 — and that these are rough, current prices vary.</aside>
+        </section>
+
+        <!-- =================================================================
+             10 · WORKING LOOP
+             ================================================================= -->
+        <section class="slide" data-section="02 · Device Information" data-title="The decision loop, in ten steps" data-accent="blue" data-num="10">
+          <span class="slide__num" aria-hidden="true">10</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">02 · Device information <span>· working</span></div>
+            <h2 class="title">Ten steps, every few seconds.</h2>
+            <p class="lede">The same loop runs on real nodes or on the simulator — because both speak the same contract.</p>
+          </div>
+
+          <div class="diagram loop-diagram r" style="--d:.06s">
+            <svg viewBox="0 0 1500 400" role="img" aria-label="Ten-step decision loop from sensing to learning">
+              <defs>
+                <marker id="loopAr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M0 1 L10 5 L0 9 z" fill="rgba(163,214,211,.5)" />
+                </marker>
+              </defs>
+
+              <!-- connectors -->
+              <g stroke="rgba(163,214,211,.4)" stroke-width="1.6" fill="none" marker-end="url(#loopAr)">
+                <path d="M146 80 H394" />
+                <path d="M446 80 H694" />
+                <path d="M746 80 H994" />
+                <path d="M1046 80 H1294" />
+                <path d="M1346 80 H1390 V320 H1348" />
+                <path d="M1294 320 H1046" />
+                <path d="M994 320 H746" />
+                <path d="M694 320 H446" />
+                <path d="M394 320 H146" />
+                <path d="M94 320 H50 V80 H92" />
+              </g>
+
+              <!-- nodes top -->
+              <g font-family="ui-sans-serif, system-ui" text-anchor="middle">
+                <circle cx="120" cy="80" r="26" fill="#0a1e25" stroke="#4fc6f6" stroke-width="2" />
+                <text x="120" y="86" fill="#4fc6f6" font-size="18" font-weight="700" font-family="ui-monospace, monospace">1</text>
+                <text x="120" y="134" fill="#eef8f6" font-size="18" font-weight="650">Sense</text>
+                <text x="120" y="154" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">raw readings</text>
+
+                <circle cx="420" cy="80" r="26" fill="#0a1e25" stroke="#4fc6f6" stroke-width="2" />
+                <text x="420" y="86" fill="#4fc6f6" font-size="18" font-weight="700" font-family="ui-monospace, monospace">2</text>
+                <text x="420" y="134" fill="#eef8f6" font-size="18" font-weight="650">Clean</text>
+                <text x="420" y="154" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">calibrate · flag</text>
+
+                <circle cx="720" cy="80" r="26" fill="#0a1e25" stroke="#37e2c3" stroke-width="2" />
+                <text x="720" y="86" fill="#37e2c3" font-size="18" font-weight="700" font-family="ui-monospace, monospace">3</text>
+                <text x="720" y="134" fill="#eef8f6" font-size="18" font-weight="650">Predict</text>
+                <text x="720" y="154" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">soil + tank</text>
+
+                <circle cx="1020" cy="80" r="26" fill="#0a1e25" stroke="#37e2c3" stroke-width="2" />
+                <text x="1020" y="86" fill="#37e2c3" font-size="18" font-weight="700" font-family="ui-monospace, monospace">4</text>
+                <text x="1020" y="134" fill="#eef8f6" font-size="18" font-weight="650">Score need</text>
+                <text x="1020" y="154" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">urgency 0–1</text>
+
+                <circle cx="1320" cy="80" r="26" fill="#0a1e25" stroke="#37e2c3" stroke-width="2" />
+                <text x="1320" y="86" fill="#37e2c3" font-size="18" font-weight="700" font-family="ui-monospace, monospace">5</text>
+                <text x="1320" y="134" fill="#eef8f6" font-size="18" font-weight="650">Propose</text>
+                <text x="1320" y="154" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">agent requests</text>
+              </g>
+
+              <!-- center -->
+              <text x="720" y="196" text-anchor="middle" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace" letter-spacing="2">DECISION LOOP</text>
+              <text x="720" y="222" text-anchor="middle" fill="#eef8f6" font-size="20" font-weight="700" font-family="ui-sans-serif, system-ui">Every few seconds. No open-ended command.</text>
+
+              <!-- nodes bottom -->
+              <g font-family="ui-sans-serif, system-ui" text-anchor="middle">
+                <circle cx="1320" cy="320" r="26" fill="#0a1e25" stroke="#f6b74c" stroke-width="2" />
+                <text x="1320" y="326" fill="#f6b74c" font-size="18" font-weight="700" font-family="ui-monospace, monospace">6</text>
+                <text x="1320" y="272" fill="#eef8f6" font-size="18" font-weight="650">Allocate</text>
+                <text x="1320" y="292" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">split the budget</text>
+
+                <circle cx="1020" cy="320" r="26" fill="#0a1e25" stroke="#f6b74c" stroke-width="2" />
+                <text x="1020" y="326" fill="#f6b74c" font-size="18" font-weight="700" font-family="ui-monospace, monospace">7</text>
+                <text x="1020" y="272" fill="#eef8f6" font-size="18" font-weight="650">Safety</text>
+                <text x="1020" y="292" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">8 hard rules</text>
+
+                <circle cx="720" cy="320" r="26" fill="#0a1e25" stroke="#f6b74c" stroke-width="2" />
+                <text x="720" y="326" fill="#f6b74c" font-size="18" font-weight="700" font-family="ui-monospace, monospace">8</text>
+                <text x="720" y="272" fill="#eef8f6" font-size="18" font-weight="650">Act</text>
+                <text x="720" y="292" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">timed command</text>
+
+                <circle cx="420" cy="320" r="26" fill="#0a1e25" stroke="#67e39c" stroke-width="2" />
+                <text x="420" y="326" fill="#67e39c" font-size="18" font-weight="700" font-family="ui-monospace, monospace">9</text>
+                <text x="420" y="272" fill="#eef8f6" font-size="18" font-weight="650">Explain</text>
+                <text x="420" y="292" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">grounded why</text>
+
+                <circle cx="120" cy="320" r="26" fill="#0a1e25" stroke="#67e39c" stroke-width="2" />
+                <text x="120" y="326" fill="#67e39c" font-size="18" font-weight="700" font-family="ui-monospace, monospace">10</text>
+                <text x="120" y="272" fill="#eef8f6" font-size="18" font-weight="650">Learn</text>
+                <text x="120" y="292" fill="#8aaba8" font-size="12" font-family="ui-monospace, monospace">predicted vs actual</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="keep-grid r" style="--d:.14s">
+            <div class="keep"><span class="keep__i">01</span><span><b>Every ON carries a duration.</b> The node turns the pump off by itself.</span></div>
+            <div class="keep"><span class="keep__i">02</span><span><b>60 s without a heartbeat</b> and every node switches its actuators off.</span></div>
+            <div class="keep"><span class="keep__i">03</span><span><b>The LLM never decides and never touches hardware.</b> Models predict; a formula decides; safety guards.</span></div>
+          </div>
+
+          <aside class="notes-src" data-time="3:55 – 4:35">Follow the racetrack once, quickly: sense, clean, predict, score, propose, allocate, safety, act, explain, learn. Then land on step 9: “The explanation is generated from the same numbers that made the decision — not written by the model.”</aside>
+        </section>
+
+        <!-- =================================================================
+             11 · CONTRACT
+             ================================================================= -->
+        <section class="slide" data-section="02 · Device Information" data-title="One versioned MQTT contract" data-accent="blue" data-num="11">
+          <span class="slide__num" aria-hidden="true">11</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">02 · Device information <span>· contract</span></div>
+            <h2 class="title">One contract. Versioned. Enforced.</h2>
+            <p class="lede">Hardware, simulator and backend exchange the same messages. When the contract changes, the version changes with it.</p>
+          </div>
+
+          <div class="contract">
+            <div class="r" style="--d:.06s">
+              <div class="sheet">
+                <div class="eyebrow">Topics · v1.0</div>
+                <div class="topic"><span>samanvay/irrigation/&lt;node&gt;/telemetry</span><span>5–10 s · QoS 0</span></div>
+                <div class="topic"><span>samanvay/irrigation/&lt;node&gt;/status</span><span>retained · LWT</span></div>
+                <div class="topic"><span>samanvay/irrigation/&lt;node&gt;/cmd</span><span>timed ON · QoS 1</span></div>
+                <div class="topic"><span>samanvay/irrigation/&lt;node&gt;/ack</span><span>started · done</span></div>
+                <div class="topic"><span>samanvay/system/heartbeat</span><span>every 5 s</span></div>
+              </div>
+
+              <div class="contract-rules">
+                <div class="crule"><b>Timed ON only</b>duration_s is mandatory, max 60 s.</div>
+                <div class="crule"><b>Duplicate safe</b>a repeated cmd_id never runs twice.</div>
+                <div class="crule"><b>Failsafe</b>no heartbeat for 60 s → outputs off, sensing continues.</div>
+              </div>
+            </div>
+
+            <div class="r" style="--d:.12s">
+              <div class="code"><span class="c">// telemetry · raw values, backend calibrates</span>
+{"<span class="k">v</span>":<span class="n">1</span>,"<span class="k">node_id</span>":"<span class="s">farm_a</span>","<span class="k">seq</span>":<span class="n">1042</span>,
+ "<span class="k">soil_raw</span>":<span class="n">2310</span>,"<span class="k">soil_temp_c</span>":<span class="n">24.1</span>,
+ "<span class="k">air_temp_c</span>":<span class="n">27.3</span>,"<span class="k">humidity_pct</span>":<span class="n">58.0</span>,
+ "<span class="k">pump_on</span>":<span class="n">false</span>,"<span class="k">rssi</span>":<span class="n">-61</span>,"<span class="k">err</span>":[]}</div>
+
+              <div class="code" style="margin-top:10px"><span class="c">// command · the only way a pump starts</span>
+{"<span class="k">v</span>":<span class="n">1</span>,"<span class="k">cmd_id</span>":"<span class="s">c-000142</span>","<span class="k">node_id</span>":"<span class="s">farm_a</span>",
+ "<span class="k">actuator</span>":"<span class="s">pump</span>","<span class="k">command</span>":"<span class="s">on</span>","<span class="k">duration_s</span>":<span class="n">30</span>}
+
+<span class="c">// ack · the node confirms state</span>
+{"<span class="k">v</span>":<span class="n">1</span>,"<span class="k">cmd_id</span>":"<span class="s">c-000142</span>","<span class="k">node_id</span>":"<span class="s">farm_a</span>",
+ "<span class="k">state</span>":"<span class="s">started</span>","<span class="k">pump_on</span>":<span class="n">true</span>}</div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="4:35 – 5:00">This is the engineering-rigour slide. Say: “Every ON command carries its own expiry. If the network dies, the pump stops itself.” If a judge is technical, point at `cmd_id`: “duplicates are ignored, so a retry cannot double-water.”</aside>
+        </section>
+
+        <!-- =================================================================
+             12 · SAFETY
+             ================================================================= -->
+        <section class="slide" data-section="02 · Device Information" data-title="Safety: eight gates, live console" data-accent="blue" data-num="12">
+          <span class="slide__num" aria-hidden="true">12</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">02 · Device information <span>· safety · live demo</span></div>
+            <h2 class="title">Eight gates. Nothing skips them.</h2>
+            <p class="lede">Every command — from the engine, the manual API or an agent — passes the same rules. Try to break it.</p>
+          </div>
+
+          <div class="safety">
+            <div class="r" style="--d:.06s">
+              <div class="rules">
+                <div class="rule" data-rule="S1"><code>S1</code><span>Tank at or above 15%</span><span class="rule__v">62%</span></div>
+                <div class="rule" data-rule="S2"><code>S2</code><span>Duration at or below 60 s</span><span class="rule__v">30 s</span></div>
+                <div class="rule" data-rule="S3"><code>S3</code><span>Soak gap at least 20 min</span><span class="rule__v">42 min</span></div>
+                <div class="rule" data-rule="S4"><code>S4</code><span>At most 2 pumps at once</span><span class="rule__v">1</span></div>
+                <div class="rule" data-rule="S5"><code>S5</code><span>Soil below 85% saturation</span><span class="rule__v">41%</span></div>
+                <div class="rule" data-rule="S6"><code>S6</code><span>Data fresh and in range</span><span class="rule__v">ok</span></div>
+                <div class="rule" data-rule="S7"><code>S7</code><span>Kill switch is off</span><span class="rule__v">off</span></div>
+                <div class="rule" data-rule="S8"><code>S8</code><span>Node online, recent heartbeat</span><span class="rule__v">yes</span></div>
+              </div>
+
+              <div class="defence">
+                <div class="def"><b>Node timers</b>self-off, always</div>
+                <div class="def"><b>Boot state</b>relays OFF</div>
+                <div class="def"><b>Watchdog</b>reset → safe</div>
+                <div class="def"><b>Kill switch</b>cuts pump power</div>
+              </div>
+
+              <div class="callout" style="margin-top:10px">
+                <span><b>Defence in depth:</b> software can be wrong, so the node, the relay and a physical switch each have their own way to stop the water.</span>
+              </div>
+            </div>
+
+            <div class="console r" style="--d:.12s">
+              <div class="console__head"><span>Safety gateway · live</span><span>mode · auto</span></div>
+
+              <div class="toggles" id="safetyToggles">
+                <button type="button" class="toggle" data-fault="tank" aria-pressed="false">Tank drops to 12%</button>
+                <button type="button" class="toggle" data-fault="soak" aria-pressed="false">Soak gap 4 min</button>
+                <button type="button" class="toggle" data-fault="kill" aria-pressed="false">Kill switch ON</button>
+                <button type="button" class="toggle" data-fault="node" aria-pressed="false">Node offline</button>
+                <button type="button" class="toggle" data-fault="soil" aria-pressed="false">Soil 92%</button>
+                <button type="button" class="toggle" data-fault="stale" aria-pressed="false">Stale sensor data</button>
+              </div>
+
+              <div class="verdict" id="safetyVerdict">
+                <b id="safetyVerdictText">APPROVED</b>
+                <span id="safetyVerdictSub">30 s · pump A · 1 concurrent</span>
+              </div>
+
+              <div style="display:flex; gap:6px">
+                <button type="button" class="btn btn--sm" id="safetyRun">Request 30 s watering</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="safetyReset">Reset</button>
+              </div>
+
+              <div class="console__log" id="safetyLog"></div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="5:00 – 5:40">Demo cue. Ask a judge to pick a toggle — tank, soak, kill switch. Press it, show the failing rule and the rejected command. Then say: “No path skips this. Not the engine, not the API, not the agent.” Reset before moving on.</aside>
+        </section>
+
+        <!-- =================================================================
+             13 · DASHBOARD
+             ================================================================= -->
+        <section class="slide" data-section="02 · Device Information" data-title="The dashboard: one screen for the whole farm" data-accent="blue" data-num="13">
+          <span class="slide__num" aria-hidden="true">13</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">02 · Device information <span>· dashboard</span></div>
+            <h2 class="title">One screen. Every answer.</h2>
+            <p class="lede">What is dry, what the soil will need, what the system did — and why. Phone, laptop, or the smart board at the booth.</p>
+          </div>
+
+          <div class="dash">
+            <div class="mock r" style="--d:.06s">
+              <div class="mock__bar">
+                <span class="mock__dot"></span><span class="mock__dot"></span><span class="mock__dot"></span>
+                <span class="mock__url">http://192.168.10.10:3000/home</span>
+                <span class="mock__live"><span class="dot-live"></span>LIVE</span>
+              </div>
+
+              <div class="mock__body">
+                <div class="mock__side">
+                  <div class="mock__nav mock__nav--brand">SAMANVAY</div>
+                  <div class="mock__nav is-on">Home</div>
+                  <div class="mock__nav">Farms</div>
+                  <div class="mock__nav">Charts</div>
+                  <div class="mock__nav">Agents</div>
+                  <div class="mock__nav">Advice</div>
+                  <div class="mock__nav">Control</div>
+                  <div class="mock__nav">Benchmark</div>
+                  <div class="mock__nav">Settings</div>
+                </div>
+
+                <div class="mock__main">
+                  <div class="mock__h">
+                    <b>Home</b>
+                    <span>Mon 09:14 · auto mode · pack: irrigation</span>
+                  </div>
+
+                  <div class="mock-top">
+                    <div class="mock-gauge">
+                      <svg viewBox="0 0 120 120" role="img" aria-label="Reservoir at 62 percent">
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="7" />
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="#37e2c3" stroke-width="7" stroke-linecap="round"
+                                stroke-dasharray="326.7" stroke-dashoffset="124.1" transform="rotate(-90 60 60)" />
+                      </svg>
+                      <div class="mock-gauge__txt"><b>62%</b><span>reservoir</span></div>
+                    </div>
+
+                    <div class="mock-farms">
+                      <div class="mock-farm">
+                        <div class="mock-farm__t"><span>Farm A</span><span style="color:#f6b74c">HIGH</span></div>
+                        <div class="mock-farm__v" id="dashA">38<small>%</small></div>
+                        <div class="mock-farm__u">urgency 0.55 · 2.1 h to critical</div>
+                        <div class="meter" style="height:4px"><div class="meter__fill" style="width:55%;background:#f6b74c"></div></div>
+                      </div>
+                      <div class="mock-farm">
+                        <div class="mock-farm__t"><span>Farm B</span><span style="color:#37e2c3">MOD</span></div>
+                        <div class="mock-farm__v" id="dashB">47<small>%</small></div>
+                        <div class="mock-farm__u">urgency 0.45 · 4.8 h to critical</div>
+                        <div class="meter" style="height:4px"><div class="meter__fill" style="width:45%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <details class="why">
+                    <summary>Why this decision?</summary>
+                    <div class="why__body">
+                      Farm A receives 60 s (3.6 L). Gap <code>0.63×0.40</code> + risk <code>0.45×0.30</code> + crop <code>0.50×0.20</code> + wait <code>0.33×0.10</code> = <code>0.55</code>.
+                      Rain probability is 70%, but it arrives after Farm A's critical window, so the rain discount is not applied.
+                      <br /><span style="color:#67e39c">grounding validator ✓ — every number traced to the decision record</span>
+                    </div>
+                  </details>
+
+                  <div class="mock-log">
+                    <div class="mock-log__row"><span>09:12</span><span>Farm A · pump 60 s · 3.6 L</span><span class="ok">done</span></div>
+                    <div class="mock-log__row"><span>08:42</span><span>Rain 70% in 6 h · discount checked</span><span>skip</span></div>
+                    <div class="mock-log__row"><span>08:12</span><span>Farm B · pump 30 s · 1.8 L</span><span class="ok">done</span></div>
+                  </div>
+
+                  <div class="mock-bottom">
+                    <div class="mock-note"><b>Weather</b> · 27.3 °C · 58% RH<br />Rain likely 15:00–18:00</div>
+                    <div class="mock-note"><b>Next action</b> · re-check A in 8 min<br />Tank forecast: 54% by 18:00</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-side r" style="--d:.12s">
+              <div class="dash-feature"><span class="dash-feature__i">01</span><div><h4>Home</h4><p>Tank, farms, next action. One glance.</p></div></div>
+              <div class="dash-feature"><span class="dash-feature__i">02</span><div><h4>Agents</h4><p>Live reasoning with a “why” expander.</p></div></div>
+              <div class="dash-feature"><span class="dash-feature__i">03</span><div><h4>Advice</h4><p>Human approves or rejects. Only water acts alone.</p></div></div>
+              <div class="dash-feature"><span class="dash-feature__i">04</span><div><h4>Control</h4><p>Auto · manual · observe · kill switch.</p></div></div>
+
+              <div class="callout" style="margin-top:2px">
+                <span><b>Every simulated value is labelled SIMULATED.</b> No fake telemetry is ever presented as real.</span>
+              </div>
+
+              <div class="sheet" style="padding:12px 14px">
+                <div class="eyebrow" style="margin-bottom:6px">Built for the booth</div>
+                <ul class="list list--tight" style="gap:6px">
+                  <li>Installable PWA — no app store.</li>
+                  <li>English and Nepali labels.</li>
+                  <li>Runs on the local network only.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="5:40 – 6:00">Open the “why” panel during this slide. “The dashboard is not a chart wall. It answers one question: what should happen next, and why?” Then move to the science — fast.</aside>
+        </section><!-- =================================================================
+             14 · SOIL SCIENCE
+             ================================================================= -->
+        <section class="slide" data-section="03 · Main Tech" data-title="The science: water changes capacitance" data-accent="amber" data-num="14">
+          <span class="slide__num" aria-hidden="true">14</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">03 · Main tech <span>· 6:00</span></div>
+            <h2 class="title">The science: water changes the field.</h2>
+            <p class="lede">A capacitive probe is a capacitor whose dielectric is soil. Add water, and the capacitance rises — measurably.</p>
+          </div>
+
+          <div class="soil">
+            <div class="diagram r" style="--d:.06s">
+              <svg viewBox="0 0 760 520" role="img" aria-label="Cross-section of a capacitive soil probe showing field lines and water">
+                <defs>
+                  <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#6b4a24" stop-opacity=".45" />
+                    <stop offset="1" stop-color="#3a2812" stop-opacity=".55" />
+                  </linearGradient>
+                  <linearGradient id="wetScale" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#f6b74c" />
+                    <stop offset="1" stop-color="#2fe0c1" />
+                  </linearGradient>
+                </defs>
+
+                <!-- soil -->
+                <rect x="50" y="200" width="660" height="280" rx="8" fill="url(#soilGrad)" stroke="rgba(246,183,76,.25)" />
+                <line x1="50" y1="200" x2="710" y2="200" stroke="rgba(246,183,76,.5)" stroke-width="2" />
+                <g fill="rgba(246,183,76,.16)">
+                  <circle cx="120" cy="260" r="3" /><circle cx="190" cy="330" r="2.5" /><circle cx="260" cy="420" r="3" />
+                  <circle cx="540" cy="280" r="2.5" /><circle cx="620" cy="380" r="3" /><circle cx="580" cy="450" r="2" />
+                  <circle cx="150" cy="450" r="2" /><circle cx="660" cy="250" r="2.5" />
+                </g>
+
+                <!-- board -->
+                <rect x="286" y="64" width="188" height="56" rx="8" fill="#0a1e25" stroke="rgba(79,198,246,.55)" stroke-width="1.6" />
+                <text x="380" y="88" text-anchor="middle" fill="#4fc6f6" font-size="14" font-weight="700" font-family="ui-monospace, monospace">CAPACITIVE BOARD</text>
+                <text x="380" y="107" text-anchor="middle" fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace">oscillator → analog voltage</text>
+
+                <!-- wires + plates -->
+                <path d="M330 120 V 150 M 430 120 V 150" stroke="rgba(79,198,246,.6)" stroke-width="2" fill="none" />
+                <rect x="300" y="150" width="16" height="270" rx="4" fill="#0d2b33" stroke="#4fc6f6" stroke-width="2" />
+                <rect x="384" y="150" width="16" height="270" rx="4" fill="#0d2b33" stroke="#4fc6f6" stroke-width="2" />
+
+                <!-- field lines -->
+                <g stroke="rgba(55,226,195,.55)" stroke-width="1.4" fill="none" stroke-dasharray="4 4">
+                  <path d="M316 190 Q 350 210 384 190" />
+                  <path d="M316 240 Q 350 265 384 240" />
+                  <path d="M316 290 Q 350 315 384 290" />
+                  <path d="M316 340 Q 350 365 384 340" />
+                  <path d="M316 390 Q 350 410 384 390" />
+                </g>
+
+                <!-- water -->
+                <g fill="#4fc6f6">
+                  <circle cx="345" cy="228" r="4" opacity=".8" /><circle cx="362" cy="272" r="3.2" opacity=".7" />
+                  <circle cx="336" cy="318" r="3.6" opacity=".8" /><circle cx="368" cy="356" r="3" opacity=".65" />
+                  <circle cx="348" cy="398" r="4" opacity=".8" /><circle cx="356" cy="182" r="3" opacity=".6" />
+                </g>
+
+                <!-- callouts -->
+                <path d="M470 300 H 420" stroke="rgba(163,214,211,.4)" stroke-width="1.2" />
+                <rect x="470" y="272" width="240" height="56" rx="8" fill="rgba(5,22,27,.85)" stroke="rgba(163,214,211,.25)" />
+                <text x="484" y="294" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace" letter-spacing="1">DIELECTRIC</text>
+                <text x="484" y="316" fill="#eef8f6" font-size="15" font-family="ui-sans-serif, system-ui">water εr ≈ 80 · dry soil 3–5</text>
+
+                <path d="M290 440 H 150" stroke="rgba(163,214,211,.4)" stroke-width="1.2" />
+                <rect x="60" y="412" width="210" height="56" rx="8" fill="rgba(5,22,27,.85)" stroke="rgba(163,214,211,.25)" />
+                <text x="74" y="434" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace" letter-spacing="1">MORE WATER</text>
+                <text x="74" y="456" fill="#eef8f6" font-size="15" font-family="ui-sans-serif, system-ui">higher capacitance</text>
+
+                <!-- dry-wet scale -->
+                <rect x="470" y="430" width="240" height="10" rx="5" fill="url(#wetScale)" />
+                <text x="470" y="458" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace">DRY</text>
+                <text x="710" y="458" text-anchor="end" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace">WET</text>
+                <text x="590" y="404" text-anchor="middle" fill="#c2d8d5" font-size="11" font-family="ui-monospace, monospace">output 1.5 V → 3.0 V</text>
+              </svg>
+              <span class="cap">Schematic cross-section, not to scale. The board oscillates; the ESP32 reads a voltage, not a percentage.</span>
+            </div>
+
+            <div class="r" style="--d:.12s">
+              <div class="fact">
+                <span class="fact__n">01</span>
+                <div><h4>Two electrodes make a capacitor</h4><p>The soil between the plates is the dielectric. No current needs to flow through the soil.</p></div>
+              </div>
+              <div class="fact">
+                <span class="fact__n">02</span>
+                <div><h4>Water dominates the dielectric</h4><p>εr of water is about 80; dry mineral soil is 3–5. Moisture therefore shifts capacitance strongly.</p></div>
+              </div>
+              <div class="fact">
+                <span class="fact__n">03</span>
+                <div><h4>The board outputs a voltage</h4><p>An oscillator converts capacitance to a analog voltage. The ESP32 sends the raw ADC value; the backend calibrates it.</p></div>
+              </div>
+
+              <div class="formula" style="margin-top:8px">
+                <span>C = ε₀ · ε<sub>r</sub> · A / d</span>
+                <b>two-point calibration</b>
+              </div>
+              <p style="font-size:13px; color:var(--muted); margin-top:5px; line-height:1.4">Dry air = 0%, water = 100%, then linearise between the two. Calibration lives in the backend, so a swapped probe does not require new firmware.</p>
+
+              <div class="compare">
+                <div class="compare__col compare__col--good"><b>Capacitive · chosen</b>No exposed metal in the soil. No electrolysis, far less corrosion, less salt drift.</div>
+                <div class="compare__col compare__col--bad"><b>Resistive · rejected</b>DC current through wet soil corrodes the electrodes and skews readings over a season.</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="6:00 – 6:25">The one-line version: “Water has a dielectric constant of about 80; dry soil is 3 to 5. The probe measures that change, not the water itself.” If asked why not resistive: corrosion and electrolysis.</aside>
+        </section>
+
+        <!-- =================================================================
+             15 · URGENCY
+             ================================================================= -->
+        <section class="slide" data-section="03 · Main Tech" data-title="Urgency: turning four signals into one number" data-accent="amber" data-num="15">
+          <span class="slide__num" aria-hidden="true">15</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">03 · Main tech <span>· decision math · try it</span></div>
+            <h2 class="title">Four signals. One number.</h2>
+            <p class="lede">Urgency is a weighted score, not a guess. Drag the inputs and watch the decision change.</p>
+          </div>
+
+          <div class="urgency">
+            <div class="r" style="--d:.06s">
+              <div class="u-formula">
+                U <span class="op">=</span> <span class="w">0.40</span>·G <span class="op">+</span> <span class="w">0.30</span>·R <span class="op">+</span> <span class="w">0.20</span>·S <span class="op">+</span> <span class="w">0.10</span>·H
+                <small>G moisture gap · R time-to-critical risk · S crop sensitivity · H hours since watering</small>
+              </div>
+
+              <div class="u-controls">
+                <div class="range">
+                  <div class="range__top"><span class="range__label">Moisture gap · G</span><span class="range__val" id="uGVal">62%</span></div>
+                  <input type="range" id="uG" min="0" max="100" step="1" value="62" style="--fill:62%" aria-label="Moisture gap" />
+                </div>
+                <div class="range">
+                  <div class="range__top"><span class="range__label">Hours to critical · R</span><span class="range__val" id="uTVal">5 h</span></div>
+                  <input type="range" id="uT" min="0" max="12" step="1" value="5" style="--fill:58%" aria-label="Hours to critical" />
+                </div>
+                <div class="range">
+                  <div class="range__top"><span class="range__label">Crop sensitivity · S</span><span class="range__val" id="uSVal">0.50</span></div>
+                  <input type="range" id="uS" min="0" max="100" step="5" value="50" style="--fill:50%" aria-label="Crop sensitivity" />
+                </div>
+                <div class="range">
+                  <div class="range__top"><span class="range__label">Hours since watering · H</span><span class="range__val" id="uHVal">8 h</span></div>
+                  <input type="range" id="uH" min="0" max="24" step="1" value="8" style="--fill:33%" aria-label="Hours since last watering" />
+                </div>
+              </div>
+
+              <div class="rain-toggle" style="margin-top:9px">
+                <span>Rain forecast above 60%<br /><span style="color:var(--muted);font-size:11px">If soil is above wilt + 10, urgency is halved.</span></span>
+                <button type="button" class="switch" id="uRain" aria-pressed="false" aria-label="Toggle rain forecast"></button>
+              </div>
+            </div>
+
+            <div class="u-result r" style="--d:.12s">
+              <div class="u-big"><b id="uOut">0.56</b><span>urgency<br />0 – 1</span></div>
+              <div class="u-band" id="uBand">MODERATE</div>
+
+              <div class="u-terms">
+                <div class="u-term"><span>G × 0.40</span><span class="u-term__bar"><i id="uBarG" style="width:62%"></i></span><b id="uValG">0.25</b></div>
+                <div class="u-term"><span>R × 0.30</span><span class="u-term__bar"><i id="uBarR" style="width:58%"></i></span><b id="uValR">0.18</b></div>
+                <div class="u-term"><span>S × 0.20</span><span class="u-term__bar"><i id="uBarS" style="width:50%"></i></span><b id="uValS">0.10</b></div>
+                <div class="u-term"><span>H × 0.10</span><span class="u-term__bar"><i id="uBarH" style="width:33%"></i></span><b id="uValH">0.03</b></div>
+              </div>
+
+              <p class="u-note" id="uNote">Weights are policy configuration, not magic constants. The pack file sets them; the arbiter applies them deterministically.</p>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="6:25 – 6:55">Demo cue. Move one slider — drop time-to-critical to 1 hour, then raise the moisture gap. “The score moves in a way you can predict and audit.” Then toggle rain: “If rain is likely and the soil is not near wilting, urgency halves — we save the water.”</aside>
+        </section>
+
+        <!-- =================================================================
+             16 · ALLOCATION
+             ================================================================= -->
+        <section class="slide" data-section="03 · Main Tech" data-title="Allocation: rationing under scarcity" data-accent="amber" data-num="16">
+          <span class="slide__num" aria-hidden="true">16</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">03 · Main tech <span>· allocator · live demo</span></div>
+            <h2 class="title">Scarcity has a rule.</h2>
+            <p class="lede">Priority by urgency, bounded by a budget, a flow limit and a minimum dose. When the tank is low, only critical farms are served.</p>
+          </div>
+
+          <div class="alloc">
+            <div class="alloc-controls r" style="--d:.06s">
+              <div class="mode-row">
+                <span class="mode-chip is-on" id="aModeChip">DROUGHT MODE</span>
+                <span style="font-family:var(--mono);font-size:9.5px;color:var(--muted)">tank ≤ 30%</span>
+              </div>
+
+              <div class="range">
+                <div class="range__top"><span class="range__label">Tank level</span><span class="range__val" id="aTankVal">18% · 9.0 L</span></div>
+                <input type="range" id="aTank" min="10" max="60" step="1" value="18" style="--fill:16%" aria-label="Tank level" />
+              </div>
+
+              <div class="range">
+                <div class="range__top"><span class="range__label">Farm A moisture</span><span class="range__val" id="aMoistAVal">23%</span></div>
+                <input type="range" id="aMoistA" min="10" max="60" step="1" value="23" style="--fill:26%" aria-label="Farm A moisture" />
+              </div>
+
+              <div class="range">
+                <div class="range__top"><span class="range__label">Farm B moisture</span><span class="range__val" id="aMoistBVal">44%</span></div>
+                <input type="range" id="aMoistB" min="10" max="60" step="1" value="44" style="--fill:68%" aria-label="Farm B moisture" />
+              </div>
+
+              <div style="display:flex; gap:6px; margin-top:2px">
+                <button type="button" class="btn" id="allocRun" style="flex:1">Run cycle</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="allocReset">Reset</button>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:2px">
+                <span class="mode-chip">S1 tank ≥ 15%</span>
+                <span class="mode-chip">S2 ≤ 60 s</span>
+                <span class="mode-chip">S3 soak 20 min</span>
+                <span class="mode-chip">S4 ≤ 2 pumps</span>
+              </div>
+
+              <p style="font-family:var(--mono); font-size:9.5px; line-height:1.5; color:var(--muted); margin-top:auto">RESERVOIR 50 L · RESERVE FLOOR 5 L · FLOW 0.06 L/s · MIN DOSE 1 L</p>
+            </div>
+
+            <div class="alloc-farms r" style="--d:.1s">
+              <div class="farm-card" id="aCardA">
+                <div class="farm-card__head"><span class="farm-card__name">Farm A</span><span class="farm-card__u">U <b id="aUA">0.00</b></span></div>
+                <div class="award"><b id="aAwardA">0.0</b><span>L</span></div>
+                <div class="award-sub" id="aSecA">waiting for cycle</div>
+                <div class="meter" style="height:5px"><div class="meter__fill" id="aBarA" style="width:0%"></div></div>
+                <div class="award-sub" id="aWhyA" style="margin-top:2px; min-height:26px">—</div>
+              </div>
+
+              <div class="farm-card" id="aCardB">
+                <div class="farm-card__head"><span class="farm-card__name">Farm B</span><span class="farm-card__u">U <b id="aUB">0.00</b></span></div>
+                <div class="award"><b id="aAwardB">0.0</b><span>L</span></div>
+                <div class="award-sub" id="aSecB">waiting for cycle</div>
+                <div class="meter" style="height:5px"><div class="meter__fill" id="aBarB" style="width:0%"></div></div>
+                <div class="award-sub" id="aWhyB" style="margin-top:2px; min-height:26px">—</div>
+              </div>
+            </div>
+
+            <div class="alloc-side r" style="--d:.14s">
+              <div class="budget">
+                <div class="budget__row"><span>Usable above floor</span><b id="bUsable">1.5 L</b></div>
+                <div class="meter"><div class="meter__fill" id="bMeter" style="width:100%"></div></div>
+                <div class="budget__row"><span>Delivered this cycle</span><b id="bGiven">0.0 L</b></div>
+                <div class="budget__row"><span>Left in tank</span><b id="bLeft">9.0 L</b></div>
+              </div>
+
+              <div class="alloc-log" id="allocLog"><span class="dim">// press “Run cycle”</span><br />// allocator: priority by urgency<br />// tie-break: farm id, deterministic</div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="6:55 – 7:25">Demo cue. Default state is a drought: tank 18%, only Farm A is below critical. Press Run — A gets 1.5 L, B gets nothing. Say: “This is the important behaviour: it refuses to water a non-critical farm when the tank is low.” Then raise the tank to 45% and run again — both are served.</aside>
+        </section>
+
+        <!-- =================================================================
+             17 · FORECAST + EXPLAIN
+             ================================================================= -->
+        <section class="slide" data-section="03 · Main Tech" data-title="Prediction, then explanation" data-accent="amber" data-num="17">
+          <span class="slide__num" aria-hidden="true">17</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">03 · Main tech <span>· forecast + explainer</span></div>
+            <h2 class="title">Predict the dip. Then explain the call.</h2>
+            <p class="lede">Small models forecast moisture and time-to-critical. A grounding validator checks every number in the written reason.</p>
+          </div>
+
+          <div class="forecast">
+            <div class="diagram r" style="--d:.06s">
+              <svg viewBox="0 0 900 500" role="img" aria-label="Soil moisture falling toward the critical threshold with a 60 minute forecast">
+                <defs>
+                  <linearGradient id="bandGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#37e2c3" stop-opacity=".22" />
+                    <stop offset="1" stop-color="#37e2c3" stop-opacity=".02" />
+                  </linearGradient>
+                </defs>
+
+                <!-- grid + y labels -->
+                <g stroke="rgba(163,214,211,.11)" stroke-width="1">
+                  <line x1="80" y1="50" x2="860" y2="50" /><line x1="80" y1="128" x2="860" y2="128" />
+                  <line x1="80" y1="206" x2="860" y2="206" /><line x1="80" y1="284" x2="860" y2="284" />
+                  <line x1="80" y1="362" x2="860" y2="362" /><line x1="80" y1="440" x2="860" y2="440" />
+                </g>
+                <g fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace" text-anchor="end">
+                  <text x="68" y="54">60</text><text x="68" y="132">50</text><text x="68" y="210">40</text>
+                  <text x="68" y="288">30</text><text x="68" y="366">20</text>
+                </g>
+                <text x="30" y="250" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace" transform="rotate(-90 30 250)" text-anchor="middle">SOIL MOISTURE %</text>
+
+                <!-- critical -->
+                <line x1="80" y1="323" x2="860" y2="323" stroke="#ff7488" stroke-width="1.4" stroke-dasharray="6 5" opacity=".8" />
+                <text x="852" y="316" text-anchor="end" fill="#ff7488" font-size="11" font-family="ui-monospace, monospace">critical 25%</text>
+
+                <!-- actual -->
+                <polyline points="100,136 230,167 360,190 430,206 490,214" fill="none" stroke="#37e2c3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <g fill="#37e2c3">
+                  <circle cx="100" cy="136" r="3.5" /><circle cx="230" cy="167" r="3.5" /><circle cx="360" cy="190" r="3.5" />
+                  <circle cx="430" cy="206" r="3.5" /><circle cx="490" cy="214" r="4.5" />
+                </g>
+
+                <!-- forecast band -->
+                <path d="M490 195 L 660 246 L 830 288 L 830 326 L 660 284 L 490 233 Z" fill="url(#bandGrad)" />
+                <polyline points="490,214 660,265 830,307" fill="none" stroke="#f6b74c" stroke-width="2.6" stroke-dasharray="7 6" stroke-linecap="round" />
+                <text x="664" y="252" fill="#f6b74c" font-size="11" font-family="ui-monospace, monospace">forecast ± error</text>
+
+                <!-- now marker -->
+                <line x1="490" y1="50" x2="490" y2="440" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="3 4" />
+                <text x="490" y="468" text-anchor="middle" fill="#eef8f6" font-size="11" font-family="ui-monospace, monospace">NOW</text>
+
+                <!-- x labels -->
+                <g fill="#8aaba8" font-size="11" font-family="ui-monospace, monospace" text-anchor="middle">
+                  <text x="100" y="468">−6 h</text><text x="230" y="468">−4 h</text><text x="360" y="468">−2 h</text>
+                  <text x="660" y="468">+30 min</text><text x="830" y="468">+60 min</text>
+                </g>
+
+                <!-- annotations -->
+                <rect x="600" y="70" width="230" height="58" rx="8" fill="rgba(5,22,27,.9)" stroke="rgba(163,214,211,.22)" />
+                <text x="614" y="92" fill="#8aaba8" font-size="10" font-family="ui-monospace, monospace" letter-spacing="1">ERROR · SIMULATED</text>
+                <text x="614" y="114" fill="#eef8f6" font-size="14" font-family="ui-sans-serif, system-ui">MAE 2.7 pp @ 30 min · 4.6 @ 60</text>
+
+                <text x="498" y="240" fill="#8aaba8" font-size="10.5" font-family="ui-monospace, monospace">38%</text>
+                <text x="842" y="300" fill="#f6b74c" font-size="10.5" font-family="ui-monospace, monospace" text-anchor="end">27%</text>
+              </svg>
+              <span class="cap">Forecast on simulated data. Solid line: measured moisture; dashed: model; band: error envelope.</span>
+            </div>
+
+            <div class="r" style="--d:.12s">
+              <div class="chain">
+                <div class="chain__step"><span class="chain__n">01</span><div><h4>Predict</h4><p>Exponential decay, then ridge, then gradient boosting only if it beats the simpler model.</p></div></div>
+                <div class="chain__step"><span class="chain__n">02</span><div><h4>Decide</h4><p>A deterministic allocator. No model and no LLM chooses who gets water.</p></div></div>
+                <div class="chain__step"><span class="chain__n">03</span><div><h4>Guard</h4><p>Eight hard rules on every command, whatever wrote it.</p></div></div>
+                <div class="chain__step"><span class="chain__n">04</span><div><h4>Explain</h4><p>The LLM writes from the decision JSON. A validator rejects any number that does not match; a template takes over if it fails or the LLM is off.</p></div></div>
+              </div>
+
+              <div class="chain-stat">
+                <div class="stat stat--acc"><span class="stat__n">2.7<small>pp</small></span><span class="stat__l">30 min MAE</span></div>
+                <div class="stat stat--acc"><span class="stat__n">4.6<small>pp</small></span><span class="stat__l">60 min MAE</span></div>
+                <div class="stat"><span class="stat__n">2,828</span><span class="stat__l">matched predictions</span></div>
+              </div>
+
+              <div class="callout" style="margin-top:8px">
+                <span><b>The LLM is never in the control path.</b> It explains; it does not decide, and it cannot switch a pump.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="7:25 – 7:45">“The forecast is not the decision. It only changes urgency earlier.” Then the line judges remember: “Models predict, a formula decides, safety guards, the LLM explains.” Point at the validator note.</aside>
+        </section>
+
+        <!-- =================================================================
+             18 · BENCHMARK
+             ================================================================= -->
+        <section class="slide" data-section="03 · Main Tech" data-title="Evidence: 100 simulated runs" data-accent="amber" data-num="18">
+          <span class="slide__num" aria-hidden="true">18</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">03 · Main tech <span>· evidence · simulated</span></div>
+            <h2 class="title">We tested it against three baselines.</h2>
+            <p class="lede">Five scenarios × four policies × five seeds — 100 runs with identical starting conditions. Pick a scenario.</p>
+          </div>
+
+          <div class="bench">
+            <div class="chart-card r" style="--d:.06s">
+              <div class="chart-head">
+                <div class="tabs" id="benchScenarios">
+                  <button type="button" class="tab is-active" data-scenario="overall">All scenarios</button>
+                  <button type="button" class="tab" data-scenario="normal_week">Normal week</button>
+                  <button type="button" class="tab" data-scenario="heatwave">Heatwave</button>
+                  <button type="button" class="tab" data-scenario="rain_forecast">Rain forecast</button>
+                  <button type="button" class="tab" data-scenario="sensor_failure">Sensor failure</button>
+                  <button type="button" class="tab" data-scenario="drought">Drought</button>
+                </div>
+                <div class="tabs" id="benchMetric">
+                  <button type="button" class="tab is-active" data-metric="stress">Crop-stress h</button>
+                  <button type="button" class="tab" data-metric="water">Water L</button>
+                </div>
+              </div>
+
+              <div class="bars" id="benchBars"></div>
+
+              <div class="chart-note" id="benchNote">Mean per run. Lower is better. Equal Split and Threshold Only are identical in several scenarios by construction of the simulation.</div>
+            </div>
+
+            <div class="bench-side r" style="--d:.12s">
+              <div class="delta"><b id="benchDelta">−25%</b><span id="benchDeltaLabel">crop-stress vs fixed timer · all scenarios</span></div>
+              <div class="delta"><b id="benchDelta2">−8%</b><span id="benchDeltaLabel2">water used vs fixed timer · all scenarios</span></div>
+              <div class="delta delta--flat"><b id="benchFair">0.94</b><span>Jain fairness · all scenarios · 1.00 is perfectly equal</span></div>
+
+              <div class="sheet" style="padding:11px 13px">
+                <div class="eyebrow" style="margin-bottom:5px">Provenance</div>
+                <p style="font-size:11.5px; line-height:1.5; color:var(--muted)">bench-d3e4eb5ff131 · 18 Dec 2026 · 100/100 runs completed · 0 failed.<br /><span style="color:var(--amber)">SIMULATED — no hardware in this run.</span></p>
+              </div>
+
+              <div class="callout callout--warn" style="padding:9px 11px; font-size:11.5px">
+                <span><b>Drought returned a null result.</b> Every policy delivered 0 L and scored identically. We report it.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="7:45 – 8:00">Do not read the chart. Say the headline: “Across all scenarios, about 25% less crop-stress and 8% less water than a fixed timer.” Then the honest caveat: “This is simulated, 100 runs — not field data.” Switch to Normal week if a judge wants the strongest case: 51.7 vs 116.6 stress hours.</aside>
+        </section><!-- =================================================================
+             19 · FUTURE
+             ================================================================= -->
+        <section class="slide" data-section="04 · Future Improvements" data-title="Six upgrades, four before the fair" data-accent="mint" data-num="19">
+          <span class="slide__num" aria-hidden="true">19</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">04 · Future <span>· 8:00</span></div>
+            <h2 class="title">Six upgrades. Four before the fair.</h2>
+            <p class="lede">Each one had to pass three tests: low cost, genuinely useful, and not an obvious cliché. Two are honest stretch goals.</p>
+          </div>
+
+          <div class="future">
+            <div class="future-grid">
+              <div class="fut r" style="--d:.04s">
+                <div class="fut__top"><span class="fut__n">UPGRADE 01</span><span class="badge badge--us">BEFORE FAIR</span></div>
+                <h3>Float-switch dry-run cut-out</h3>
+                <p>A NPR 250 float switch cuts pump power when the tank empties — even if every line of software is wrong.</p>
+                <div class="fut__badges"><span class="badge badge--lc">Low cost</span><span class="badge badge--us">Useful</span></div>
+                <div class="fut__foot"><span>NPR 250</span><em>hardware · 1 afternoon</em></div>
+              </div>
+
+              <div class="fut r" style="--d:.08s">
+                <div class="fut__top"><span class="fut__n">UPGRADE 02</span><span class="badge badge--us">BEFORE FAIR</span></div>
+                <h3>Rain-harvest top-up</h3>
+                <p>Roof runoff and a tipping bucket refill the tank. The forecast already knows the rain is coming — now the tank can use it.</p>
+                <div class="fut__badges"><span class="badge badge--lc">Low cost</span><span class="badge badge--in">Innovative</span><span class="badge badge--us">Useful</span></div>
+                <div class="fut__foot"><span>NPR 900</span><em>hardware · monsoon demo</em></div>
+              </div>
+
+              <div class="fut r" style="--d:.12s">
+                <div class="fut__top"><span class="fut__n">UPGRADE 03</span><span class="badge badge--us">BEFORE FAIR</span></div>
+                <h3>Nepali voice + SMS alerts</h3>
+                <p>The same warning on a NPR 1,500 keypad phone. No smartphone, no app, no literacy assumption.</p>
+                <div class="fut__badges"><span class="badge badge--in">Innovative</span><span class="badge badge--us">Useful</span></div>
+                <div class="fut__foot"><span>NPR 1,200</span><em>GSM module · software</em></div>
+              </div>
+
+              <div class="fut r" style="--d:.16s">
+                <div class="fut__top"><span class="fut__n">UPGRADE 04</span><span class="badge badge--us">BEFORE FAIR</span></div>
+                <h3>Redundant level sensing</h3>
+                <p>A second, independent level reading. One dead sensor can no longer hide an empty tank — the gap the drought run exposed.</p>
+                <div class="fut__badges"><span class="badge badge--us">Useful</span></div>
+                <div class="fut__foot"><span>NPR 800</span><em>second sensor · 2 days</em></div>
+              </div>
+
+              <div class="fut r" style="--d:.2s">
+                <div class="fut__top"><span class="fut__n">UPGRADE 05</span><span class="badge">AFTER FAIR</span></div>
+                <h3>Solar + LoRa field kit</h3>
+                <p>No mains, no Wi-Fi: a solar-buffered node with 1–2 km range. This is a pilot, not a booth demo.</p>
+                <div class="fut__badges"><span class="badge badge--us">Useful</span></div>
+                <div class="fut__foot"><span>NPR 9,000+</span><em>field pilot · months</em></div>
+              </div>
+
+              <div class="fut r" style="--d:.24s">
+                <div class="fut__top"><span class="fut__n">UPGRADE 06</span><span class="badge badge--us">BEFORE FAIR</span></div>
+                <h3>Domain-swap: power budget</h3>
+                <p>The same engine rations load-shedding watts instead of litres. Zero new hardware; one config pack.</p>
+                <div class="fut__badges"><span class="badge badge--in">Innovative</span><span class="badge badge--us">Useful</span></div>
+                <div class="fut__foot"><span>NPR 0</span><em>config + UI · in progress</em></div>
+              </div>
+            </div>
+
+            <div class="future-foot">
+              <span>4 buildable before the exhibition · 2 deliberately deferred</span>
+              <span>TESTED AGAINST: cost · usefulness · originality</span>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="8:00 – 8:45">Pick two, not six. “The float switch is NPR 250 and protects the pump even if our code fails. The rain-harvest top-up is the clever one: the forecast already sees the rain.” Then point at 05: “Solar and LoRa are after the fair — we are not going to pretend otherwise.”</aside>
+        </section>
+
+        <!-- =================================================================
+             20 · ROADMAP
+             ================================================================= -->
+        <section class="slide" data-section="04 · Future Improvements" data-title="Roadmap V1 → V8" data-accent="mint" data-num="20">
+          <span class="slide__num" aria-hidden="true">20</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">04 · Future <span>· roadmap</span></div>
+            <h2 class="title">Built in public, one version at a time.</h2>
+            <p class="lede">Each version had to run before the next one started. The exhibition target is V6 — everything above the line works offline on one laptop.</p>
+          </div>
+
+          <div class="road r" style="--d:.06s">
+            <div class="road__line"><i style="width:66%"></i></div>
+            <div class="road__stops">
+              <div class="stop is-done">
+                <span class="stop__dot"></span><span class="stop__v">V1</span>
+                <span class="stop__t">One node → MQTT → basic dashboard</span>
+                <span class="stop__badge">BUILT</span>
+              </div>
+              <div class="stop is-done">
+                <span class="stop__dot"></span><span class="stop__v">V2</span>
+                <span class="stop__t">Two farms + reservoir; urgency scoring</span>
+                <span class="stop__badge">BUILT</span>
+              </div>
+              <div class="stop is-done">
+                <span class="stop__dot"></span><span class="stop__v">V3</span>
+                <span class="stop__t">Arbiter, safety layer, drought mode</span>
+                <span class="stop__badge">BUILT</span>
+              </div>
+              <div class="stop is-done">
+                <span class="stop__dot"></span><span class="stop__v">V4</span>
+                <span class="stop__t">Forecaster, weather, benchmark harness</span>
+                <span class="stop__badge">BUILT</span>
+              </div>
+              <div class="stop is-done">
+                <span class="stop__dot"></span><span class="stop__v">V5</span>
+                <span class="stop__t">Agents, approvals, explainer, Nepali UI</span>
+                <span class="stop__badge">BUILT</span>
+              </div>
+              <div class="stop is-now">
+                <span class="stop__dot"></span><span class="stop__v">V6</span>
+                <span class="stop__t">Scenario packs; live domain swap</span>
+                <span class="stop__badge">IN PROGRESS</span>
+              </div>
+              <div class="stop is-next">
+                <span class="stop__dot"></span><span class="stop__v">V7</span>
+                <span class="stop__t">Pilot: LoRa, solar, valves, flow meters</span>
+                <span class="stop__badge">AFTER FAIR</span>
+              </div>
+              <div class="stop is-next">
+                <span class="stop__dot"></span><span class="stop__v">V8</span>
+                <span class="stop__t">Optional: Sentinel-2 satellite layer</span>
+                <span class="stop__badge">OPTIONAL</span>
+              </div>
+            </div>
+
+            <div class="road-legend">
+              <span><i style="background:var(--teal)"></i> built &amp; tested</span>
+              <span><i style="background:var(--amber)"></i> current</span>
+              <span><i style="border:1px dashed var(--line-2)"></i> planned</span>
+            </div>
+          </div>
+
+          <div class="road-callout r" style="--d:.12s">
+            <div class="callout">
+              <span><b>Exhibition target:</b> V6. The pack loader exists; the live swap endpoint is still read-only — so we label it “in progress”.</span>
+            </div>
+            <div class="callout callout--warn">
+              <span><b>Not claimed:</b> V7 and V8 are plans, not demos. No field data, no satellite results.</span>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="8:45 – 9:10">“V1 to V5 are built and tested. V6 is what you see today — packs load, but the live swap is still read-only. V7 and V8 are after the fair.” This honesty is deliberate; judges can tell the difference between a roadmap and a demo.</aside>
+        </section>
+
+        <!-- =================================================================
+             21 · LIMITS
+             ================================================================= -->
+        <section class="slide" data-section="04 · Future Improvements" data-title="What we do not claim" data-accent="mint" data-num="21">
+          <span class="slide__num" aria-hidden="true">21</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">04 · Future <span>· limits</span></div>
+            <h2 class="title">What we do <em>not</em> claim.</h2>
+            <p class="lede">A demo earns trust by naming its edges. These are ours — and most of them are on the roadmap.</p>
+          </div>
+
+          <div class="limits">
+            <div class="limits-grid">
+              <div class="limit r" style="--d:.04s">
+                <h3>A scaled model <span class="limit__tag">SCOPE</span></h3>
+                <p>A tank and soil trays stand in for a source and fields. It is not a field trial and says nothing about yield.</p>
+              </div>
+              <div class="limit r" style="--d:.08s">
+                <h3>No long history <span class="limit__tag">DATA</span></h3>
+                <p>Forecasters learn online and start from synthetic data. Every simulated value is labelled as such.</p>
+              </div>
+              <div class="limit r" style="--d:.12s">
+                <h3>No NPK sensor <span class="limit__tag">ADVICE</span></h3>
+                <p>Nutrient advice is an estimate from crop stage and history. It needs human approval and a soil test.</p>
+              </div>
+              <div class="limit r" style="--d:.16s">
+                <h3>Hobby-grade hardware <span class="limit__tag">FIELD</span></h3>
+                <p>Wi-Fi, USB power and 5 V pumps. A field unit needs LoRa, solar, rugged sensors and proper valves.</p>
+              </div>
+              <div class="limit r" style="--d:.2s">
+                <h3>The drought null result <span class="limit__tag">EVIDENCE</span></h3>
+                <p>Every policy delivered 0 L in that scenario and scored identically. We report it and are rebuilding the scenario.</p>
+              </div>
+              <div class="limit r" style="--d:.24s">
+                <h3>AI-assisted code <span class="limit__tag">METHOD</span></h3>
+                <p>Written with AI help, then reviewed, tested and owned by the team. We verify every spec; the judge can ask us why.</p>
+              </div>
+            </div>
+
+            <div class="future-foot" style="margin-top:auto">
+              <span>Every number in this deck traces to the repository: <span style="color:var(--soft)">docs/evidence/</span></span>
+              <span>bench-d3e4eb5ff131 · 18 DEC 2026 · SIMULATED</span>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="9:10 – 9:35">Land one line: “The most useful slide for a judge is this one.” Then pick the drought null result: “Our strongest scenario failed to differentiate policies, and we kept it in the deck.” That earns credibility for every other number.</aside>
+        </section>
+
+        <!-- =================================================================
+             22 · CLOSING
+             ================================================================= -->
+        <section class="slide s-close" data-section="Close" data-title="Thank you — questions" data-accent="mint" data-num="22">
+          <span class="slide__num" aria-hidden="true">22</span>
+
+          <div class="close">
+            <div class="kicker r">Samanvay <span>· team digira</span></div>
+            <h1 class="r" style="--d:.06s">Water is shared.<br /><em>Decisions shouldn't be guessed.</em></h1>
+            <p class="close__sub r" style="--d:.12s">A coordination engine that shows its work — and stops when it should. Thank you. We are happy to take questions, or run the rig live at the booth.</p>
+
+            <div class="close__grid r" style="--d:.18s">
+              <div>
+                <div class="team-row">
+                  <div class="team-member"><b>Divya</b><span>Team Digira</span></div>
+                  <div class="team-member"><b>Prabin</b><span>Team Digira</span></div>
+                  <div class="team-member"><b>Ushika</b><span>Team Digira</span></div>
+                </div>
+                <div class="close__thanks">National School of Sciences · Kathmandu · REVA 2026</div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px">
+                <div class="close__box close__box--repo">
+                  <div>
+                    <div class="close__repo"><span>GitHub · branch “project”</span>github.com/DDS3579/samanvay</div>
+                  </div>
+                  <span class="badge badge--sim">OPEN SOURCE</span>
+                </div>
+                <div class="close__box" style="display:flex; justify-content:space-between; gap:14px; align-items:center">
+                  <div>
+                    <div class="close__repo"><span>Live at the booth</span>tank · two trays · one laptop</div>
+                  </div>
+                  <span class="badge badge--sim">OFFLINE</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chips r" style="--d:.24s; margin-top:26px">
+              <span class="chip chip--acc">Pure HTML / CSS / JS deck</span>
+              <span class="chip">No PowerPoint</span>
+              <span class="chip">Works by opening index.html</span>
+              <span class="chip">Press O for any slide</span>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="9:35 – 10:00">Slow down. “Water is shared. Decisions should not be guessed.” Thank the judges, then stop talking. Let them ask. If silence, offer: “We can show the safety console rejecting a command, or the allocator rationing a low tank.”</aside>
+        </section>
+
+        <!-- =================================================================
+             23 · APPENDIX A
+             ================================================================= -->
+        <section class="slide" data-section="Appendix" data-title="Appendix · contract and API" data-accent="blue" data-num="23">
+          <span class="slide__num" aria-hidden="true">23</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">Appendix <span>· for Q&amp;A</span></div>
+            <h2 class="title" style="font-size:46px">Contract &amp; API cheat sheet.</h2>
+            <p class="lede" style="font-size:22px">Everything the dashboard can do goes through the same REST surface; everything live goes over one WebSocket.</p>
+          </div>
+
+          <div class="appx">
+            <div class="sheet r" style="--d:.06s">
+              <div class="eyebrow">MQTT topics · v1.0</div>
+              <div class="topic"><span>…/&lt;node&gt;/telemetry</span><span>5–10 s</span></div>
+              <div class="topic"><span>…/&lt;node&gt;/status</span><span>retained + LWT</span></div>
+              <div class="topic"><span>…/&lt;node&gt;/cmd</span><span>QoS 1 · timed</span></div>
+              <div class="topic"><span>…/&lt;node&gt;/ack</span><span>QoS 1</span></div>
+              <div class="topic"><span>samanvay/system/heartbeat</span><span>5 s</span></div>
+
+              <div class="eyebrow" style="margin-top:12px">Loop guarantees</div>
+              <div class="list" style="gap:3px">
+                <div style="font-size:12px; color:var(--muted)">• raw values only · backend calibrates</div>
+                <div style="font-size:12px; color:var(--muted)">• no decision on the node</div>
+                <div style="font-size:12px; color:var(--muted)">• every ON expires by itself</div>
+                <div style="font-size:12px; color:var(--muted)">• duplicate cmd_id never executes twice</div>
+              </div>
+            </div>
+
+            <div class="sheet r" style="--d:.12s">
+              <div class="eyebrow">REST /api</div>
+              <table class="tbl tbl--tight">
+                <tbody>
+                  <tr><td class="mono">GET /health</td><td>broker · db · pack · mode</td></tr>
+                  <tr><td class="mono">GET /state</td><td>full world snapshot</td></tr>
+                  <tr><td class="mono">GET /forecast</td><td>forecasts + time to critical</td></tr>
+                  <tr><td class="mono">GET /decisions</td><td>decision audit trail</td></tr>
+                  <tr><td class="mono">POST /control/pump</td><td>manual timed command (safety-checked)</td></tr>
+                  <tr><td class="mono">POST /control/kill</td><td>kill switch</td></tr>
+                  <tr><td class="mono">POST /advice/{id}</td><td>approve / reject</td></tr>
+                  <tr><td class="mono">GET·POST /pack</td><td>active pack · live swap (WIP)</td></tr>
+                </tbody>
+              </table>
+
+              <div class="eyebrow" style="margin-top:10px">WebSocket /ws events</div>
+              <div class="chips" style="gap:5px">
+                <span class="chip" style="font-size:10px;padding:4px 7px">state_update</span>
+                <span class="chip" style="font-size:10px;padding:4px 7px">reading</span>
+                <span class="chip" style="font-size:10px;padding:4px 7px">decision</span>
+                <span class="chip" style="font-size:10px;padding:4px 7px">command</span>
+                <span class="chip" style="font-size:10px;padding:4px 7px">ack</span>
+                <span class="chip" style="font-size:10px;padding:4px 7px">advice_new</span>
+                <span class="chip" style="font-size:10px;padding:4px 7px">alert</span>
+                <span class="chip" style="font-size:10px;padding:4px 7px">bench_progress</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="Q&amp;A">Use only if a judge asks about integration. The key sentence: “One contract, one source of truth, version 1.0. A breaking change forces a version bump.”</aside>
+        </section>
+
+        <!-- =================================================================
+             24 · APPENDIX B
+             ================================================================= -->
+        <section class="slide" data-section="Appendix" data-title="Appendix · benchmark method and numbers" data-accent="blue" data-num="24">
+          <span class="slide__num" aria-hidden="true">24</span>
+
+          <div class="head head--tight r">
+            <div class="kicker">Appendix <span>· evidence detail</span></div>
+            <h2 class="title" style="font-size:46px">Benchmark: method &amp; numbers.</h2>
+            <p class="lede" style="font-size:22px">Means per run. Five scenarios × four policies × five seeds = 100 completed runs. All simulated; no hardware, no MQTT broker in the run.</p>
+          </div>
+
+          <div class="appx">
+            <div class="sheet r" style="--d:.06s">
+              <table class="tbl tbl--tight">
+                <thead><tr><th>Scenario</th><th>Policy</th><th>Stress h</th><th>Water L</th><th>Jain</th></tr></thead>
+                <tbody>
+                  <tr><td>All</td><td>Samanvay</td><td>37.22</td><td>149.23</td><td>0.94</td></tr>
+                  <tr><td>All</td><td>Fixed timer</td><td>49.90</td><td>162.86</td><td>0.92</td></tr>
+                  <tr><td>All</td><td>Equal split</td><td>47.82</td><td>174.81</td><td>0.91</td></tr>
+                  <tr><td>All</td><td>Threshold only</td><td>47.82</td><td>174.81</td><td>0.91</td></tr>
+                  <tr><td>Normal week</td><td>Samanvay</td><td>51.70</td><td>299.02</td><td>1.00</td></tr>
+                  <tr><td>Normal week</td><td>Fixed timer</td><td>116.55</td><td>321.12</td><td>1.00</td></tr>
+                  <tr><td>Normal week</td><td>Equal split</td><td>105.10</td><td>317.20</td><td>1.00</td></tr>
+                  <tr><td>Sensor failure</td><td>Samanvay</td><td>1.44</td><td>142.72</td><td>0.76</td></tr>
+                  <tr><td>Sensor failure</td><td>Fixed timer</td><td>0.00</td><td>147.60</td><td>0.77</td></tr>
+                </tbody>
+              </table>
+
+              <div class="callout" style="margin-top:8px; font-size:12px">
+                <span><b>Read the trade-off, not just the winner.</b> In the sensor-failure scenario, Samanvay used less water but logged 1.44 stress hours against 0 for the fixed timer. We show it.</span>
+              </div>
+            </div>
+
+            <div class="sheet r" style="--d:.12s">
+              <div class="eyebrow">Method</div>
+              <div class="glossary">
+                <div class="gloss"><b>Design</b><span>Fresh isolated world per run; same initial reservoir, soil, weather seed and duration for all four policies.</span></div>
+                <div class="gloss"><b>Cadence</b><span>Decision every 1 800 simulated seconds; physics stepped every 10 s.</span></div>
+                <div class="gloss"><b>Safety</b><span>All ON requests pass the same S1–S8 gateway and virtual actuator lifecycle.</span></div>
+                <div class="gloss"><b>Provenance</b><span>SIMULATED · bench-d3e4eb5ff131 · 18 Dec 2026 · 100/100 runs · 0 failed.</span></div>
+              </div>
+
+              <div class="eyebrow" style="margin-top:12px">Glossary</div>
+              <div class="glossary">
+                <div class="gloss"><b>G / R / S / H</b><span>Moisture gap, time-to-critical risk, crop sensitivity, hours since watering.</span></div>
+                <div class="gloss"><b>Jain index</b><span>Fairness 0–1. 1 means service shares are perfectly equal.</span></div>
+                <div class="gloss"><b>MAE pp</b><span>Mean absolute error in moisture percentage points.</span></div>
+                <div class="gloss"><b>Pack</b><span>Config that defines resource, consumers, actuators and policy.</span></div>
+                <div class="gloss"><b>Arbiter</b><span>Deterministic allocator; the only component that splits water.</span></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes-src" data-time="Q&amp;A">Only for detailed questions. The numbers are simulated means; do not present them as field savings. If asked about the drought scenario, repeat the null-result line from slide 21.</aside>
+        </section>
+      </div><!-- /.slides -->
+
+      <!-- Footer -->
+      <footer class="footer">
+        <span class="footer__meta">Team Digira · NSS Kathmandu</span>
+        <nav class="section-track" id="sectionTrack" aria-label="Jump to a section"></nav>
+        <span class="footer__meta">REVA 2026 · 10 min</span>
+      </footer>
+
+      <!-- Arrows -->
+      <nav class="nav" aria-label="Slide controls">
+        <button type="button" class="nav__btn" id="prevBtn" aria-label="Previous slide" title="Previous (←)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" class="nav__btn" id="nextBtn" aria-label="Next slide" title="Next (→)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </nav>
+
+      <!-- Speaker notes drawer -->
+      <aside class="notes-drawer" id="notesDrawer" aria-label="Speaker notes" aria-hidden="true">
+        <div class="notes-drawer__label">Speaker notes</div>
+        <div class="notes-drawer__time" id="notesTime"></div>
+        <div class="notes-drawer__title" id="notesTitle"></div>
+        <div class="notes-drawer__body" id="notesBody"></div>
+        <div class="notes-drawer__hint">N — close notes · → next slide · ← back<br />Notes are never printed.</div>
+      </aside>
+
+      <!-- Timer widget -->
+      <div class="timer" id="timerWidget" aria-hidden="true">
+        <div class="timer__label">10-minute limit</div>
+        <div class="timer__display" id="timerDisplay">10:00</div>
+        <div class="timer__row">
+          <button type="button" class="ctl" id="timerToggle">Start</button>
+          <button type="button" class="ctl" id="timerReset">Reset</button>
+        </div>
+      </div>
+
+      <!-- Overview overlay -->
+      <div class="overlay" id="overviewModal" role="dialog" aria-modal="true" aria-label="Slide overview" aria-hidden="true">
+        <div class="overlay__head">
+          <div>
+            <div class="overlay__title">All slides</div>
+            <div class="overlay__sub">Press O to close · click a slide to jump</div>
+          </div>
+          <button type="button" class="overlay__close" id="overviewClose">Close (O)</button>
+        </div>
+        <div class="overview-grid" id="overviewGrid"></div>
+      </div>
+
+      <!-- Help overlay -->
+      <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" aria-hidden="true">
+        <div class="overlay__head">
+          <div>
+            <div class="overlay__title">Keyboard &amp; touch</div>
+            <div class="overlay__sub">Works on a smart board, a laptop, or a clicker</div>
+          </div>
+          <button type="button" class="overlay__close" id="helpClose">Close (Esc)</button>
+        </div>
+
+        <div class="help-grid">
+          <div class="help-row"><span>Next slide</span><span class="help-keys"><kbd>→</kbd><kbd>Space</kbd><kbd>PgDn</kbd></span></div>
+          <div class="help-row"><span>Previous slide</span><span class="help-keys"><kbd>←</kbd><kbd>PgUp</kbd></span></div>
+          <div class="help-row"><span>Slide overview</span><span class="help-keys"><kbd>O</kbd></span></div>
+          <div class="help-row"><span>Speaker notes</span><span class="help-keys"><kbd>N</kbd></span></div>
+          <div class="help-row"><span>Presenter timer</span><span class="help-keys"><kbd>T</kbd></span></div>
+          <div class="help-row"><span>Fullscreen</span><span class="help-keys"><kbd>F</kbd></span></div>
+          <div class="help-row"><span>Blackout screen</span><span class="help-keys"><kbd>B</kbd></span></div>
+          <div class="help-row"><span>This help</span><span class="help-keys"><kbd>?</kbd></span></div>
+          <div class="help-row"><span>First / last slide</span><span class="help-keys"><kbd>Home</kbd><kbd>End</kbd></span></div>
+          <div class="help-row"><span>Swipe / drag</span><span class="help-keys">← →</span></div>
+        </div>
+      </div>
+
+      <!-- Blackout + toast -->
+      <div class="blackout" id="blackout" aria-hidden="true"><span>B to resume</span></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
