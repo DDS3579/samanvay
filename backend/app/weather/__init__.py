@@ -1,13 +1,5 @@
 """S-19 weather provider, validation, cache and feature derivation."""
 
-from backend.app.weather.open_meteo import (
-    HourlyWeather,
-    OpenMeteoProvider,
-    WeatherForecastData,
-    WeatherProviderError,
-    normalize_open_meteo_payload,
-    validate_coordinates,
-)
 from backend.app.weather.intelligence import (
     WeatherIntelligenceConfig,
     WeatherIntelligenceEngine,
@@ -15,6 +7,14 @@ from backend.app.weather.intelligence import (
     analyze_weather_payload,
     config_from_mapping,
     dedupe_insights,
+)
+from backend.app.weather.open_meteo import (
+    HourlyWeather,
+    OpenMeteoProvider,
+    WeatherForecastData,
+    WeatherProviderError,
+    normalize_open_meteo_payload,
+    validate_coordinates,
 )
 from backend.app.weather.service import (
     WeatherService,
