@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { WeatherCard } from "@/components/weather/weather-card";
 import { isWeatherData } from "@/lib/guards";
-import type { WeatherData, WeatherHourly } from "@/lib/types";
+import type { WeatherData, WeatherHourly, WeatherInsight, WeatherIntelligenceData } from "@/lib/types";
 import { useUiStore } from "@/store/useUiStore";
 import { useWeatherStore } from "@/store/useWeatherStore";
 import { renderWithProviders, resetUiStore } from "@/test/render";
@@ -90,6 +90,81 @@ function weatherData(overrides: Partial<WeatherData> = {}): WeatherData {
   };
 }
 
+function weatherInsight(overrides: Partial<WeatherInsight> = {}): WeatherInsight {
+  const now = Math.floor(Date.now() / 1000);
+  return {
+    id: "wi-rain-1",
+    type: "rainfall_opportunity",
+    severity: "medium",
+    created_at: now,
+    valid_from: now,
+    valid_until: now + 3600,
+    expires_at: now + 3600,
+    location: { name: "Project site", latitude: 27.7172, longitude: 85.324 },
+    supporting_timestamps: [START, START + 3600],
+    evidence: { max_probability_pct: 78, expected_precipitation_mm: 4.2 },
+    units: { max_probability_pct: "%", expected_precipitation_mm: "mm" },
+    source: "Open-Meteo",
+    provider: "open-meteo",
+    provenance: "LIVE",
+    simulated: false,
+    freshness: { status: "LIVE", data_state: "live", forecast_created_at: START },
+    confidence: { status: "evidence_based", percentage: null },
+    evidence_quality: "valid",
+    summary: "Rainfall is forecast within the next six hours. A forecast is not confirmed rainfall.",
+    reason_codes: ["rain_expected_6h"],
+    status: "active",
+    ...overrides,
+  };
+}
+
+function weatherIntelligence(
+  overrides: Partial<WeatherIntelligenceData> = {},
+): WeatherIntelligenceData {
+  return {
+    available: true,
+    status: "available",
+    reason: null,
+    provider: "open-meteo",
+    source: "Open-Meteo",
+    simulated: false,
+    provenance: "LIVE",
+    freshness: { status: "LIVE", data_state: "live", forecast_created_at: START },
+    provider_issue: null,
+    rainfall: {
+      available: true,
+      outlook: "forecast",
+      reason: null,
+      max_probability_6h_pct: 78,
+      expected_precipitation_6h_mm: 4.2,
+      expected_precipitation_12h_mm: 8.4,
+      expected_precipitation_24h_mm: 11.0,
+      rainfall_window: {
+        available: true,
+        start: START,
+        start_iso: "2026-01-01T12:00",
+        end: START + 7200,
+        end_iso: "2026-01-01T14:00",
+      },
+    },
+    temperature: {
+      available: true,
+      current_c: 24.1,
+      expected_6h_c: 25.2,
+      expected_12h_c: 27.0,
+      daily_min_c: 20.0,
+      daily_max_c: 29.0,
+      trend_6h_c: 4.5,
+      trend_direction: "rising",
+      heat_conditions: false,
+      heat_threshold_c: 35,
+      heat_window_max_c: 29,
+    },
+    insights: [weatherInsight()],
+    ...overrides,
+  };
+}
+
 describe("WeatherCard", () => {
   beforeEach(() => {
     resetUiStore();
@@ -154,6 +229,92 @@ describe("WeatherCard", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/No forecast feature available/)).toBeInTheDocument();
     expect(screen.queryByText("Live weather data from Open-Meteo.")).toBeNull();
+  });
+
+  it("renders weather intelligence outlook, expected mm, temperature trend, window, source and insights", () => {
+    const now = Math.floor(Date.now() / 1000);
+    const expired = weatherInsight({
+      id: "wi-expired",
+      summary: "Expired insight should not be shown.",
+      valid_until: now - 10,
+    });
+    const duplicate = weatherInsight();
+    const intelligence = weatherIntelligence({
+      insights: [weatherInsight(), duplicate, expired],
+    });
+    useWeatherStore.getState().applyWeather(
+      weatherData({ weather_intelligence: intelligence, insights: intelligence.insights }),
+    );
+    renderWithProviders(<WeatherCard />);
+
+    expect(screen.getByTestId("weather-intelligence")).toBeInTheDocument();
+    expect(screen.getByText("Weather intelligence")).toBeInTheDocument();
+    expect(screen.getByTestId("weather-rain-outlook")).toHaveTextContent("Rainfall forecast");
+    expect(screen.getByTestId("weather-max-probability-6h")).toHaveTextContent("78 %");
+    expect(screen.getAllByText("4.2 mm").length).toBeGreaterThan(0);
+    expect(screen.getByText("8.4 mm")).toBeInTheDocument();
+    expect(screen.getByText("11.0 mm")).toBeInTheDocument();
+    expect(screen.getByTestId("weather-temperature-trend")).toHaveTextContent("Rising");
+    expect(screen.getByTestId("weather-next-window")).toHaveTextContent("2026-01-01T12:00");
+    expect(screen.getByTestId("weather-intelligence-source")).toHaveTextContent("Open-Meteo");
+    expect(screen.getAllByTestId(/weather-insight-wi-rain-1/)).toHaveLength(1);
+    expect(screen.getByText(/Rainfall is forecast within the next six hours/)).toBeInTheDocument();
+    expect(screen.queryByText("Expired insight should not be shown.")).toBeNull();
+  });
+
+  it("shows provider failures separately from weather risks and translates weather intelligence", () => {
+    const now = Math.floor(Date.now() / 1000);
+    const intelligence = weatherIntelligence({
+      available: false,
+      status: "unavailable",
+      reason: "PROVIDER_FAILURE",
+      insights: [],
+      provider_issue: {
+        type: "provider_failure",
+        category: "provider_issue",
+        severity: "info",
+        summary: "Weather provider failure: no valid forecast is available.",
+        provider: "open-meteo",
+        provider_status: "ERROR",
+        reason: "PROVIDER_FAILURE",
+        is_weather_risk: false,
+      },
+    });
+    useWeatherStore.getState().applyWeather(
+      weatherData({ weather_intelligence: intelligence, insights: [] }),
+    );
+    const { rerender } = renderWithProviders(<WeatherCard />);
+    expect(screen.getByTestId("weather-provider-issue")).toHaveTextContent(
+      "Weather provider failure: no valid forecast is available.",
+    );
+    expect(screen.getByTestId("weather-intelligence-unavailable")).toBeInTheDocument();
+    expect(screen.queryByTestId(/weather-insight-/)).toBeNull();
+
+    useUiStore.setState({ lang: "ne" });
+    useWeatherStore.getState().applyWeather(
+      weatherData({
+        weather_intelligence: weatherIntelligence({ insights: [weatherInsight()] }),
+        insights: [weatherInsight()],
+      }),
+    );
+    rerender(<WeatherCard />);
+    expect(screen.getByText("मौसम बौद्धिकता")).toBeInTheDocument();
+    expect(screen.getByTestId("weather-rain-outlook")).toHaveTextContent("वर्षा पूर्वानुमान");
+    void now;
+  });
+
+  it("deduplicates, expires and clears insights when a new forecast replaces them", () => {
+    const now = Math.floor(Date.now() / 1000);
+    const first = weatherInsight({ id: "wi-a", valid_until: now + 100 });
+    const second = weatherInsight({ id: "wi-b", type: "low_rainfall_outlook", valid_until: now + 200 });
+    useWeatherStore.getState().applyWeather(
+      weatherData({ weather_intelligence: weatherIntelligence({ insights: [first, first, second] }) }),
+    );
+    expect(useWeatherStore.getState().insights.map((item) => item.id)).toEqual(["wi-a", "wi-b"]);
+    useWeatherStore.getState().pruneExpiredInsights(now + 150);
+    expect(useWeatherStore.getState().insights.map((item) => item.id)).toEqual(["wi-b"]);
+    useWeatherStore.getState().applyWeather(weatherData({ weather_intelligence: weatherIntelligence({ insights: [] }) }));
+    expect(useWeatherStore.getState().insights).toEqual([]);
   });
 
   it("shows unavailable and provider failure states and Nepali text", () => {

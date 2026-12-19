@@ -1,11 +1,19 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useT, type Translate } from "@/i18n";
-import type { WeatherData, WeatherHourly } from "@/lib/types";
+import type {
+  WeatherData,
+  WeatherHourly,
+  WeatherInsight,
+  WeatherIntelligenceData,
+} from "@/lib/types";
 import {
   selectWeather,
   selectWeatherError,
+  selectWeatherInsights,
   selectWeatherPhase,
   useWeatherStore,
 } from "@/store/useWeatherStore";
@@ -86,6 +94,249 @@ function rainFeatureText(weather: WeatherData, t: Translate): string {
   });
 }
 
+function formatValue(value: number | null | undefined, digits = 1): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return "—";
+  }
+  return value.toFixed(digits);
+}
+
+function outlookLabel(outlook: string | undefined, t: Translate): string {
+  switch (outlook) {
+    case "forecast":
+      return t("weather.intelligence.outlook.forecast");
+    case "unlikely":
+      return t("weather.intelligence.outlook.unlikely");
+    default:
+      return t("weather.intelligence.outlook.unavailable");
+  }
+}
+
+function trendLabel(direction: string | undefined, t: Translate): string {
+  switch (direction) {
+    case "rising":
+      return t("weather.intelligence.trend.rising");
+    case "dropping":
+      return t("weather.intelligence.trend.dropping");
+    case "stable":
+      return t("weather.intelligence.trend.stable");
+    default:
+      return t("weather.intelligence.trend.unavailable");
+  }
+}
+
+function insightTypeLabel(type: string, t: Translate): string {
+  switch (type) {
+    case "rainfall_opportunity":
+      return t("weather.insight_type.rainfall_opportunity");
+    case "rainfall_window_approaching":
+      return t("weather.insight_type.rainfall_window_approaching");
+    case "low_rainfall_outlook":
+      return t("weather.insight_type.low_rainfall_outlook");
+    case "heat_conditions":
+      return t("weather.insight_type.heat_conditions");
+    case "temperature_rise":
+      return t("weather.insight_type.temperature_rise");
+    case "temperature_drop":
+      return t("weather.insight_type.temperature_drop");
+    case "rain_probability_increasing":
+      return t("weather.insight_type.rain_probability_increasing");
+    case "rain_probability_decreasing":
+      return t("weather.insight_type.rain_probability_decreasing");
+    default:
+      return type;
+  }
+}
+
+function severityTone(severity: string | undefined): string {
+  if (severity === "high") {
+    return "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300";
+  }
+  if (severity === "medium") {
+    return "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300";
+  }
+  return "border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300";
+}
+
+function evidenceText(insight: WeatherInsight): string {
+  const entries = Object.entries(insight.evidence ?? {})
+    .filter(([, value]) => value !== null && value !== undefined && typeof value !== "object")
+    .slice(0, 4);
+  if (entries.length === 0) {
+    return "—";
+  }
+  return entries
+    .map(([key, value]) => {
+      const unit = insight.units?.[key];
+      const rendered = typeof value === "number" ? value.toFixed(2).replace(/\.00$/, "") : String(value);
+      return `${key}: ${rendered}${unit && unit !== "%" && unit !== "°C" ? ` ${unit}` : unit ? ` ${unit}` : ""}`;
+    })
+    .join(" · ");
+}
+
+function WeatherIntelligencePanel({ intelligence, insights, t }: { intelligence: WeatherIntelligenceData; insights: WeatherInsight[]; t: Translate }) {
+  const rainfall = intelligence.rainfall;
+  const temperature = intelligence.temperature;
+  const windowState = rainfall?.rainfall_window;
+  const source = intelligence.source ?? "—";
+  const freshness = intelligence.freshness ?? {};
+  const freshnessLabel = String(freshness.data_state ?? freshness.status ?? "—");
+  return (
+    <section
+      aria-label={t("weather.intelligence.title")}
+      data-testid="weather-intelligence"
+      className="space-y-2 rounded-md border border-line p-2"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold">{t("weather.intelligence.title")}</h3>
+        <div className="flex flex-wrap items-center gap-1">
+          {intelligence.simulated ? (
+            <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase">
+              {t("weather.intelligence.simulated")}
+            </span>
+          ) : null}
+          <span className="rounded border border-line px-1.5 py-0.5 text-[10px] uppercase">
+            {freshnessLabel}
+          </span>
+        </div>
+      </div>
+      {intelligence.provider_issue ? (
+        <p
+          role="status"
+          data-testid="weather-provider-issue"
+          className="rounded border border-amber-600/50 bg-amber-600/10 p-2 text-amber-900 dark:text-amber-200"
+        >
+          <span className="font-medium">{t("weather.provider_issue.title")}: </span>
+          {intelligence.provider_issue.summary} ({intelligence.provider_issue.reason})
+        </p>
+      ) : null}
+      {!intelligence.available ? (
+        <p className="text-muted-foreground" data-testid="weather-intelligence-unavailable">
+          {t("weather.intelligence.unavailable")} {intelligence.reason ?? intelligence.provider_issue?.reason ?? ""}
+        </p>
+      ) : (
+        <>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.rain_outlook")}</div>
+              <div className="font-medium" data-testid="weather-rain-outlook">
+                {outlookLabel(rainfall?.outlook, t)}
+              </div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.max_probability_6h")}</div>
+              <div className="font-medium" data-testid="weather-max-probability-6h">
+                {rainfall?.max_probability_6h_pct != null
+                  ? `${formatValue(rainfall.max_probability_6h_pct, 0)} %`
+                  : t("weather.not_available")}
+              </div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.expected_mm_6h")}</div>
+              <div className="font-medium">
+                {rainfall?.expected_precipitation_6h_mm != null
+                  ? `${formatValue(rainfall.expected_precipitation_6h_mm, 1)} mm`
+                  : t("weather.not_available")}
+              </div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.expected_mm_12h")}</div>
+              <div className="font-medium">
+                {rainfall?.expected_precipitation_12h_mm != null
+                  ? `${formatValue(rainfall.expected_precipitation_12h_mm, 1)} mm`
+                  : t("weather.not_available")}
+              </div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.expected_mm_24h")}</div>
+              <div className="font-medium">
+                {rainfall?.expected_precipitation_24h_mm != null
+                  ? `${formatValue(rainfall.expected_precipitation_24h_mm, 1)} mm`
+                  : t("weather.not_available")}
+              </div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.temperature_trend")}</div>
+              <div className="font-medium" data-testid="weather-temperature-trend">
+                {trendLabel(temperature?.trend_direction, t)}
+                {temperature?.trend_6h_c != null ? ` (${temperature.trend_6h_c > 0 ? "+" : ""}${formatValue(temperature.trend_6h_c, 1)} °C)` : ""}
+              </div>
+              <div className="text-muted-foreground">
+                {t("weather.intelligence.current_expected", {
+                  current: formatValue(temperature?.current_c, 1),
+                  expected: formatValue(temperature?.expected_6h_c, 1),
+                })}
+              </div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.next_window")}</div>
+              <div className="font-medium" data-testid="weather-next-window">
+                {windowState?.available && windowState.start_iso
+                  ? `${windowState.start_iso} → ${windowState.end_iso ?? "—"} UTC`
+                  : t("weather.intelligence.no_window")}
+              </div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">{t("weather.intelligence.source")}</div>
+              <div className="font-medium break-words" data-testid="weather-intelligence-source">
+                {source}
+              </div>
+              <div className="text-muted-foreground">
+                {t("weather.intelligence.last_update", {
+                  time: formatDateTime(typeof freshness.forecast_created_at === "number" ? freshness.forecast_created_at : null),
+                })}
+              </div>
+            </div>
+          </div>
+          <p className="text-[11px] text-muted-foreground">{t("weather.intelligence.note")}</p>
+          <div>
+            <div className="mb-1 text-muted-foreground">
+              {t("weather.intelligence.active_insights")} ({insights.length})
+            </div>
+            {insights.length === 0 ? (
+              <p className="text-muted-foreground" data-testid="weather-no-insights">
+                {t("weather.intelligence.no_insights")}
+              </p>
+            ) : (
+              <ul className="space-y-1.5">
+                {insights.map((insight) => (
+                  <li
+                    key={insight.id}
+                    data-testid={`weather-insight-${insight.id}`}
+                    className="rounded border border-line p-2"
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase ${severityTone(insight.severity)}`}>
+                        {insight.severity}
+                      </span>
+                      <span className="font-medium">{insightTypeLabel(insight.type, t)}</span>
+                      <span className="text-muted-foreground">
+                        {String(insight.freshness?.data_state ?? insight.provenance ?? "—")}
+                        {insight.simulated ? ` · ${t("weather.intelligence.simulated")}` : ""}
+                      </span>
+                    </div>
+                    <p className="mt-1">{insight.summary}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground break-words">
+                      {evidenceText(insight)}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t("weather.intelligence.insight_meta", {
+                        location: String(insight.location?.name ?? "—"),
+                        source: insight.source,
+                        until: formatDateTime(insight.valid_until),
+                      })}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 function sumPrecipitation(periods: WeatherHourly[]): number | null {
   if (periods.length === 0) {
     return null;
@@ -105,6 +356,17 @@ export function WeatherCard() {
   const weather = useWeatherStore(selectWeather);
   const phase = useWeatherStore(selectWeatherPhase);
   const error = useWeatherStore(selectWeatherError);
+  const insights = useWeatherStore(selectWeatherInsights);
+  const pruneExpiredInsights = useWeatherStore((state) => state.pruneExpiredInsights);
+  const [, setClockTick] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      pruneExpiredInsights();
+      setClockTick((value) => value + 1);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [pruneExpiredInsights]);
 
   if (weather === null && phase === "loading") {
     return (
@@ -163,6 +425,14 @@ export function WeatherCard() {
           <p className="text-muted-foreground">
             {t("weather.stale_reason", { reason: weather.error_reason })}
           </p>
+        ) : null}
+
+        {weather.weather_intelligence ? (
+          <WeatherIntelligencePanel
+            intelligence={weather.weather_intelligence}
+            insights={insights}
+            t={t}
+          />
         ) : null}
 
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
