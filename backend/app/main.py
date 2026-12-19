@@ -12,10 +12,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.actuation_service import ActuationMonitor, ActuationService
+from backend.app.agents.service import AgentCycleMonitor, AgentGraphService
 from backend.app.alert_service import AlertEngine, AlertMonitor, AlertService
 from backend.app.allocation_service import AllocationService
 from backend.app.api.errors import install_error_handlers
 from backend.app.api.models import MqttSnapshot
+from backend.app.api.routes_agents import router as agents_router
 from backend.app.api.routes_alerts import router as alerts_router
 from backend.app.api.routes_allocation import router as allocation_router
 from backend.app.api.routes_analytics import router as analytics_router
@@ -86,6 +88,8 @@ def create_app(
         app.state.alert_monitor = None
         app.state.urgency = None
         app.state.allocation = None
+        app.state.agents = None
+        app.state.agents_monitor = None
         app.state.safety = None
         app.state.control = None
         app.state.actuation = None
@@ -166,16 +170,17 @@ def create_app(
                 longitude=active_settings.weather_longitude,
                 timeout_s=active_settings.weather_timeout_s,
             )
+        from backend.app.pack_config import load_weather_intelligence_config
+
         weather = WeatherService(
             latitude=active_settings.weather_latitude,
             longitude=active_settings.weather_longitude,
             location_name=active_settings.weather_location_name,
             provider=weather_provider,
+            intelligence_config=load_weather_intelligence_config(active_settings.pack),
             events=manager,
             cache_path=(
-                active_settings.weather_cache_path
-                if active_settings.app_env != "test"
-                else None
+                active_settings.weather_cache_path if active_settings.app_env != "test" else None
             ),
             cache_ttl_s=active_settings.weather_cache_ttl_s,
             stale_after_s=active_settings.weather_stale_after_s,
@@ -308,6 +313,27 @@ def create_app(
         actuation.set_control_gate(control)
         allocation.set_control(control)
 
+        # S-22: one LangGraph orchestration path for automatic decisions. The
+        # graph reads the same services and issues ON commands only through
+        # S-14 and the S-12 simulation transport. The monitor is the single
+        # scheduled decision loop; manual OFF/commands keep their own path.
+        agents = AgentGraphService(
+            db,
+            state,
+            forecast=forecast,
+            reservoir_forecast=reservoir_forecast,
+            weather=weather,
+            urgency=urgency,
+            allocation=allocation,
+            safety=safety,
+            actuation=actuation,
+            control=control,
+            simulation_status=lambda: simulation.status(),
+            events=manager,
+            hardware=active_settings.hardware,
+        )
+        app.state.agents = agents
+
         def on_change(node_id: str) -> None:
             """Derived state runs in pipeline order: drought, urgency, allocation."""
             control.evaluate_drought()
@@ -336,6 +362,9 @@ def create_app(
             monitor.start()
             app.state.alert_monitor = monitor
             if active_settings.app_env != "test":
+                agents_monitor = AgentCycleMonitor(agents)
+                agents_monitor.start()
+                app.state.agents_monitor = agents_monitor
                 weather_task = asyncio.create_task(weather.run_monitor())
                 app.state.weather_task = weather_task
                 forecast_monitor = ForecastRetrainMonitor(forecast)
@@ -362,6 +391,9 @@ def create_app(
             yield
         finally:
             LOG.info("Backend shutting down")
+            agents_monitor = getattr(app.state, "agents_monitor", None)
+            if agents_monitor is not None:
+                agents_monitor.stop()
             simulation_service = getattr(app.state, "simulation", None)
             if simulation_service is not None:
                 simulation_service.shutdown()
@@ -374,7 +406,7 @@ def create_app(
                 weather_task.cancel()
                 try:
                     await weather_task
-                except (asyncio.CancelledError, Exception):
+                except asyncio.CancelledError, Exception:
                     pass
             forecast_monitor = app.state.forecast_monitor
             if forecast_monitor is not None:
@@ -425,6 +457,7 @@ def create_app(
     app.include_router(forecast_router)
     app.include_router(weather_router)
     app.include_router(bench_router)
+    app.include_router(agents_router)
     app.include_router(sim_router)
     app.include_router(ws_router)
     return app

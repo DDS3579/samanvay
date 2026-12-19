@@ -1057,6 +1057,8 @@ class WeatherResponse(ApiModel):
     source: str
     simulated: bool = False
     generated_at: int
+    weather_intelligence: dict[str, Any] = Field(default_factory=dict)
+    insights: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ReservoirForecastResponse(ApiModel):
@@ -1130,3 +1132,65 @@ class ForecastEvaluationResponse(ApiModel):
     groups: list[ForecastEvaluationGroupResponse] = Field(default_factory=list)
     matches: list[ForecastSnapshotResponse] = Field(default_factory=list)
     offline_validation: list[ForecastOfflineValidationResponse] = Field(default_factory=list)
+
+
+# =====================================
+# AGENT GRAPH (S-22)
+# =====================================
+
+
+class AgentDecisionResponse(ApiModel):
+    cycle_id: str
+    trigger: str
+    status: str
+    started_at: float
+    observed_at: float | None = None
+    executed_at: float | None = None
+    finished_at: float | None = None
+    duration_ms: float | None = None
+    active_node: str | None = None
+    mode: str | None = None
+    provenance: str = "UNKNOWN"
+    snapshot_ref: str | None = None
+    world: dict[str, Any] | None = None
+    resource: dict[str, Any] = Field(default_factory=dict)
+    forecast: dict[str, Any] = Field(default_factory=dict)
+    policy: dict[str, Any] = Field(default_factory=dict)
+    urgency: dict[str, Any] = Field(default_factory=dict)
+    proposals: list[dict[str, Any]] = Field(default_factory=list)
+    plan: dict[str, Any] | None = None
+    safety: dict[str, Any] | None = None
+    commands: list[dict[str, Any]] = Field(default_factory=list)
+    explanation: dict[str, Any] | None = None
+    advice: dict[str, Any] | None = None
+    node_results: list[dict[str, Any]] = Field(default_factory=list)
+    errors: list[dict[str, Any]] = Field(default_factory=list)
+    already_recorded: bool = False
+
+
+class AgentDecisionListResponse(ApiModel):
+    count: int
+    total: int
+    decisions: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class AgentGraphStatusResponse(ApiModel):
+    available: bool
+    engine: str
+    graph_version: str
+    llm_enabled: bool = False
+    nodes: list[str] = Field(default_factory=list)
+    state_schema: str
+    execution: dict[str, Any] = Field(default_factory=dict)
+    latest: dict[str, Any] | None = None
+    latest_record: dict[str, Any] | None = None
+    counts: dict[str, int] = Field(default_factory=dict)
+    total: int = 0
+    history_available: bool = True
+    event: str = "decision"
+    isolation: dict[str, Any] = Field(default_factory=dict)
+
+
+class AgentRunRequest(ApiModel):
+    trigger: str | None = Field(default=None, max_length=32)
+    cycle_id: str | None = Field(default=None, max_length=64)
